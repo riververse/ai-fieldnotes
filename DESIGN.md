@@ -1,6 +1,16 @@
 # AI 现场 design system
 
-An independent Chinese reading publication: a brief, social-style feed opens into a calm, complete article. The existing warm paper, green hills and sunset are its own identity. This document describes project-specific choices, not a reproduction of any referenced brand.
+## December 3 visual edition
+
+AI 现场 is an independent Chinese technical-reading publication. The current design uses light porcelain, spruce ink and a restrained red saved-state accent. Its original sunset cover is the only saturated surface; its original conceptual scenes and motion remain intact. The design uses CSS only, with no imported type, illustrations or brand assets.
+
+References consulted on 2026-12-03: [IEEE Spectrum AI](https://spectrum.ieee.org/topic/artificial-intelligence/) for visible topic hierarchy and a clear distinction between headline and supporting context; [Ars Technica AI](https://arstechnica.com/ai/) for a regular headline, deck and date sequence plus independent supplementary rails; [Quanta Computer Science](https://www.quantamagazine.org/computer-science/) for the use of an editorial image next to, not behind, the main reading hierarchy. These are screen-reading principles, not duplicated design systems.
+
+At 1131px and above, each report places its metadata, title and deck beside the existing figure; the actions remain full-width below it. Phone layouts keep the original semantic reading order in one column and underline the selected category. The article keeps a centered 40em prose measure, whitespace and fine dividers between sections, with copyable tasks and sources distinct from the body. Visual order does not move interactive controls out of logical key order. System reduced motion, offscreen pausing, original URLs, data and local bookmarks are untouched.
+
+Primary tokens are canvas #f6f8f6, white #ffffff, ink #192b27, body text #31463f, muted #4d6259, action #205e4f, selected #e4efe9, annotation #933c42 and rule #cbd7cf. The cover uses cream-white text #f7fbf7 on spruce #153d34. The article toolbar and focus treatments still support a 44px target floor. The source checks do not calculate real browser layout.
+
+The historical typography, motion and attribution notes below remain for context; where earlier palette or desktop card descriptions differ, the December 3 edition and current stylesheet take precedence.
 
 ## Direction and hierarchy
 
