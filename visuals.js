@@ -1096,6 +1096,13 @@
     scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
   }
 
+  const december3Scenes = {"ming-image02-layer-alpha-check":{"title":"可编辑图层","labels":["叠图核对","移动一层","换深色底"],"panels":[["叠图核对","检查坐标","检查遮挡"],["移动一层","露出被遮区","找残影"],["换深色底","查看半透明边","记下串色"]],"status":["叠回去先看位置和层序。","挪开前景才知道底层能否单独用。","高反差底色能显出串色。","被遮住的细节不是已知事实。"]},"amazon-ergo-benchmark-medium":{"title":"榜单口径","labels":["看标签","锁条件","留备查"],"panels":[["看标签","区分内部样本","识别谁运行"],["锁条件","同一仓库","同一时限"],["留备查","逐题结果","人工复核"]],"status":["榜单分数先找题库。","同名指标也要核对是谁跑的。","用同一题组测试才可直接比较。","权重可下载不等于采用任意许可。"]},"claude-projects-beta-revision-handoff":{"title":"并行交接","labels":["任务约定","分别产出","合并前验"],"panels":[["任务约定","记输入版本","区分职责"],["分别产出","返回引用版本","记录未决项"],["合并前验","找受影响项","按需重审"]],"status":["先定一份事实与输出约定。","每条线程返回所用版本。","改日期不等于三份结果都要重做。","没有版本的输出不能直接批准。"]},"granite-docling-v2-table-column-link":{"title":"表格绑定","labels":["源页定位","按列检查","重读原文"],"panels":[["源页定位","字段与表头","保留页码"],["按列检查","最小｜最大","空值不补零"],["重读原文","核单位","核脚注条件"]],"status":["每个数值要能跳回源页。","字符都认对，也可能串了列。","空白和零不同。","工程限值还要核单位与条件。"]},"tramuntana-rp2350-evidence-timeline":{"title":"采集时间轴","labels":["捕获","对齐","查缺"],"panels":[["捕获","记录触发","标注时基"],["对齐","按事务配对","分离日志"],["查缺","标未知延迟","再加打点"]],"status":["先区分事件时间与日志到达时间。","同一事务才能相减。","未知的传输开销不要算给算法。","只读记录足够做第一轮分析。"]}};
+  for (const [id,spec] of Object.entries(december3Scenes)) {
+    const panel = (rows,x,w) => coveragePanel(x,24,w,110)+coverageText(x+w/2,44,rows[0],true)+rows.slice(1).map((text,i)=>coverageText(x+w/2,68+i*23,text,true)).join('');
+    const body = art(panel(spec.panels[0],40,124)+coverageRoute()+panel(spec.panels[1],245,166)+panel(spec.panels[2],484,119));
+    scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
+  }
+
   /* Small, authored optical accents follow the information in each illustration.
    * No random particle field, timers, canvas, filters, SMIL or external assets.
    * Everything animated shares the existing viewport observer's fv-animated hook. */

@@ -1,6 +1,6 @@
 {
   "site": {
-    "verifiedAt": "2026-12-02",
+    "verifiedAt": "2026-12-03",
     "edition": "创刊号",
     "language": "zh-CN",
     "editorialNote": "本期补充公开资料解读和可复用的实践；各篇保留实际资料核验日，原始发布日期单独列出。全部旧文保留。新内容均待学习，示例为原创合成，未运行候选产品或实测。",
@@ -9,6 +9,521 @@
     "categoryNote": "AI观察：行业趋势与产品进展；用好AI：通用方法与日常应用；脑洞实验：面向具体领域的工具、自动化方案与创意实验，重点关注嵌入式。"
   },
   "posts": [
+    {
+      "id": "ming-image02-layer-alpha-check",
+      "category": "industry",
+      "region": "china",
+      "date": "2026-12-01",
+      "originalDate": "2026-12-01",
+      "dateLabel": "模型仓库 0.2 版公开更新日",
+      "verifiedAt": "2026-12-03",
+      "verified_date": "2026-12-03",
+      "kind": "news",
+      "learningStatus": "待学习",
+      "label": "可编辑图层",
+      "readMinutes": 5,
+      "evidence": "模型卡与版本记录 · 未运行",
+      "evidenceBadge": "官方资料解读",
+      "title": "Ming-Image 开放 0.2 分层模型：拆出来的图层，怎么判断真能编辑？",
+      "dek": "新增按框提取和角色零件拆分。好用的分层，不是把叠回去的一张图做得像原图。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，不是产品实测或厂商样张。",
+      "tags": [
+        "可编辑图层",
+        "待学习"
+      ],
+      "summary": [
+        "蚂蚁百灵 InclusionAI 的 0.2 版分层模型面向可编辑的 RGBA 图层。项目将通用拆分、按角色结构拆分及按归一化框提取列为独立用法；框的用途是指出要取哪一件物体。",
+        "角色拆分强调部件语义与遮挡顺序，适合接入后续编辑或动画。一个物体被遮住的像素并不存在于输入里，分层补出来的部分不是原始画面的事实。"
+      ],
+      "paragraphs": [
+        "蚂蚁百灵 InclusionAI 的 0.2 版分层模型面向可编辑的 RGBA 图层。项目将通用拆分、按角色结构拆分及按归一化框提取列为独立用法；框的用途是指出要取哪一件物体。",
+        "角色拆分强调部件语义与遮挡顺序，适合接入后续编辑或动画。一个物体被遮住的像素并不存在于输入里，分层补出来的部分不是原始画面的事实。"
+      ],
+      "analysis": [
+        {
+          "heading": "先叠回去",
+          "text": "检查原位置、尺寸和遮挡顺序。合成外观对了，只能说明初始组合接近，不能说明每层独立可用。"
+        },
+        {
+          "heading": "再移一层",
+          "text": "把前景挪开并换一张高反差底图，检查被遮区域有没有缺口、残影，以及半透明的边缘是否串了原底色。"
+        },
+        {
+          "heading": "单验选框",
+          "text": "手工标三类目标：无遮挡、局部遮挡以及紧挨同色另一件物体。错拆与漏拆分开记录，保存原始框和图层序号。"
+        },
+        {
+          "heading": "验下游文件",
+          "text": "RGBA 输出不等同于可交付的 PSD、矢量文字或可绑定骨骼。需要在目标编辑器里打开并亲手检查。"
+        },
+        {
+          "heading": "保持事实边界",
+          "text": "用自制几何图做第一轮。厂商展示图可以说明目标能力，不能替自己的素材批次做像素级验收。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "叠回",
+          "text": "保留坐标和层序。"
+        },
+        {
+          "title": "遮挡",
+          "text": "移开前景再看。"
+        },
+        {
+          "title": "边缘",
+          "text": "换底观察残影。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "叠回",
+          "text": "保留坐标和层序。"
+        },
+        {
+          "title": "遮挡",
+          "text": "移开前景再看。"
+        },
+        {
+          "title": "边缘",
+          "text": "换底观察残影。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "只用假想素材：一张米色海报上，黑色文字前有半透明红色圆。图层 A 是红圆，图层 B 是文字与底。请给出原位合成、把红圆平移、换深蓝底三个检查各能排除什么。不要把不可见的文字补全当成原图证据。",
+        "expected": "原位合成查坐标与层序；平移查文字层是否被烘焙遮挡或带残影；换深蓝底查透明边与色污染。原图没有显示的文字应记为未知。"
+      },
+      "sources": [
+        {
+          "title": "InclusionAI：Ming-Image 0.2 Design Layer 模型卡",
+          "label": "InclusionAI：Ming-Image 0.2 Design Layer 模型卡",
+          "url": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer"
+        },
+        {
+          "title": "InclusionAI：模型仓库版本 8cee63b",
+          "label": "InclusionAI：模型仓库版本 8cee63b",
+          "url": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer/tree/8cee63bf56703672f8a3a3b0a92fb34b9424d1ec"
+        }
+      ],
+      "caveat": "本站未下载或运行模型，没有裁定原图还原率或目标编辑器兼容性。示例来自合成情景。",
+      "limitations": "本站未下载或运行模型，没有裁定原图还原率或目标编辑器兼容性。示例来自合成情景。",
+      "license": "模型卡标注 MIT；输入素材的使用权仍需另行确认。",
+      "maturity": "模型卡与版本记录 · 未运行",
+      "maintenance": "2026-12-03 核验；资料原始日期与本站核验分开记录。"
+    },
+    {
+      "id": "amazon-ergo-benchmark-medium",
+      "category": "industry",
+      "region": "global",
+      "date": "2026-12-01",
+      "originalDate": "2026-12-01",
+      "dateLabel": "Amazon FMR 公告日",
+      "verifiedAt": "2026-12-03",
+      "verified_date": "2026-12-03",
+      "kind": "news",
+      "learningStatus": "待学习",
+      "label": "榜单口径",
+      "readMinutes": 5,
+      "evidence": "Amazon 官方公告与模型许可 · 未复现",
+      "evidenceBadge": "官方资料解读",
+      "title": "Amazon Ergo 发布开放权重：同一张排名表里，哪些成绩是同一种证据？",
+      "dek": "FMR 公告同时给出内部留出、团队自跑和外部榜单的数字；同一行与同一列都需要读注释。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，不是产品实测或厂商样张。",
+      "tags": [
+        "榜单口径",
+        "待学习"
+      ],
+      "summary": [
+        "Amazon Frontier Model Research 发布 Ergo，定位软件工程和智能体任务。公开公告报告 DeepSWE pass@1 为 74.2，并在表内分开标记团队运行与外部公开榜单。",
+        "公告也列出 FMR 内部留出的不同业务任务。内部样本没有因为叫“真实工作”就能被第三方原样复跑；公开表中的同名指标也需核对是否使用相同工具和预算。"
+      ],
+      "paragraphs": [
+        "Amazon Frontier Model Research 发布 Ergo，定位软件工程和智能体任务。公开公告报告 DeepSWE pass@1 为 74.2，并在表内分开标记团队运行与外部公开榜单。",
+        "公告也列出 FMR 内部留出的不同业务任务。内部样本没有因为叫“真实工作”就能被第三方原样复跑；公开表中的同名指标也需核对是否使用相同工具和预算。"
+      ],
+      "analysis": [
+        {
+          "heading": "按证据分列",
+          "text": "每个数字标记录入日期、谁跑、样本来源、版本和指标。不要把内部任务与公开题库拼成一个跨公司平均分。"
+        },
+        {
+          "heading": "先对齐执行条件",
+          "text": "一个版本能调用更多工具或跑更久，会影响最终结果。比较时应固定仓库快照、可用工具、超时和最大重试。"
+        },
+        {
+          "heading": "用任务结果说话",
+          "text": "测试你真正关心的场景时，额外记不可接受的修改、复查时间与失败原因。模型快不等于可交付更快。"
+        },
+        {
+          "heading": "开放权重要看条款",
+          "text": "读模型版本对应的许可与可接受使用政策，并区分权重、训练资料和服务接口。三者不是同一种交付。"
+        },
+        {
+          "heading": "别用单项作总代表",
+          "text": "参考公开分数选候选，最后拿自己的小样本验证。不要把某评测的一次通过率当作团队所有任务的概率。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "分来源",
+          "text": "标出内部与外部。"
+        },
+        {
+          "title": "同条件",
+          "text": "锁定工具和时限。"
+        },
+        {
+          "title": "再抽样",
+          "text": "用自己的任务验。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "分来源",
+          "text": "标出内部与外部。"
+        },
+        {
+          "title": "同条件",
+          "text": "锁定工具和时限。"
+        },
+        {
+          "title": "再抽样",
+          "text": "用自己的任务验。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "假定 A 的 12/20 来自内部留出任务，B 的 13/20 来自公开任务；后来在同一组 10 个公开任务、相同超时下，A 是 7/10、B 是 6/10。写清哪一组能描述这次配对结果，还要加什么记录才不误读差异。",
+        "expected": "只有后者是这组题的配对结果，不能外推优劣。至少保留逐题通过、各自失败题、工具配置和耗时，以便看是否只是同一两题翻转。"
+      },
+      "sources": [
+        {
+          "title": "Amazon Frontier Model Research：发布、评估与许可",
+          "label": "Amazon Frontier Model Research：发布、评估与许可",
+          "url": "https://www.aboutamazon.com/amazon-ergo"
+        },
+        {
+          "title": "AWS：Bedrock 可用性公告",
+          "label": "AWS：Bedrock 可用性公告",
+          "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ergo-open-weight-foundation-model-amazon-bedrock/"
+        }
+      ],
+      "caveat": "本站未调用 Ergo、部署权重或复现任何厂商基准；练习中所有计数为合成。",
+      "limitations": "本站未调用 Ergo、部署权重或复现任何厂商基准；练习中所有计数为合成。",
+      "license": "Amazon Ergo Open-Weights License；有使用政策，不按 Apache 2.0 或 MIT 推断。",
+      "maturity": "Amazon 官方公告与模型许可 · 未复现",
+      "maintenance": "2026-12-03 核验；资料原始日期与本站核验分开记录。"
+    },
+    {
+      "id": "claude-projects-beta-revision-handoff",
+      "category": "practice",
+      "region": "global",
+      "date": "2026-11-30",
+      "originalDate": "2026-11-30",
+      "dateLabel": "Anthropic Team 与 Enterprise beta 公告日",
+      "verifiedAt": "2026-12-03",
+      "verified_date": "2026-12-03",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "并行交接",
+      "readMinutes": 5,
+      "evidence": "Anthropic 使用说明 · 原创演练",
+      "evidenceBadge": "官方资料解读",
+      "title": "多个 AI 线程一起干活时，先给它们同一版交付约定",
+      "dek": "Claude Projects 提供并行线程和共享项目背景。用一个小的版本交接单，防止三个好结果互相矛盾。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，不是产品实测或厂商样张。",
+      "tags": [
+        "并行交接",
+        "待学习"
+      ],
+      "summary": [
+        "Anthropic 11 月 30 日发布 Team / Enterprise 的 Projects beta 说明：在一个项目里可以用多个线程处理工作，各线程拿到项目指令；公告额外说明云端线程可使用项目记忆。",
+        "新项目并不因此对同组织其他成员自动共享。保留受众、权限和源资料版本标记，比假定“共享记忆知道所有改动”更可靠。"
+      ],
+      "paragraphs": [
+        "Anthropic 11 月 30 日发布 Team / Enterprise 的 Projects beta 说明：在一个项目里可以用多个线程处理工作，各线程拿到项目指令；公告额外说明云端线程可使用项目记忆。",
+        "新项目并不因此对同组织其他成员自动共享。保留受众、权限和源资料版本标记，比假定“共享记忆知道所有改动”更可靠。"
+      ],
+      "analysis": [
+        {
+          "heading": "发一份极短任务约定",
+          "text": "并行前记录源文件编号、字段口径、各人的输出和合并负责人。让每条线程返回用过的源版本。"
+        },
+        {
+          "heading": "分成能独立验收的工作",
+          "text": "比如总结、FAQ 和发布清单可以分别写，但共享发布日和命名约定。先验约定，再验各自结果。"
+        },
+        {
+          "heading": "给变更留标识",
+          "text": "更新源材料后写明旧版、替代段落和受影响的输出。只让受影响的线程重跑，不用重来一遍。"
+        },
+        {
+          "heading": "合并前查冲突",
+          "text": "同时列出旧版批准项和新版未决项。即使三个输出都显得完整，也不能自动认为其日期和责任方一致。"
+        },
+        {
+          "heading": "了解迁移限制",
+          "text": "升级 classic project 是可选的；官方说明旧项目可恢复，但新项目中做的工作不会迁回旧项目。部分组织设置不支持功能。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "写版本",
+          "text": "同一份交付约定。"
+        },
+        {
+          "title": "拆工作",
+          "text": "职责不重叠。"
+        },
+        {
+          "title": "核依赖",
+          "text": "变更后定向重审。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "写版本",
+          "text": "同一份交付约定。"
+        },
+        {
+          "title": "拆工作",
+          "text": "职责不重叠。"
+        },
+        {
+          "title": "核依赖",
+          "text": "变更后定向重审。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "假设虚构产品的资料 V1 写周三发布，V2 改到周五，FAQ 线程引用 V1，技术清单引用 V2，素材线程没有写版本。请给出按输出拆开的处理动作，不发布任何消息，并写出下一轮的统一交付字段。",
+        "expected": "FAQ 把发布日按 V2 修订；技术清单核对其依赖后可保留；素材输出先找源版本，无版本不批准。统一记录输出名、使用版本、依赖、状态和复核人。"
+      },
+      "sources": [
+        {
+          "title": "Anthropic：Team 与 Enterprise 项目 beta",
+          "label": "Anthropic：Team 与 Enterprise 项目 beta",
+          "url": "https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise"
+        },
+        {
+          "title": "Claude 帮助：管理员如何开启新项目",
+          "label": "Claude 帮助：管理员如何开启新项目",
+          "url": "https://support.claude.com/en/articles/18672918-turn-on-the-new-version-of-projects-for-your-team-or-enterprise-organization"
+        }
+      ],
+      "caveat": "本站未开通 beta 或复现迁移；示例是无外部发送的协作演练，不能代替组织对权限、数据保留和费用的配置检查。",
+      "limitations": "本站未开通 beta 或复现迁移；示例是无外部发送的协作演练，不能代替组织对权限、数据保留和费用的配置检查。",
+      "license": "能力及管理规则按服务和组织条款；示例不上传真实业务文件。",
+      "maturity": "Anthropic 使用说明 · 原创演练",
+      "maintenance": "2026-12-03 核验；资料原始日期与本站核验分开记录。"
+    },
+    {
+      "id": "granite-docling-v2-table-column-link",
+      "category": "embedded",
+      "region": "global",
+      "date": "2026-11-30",
+      "originalDate": "2026-11-30",
+      "dateLabel": "IBM Docling 团队技术公告日",
+      "verifiedAt": "2026-12-03",
+      "verified_date": "2026-12-03",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "表格绑定",
+      "readMinutes": 5,
+      "evidence": "IBM 作者公告与官方模型目录 · 合成规格表",
+      "evidenceBadge": "官方资料解读",
+      "title": "Granite Docling V2 读完整页：寄存器表要验的不是字认没认对",
+      "dek": "500M 和 2B 都输出带布局的 DocLang。提取规格表时，要核对字段、列标题、单位和条件是否仍绑定。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，不是产品实测或厂商样张。",
+      "tags": [
+        "表格绑定",
+        "待学习"
+      ],
+      "summary": [
+        "IBM Docling 团队发布 Granite Docling V2 的 500M 与 2B 权重。两者从页面得到 DocLang，保留元素类型、位置与阅读顺序；Docling 可进一步导出其他格式。",
+        "结构化输出可以帮助定位原页，但不担保每个数值都配对到正确的列。作者在单张 H100 上报告了 500M 的吞吐，不宜照搬到普通笔记本。"
+      ],
+      "paragraphs": [
+        "IBM Docling 团队发布 Granite Docling V2 的 500M 与 2B 权重。两者从页面得到 DocLang，保留元素类型、位置与阅读顺序；Docling 可进一步导出其他格式。",
+        "结构化输出可以帮助定位原页，但不担保每个数值都配对到正确的列。作者在单张 H100 上报告了 500M 的吞吐，不宜照搬到普通笔记本。"
+      ],
+      "analysis": [
+        {
+          "heading": "先留观察坐标",
+          "text": "保留页码、原表框与标题；导出后能一键回到源页比只交纯文本更重要。跨页时另记每个字段来自哪一页。"
+        },
+        {
+          "heading": "验字段和列的关系",
+          "text": "把编号、最小、典型、最大和单位当成五个字段。一行字符全命中，最小列与最大列对换仍然算失败。"
+        },
+        {
+          "heading": "用反例挑问题",
+          "text": "合并单元格、跨页表头、局部脚注与破折号各选一条。空白值要保留缺省，不补零或猜测含义。"
+        },
+        {
+          "heading": "对照两版模型时记瓶颈",
+          "text": "按页型分别统计完整行正确率，报告处理时间和硬件。不要仅报告每秒页数或单一 OCR 字符率。"
+        },
+        {
+          "heading": "回查高风险字段",
+          "text": "寄存器位宽、时序极值和电气单位进入工程表前逐条对照原页。保留转换软件与模型版本，便于重复。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "存定位",
+          "text": "页码和原表框。"
+        },
+        {
+          "title": "验对应",
+          "text": "限值与单位不串列。"
+        },
+        {
+          "title": "回看",
+          "text": "异常逐项核对。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "存定位",
+          "text": "页码和原表框。"
+        },
+        {
+          "title": "验对应",
+          "text": "限值与单位不串列。"
+        },
+        {
+          "title": "回看",
+          "text": "异常逐项核对。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "只用以下合成表：字段 Tsetup、最小 8、典型 —、最大 12，单位 ns；脚注是 VDD=3.3 V。转换结果说最大 8 ns、最小 12 ns、典型 0。列出错误、无法推断的项，以及这一行应保存的原文条件。",
+        "expected": "最小和最大列对换；典型值是未给出，不能当 0 或补成均值；保留单位 ns、VDD=3.3 V、页码和表格区域。修正前不能用于时序预算。"
+      },
+      "sources": [
+        {
+          "title": "IBM 作者：Granite Docling V2 发布说明",
+          "label": "IBM 作者：Granite Docling V2 发布说明",
+          "url": "https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models"
+        },
+        {
+          "title": "Docling 官方模型目录",
+          "label": "Docling 官方模型目录",
+          "url": "https://docling-project.github.io/docling/usage/model_catalog/"
+        }
+      ],
+      "caveat": "本站未跑模型或比较实际文档转换准确率，合成数字不是器件参数；厂商性能不等同于读者机器速度。",
+      "limitations": "本站未跑模型或比较实际文档转换准确率，合成数字不是器件参数；厂商性能不等同于读者机器速度。",
+      "license": "两款公开模型采用 Apache 2.0；原始资料另有各自许可。",
+      "maturity": "IBM 作者公告与官方模型目录 · 合成规格表",
+      "maintenance": "2026-12-03 核验；资料原始日期与本站核验分开记录。"
+    },
+    {
+      "id": "tramuntana-rp2350-evidence-timeline",
+      "category": "embedded",
+      "region": "global",
+      "date": "2026-11-02",
+      "originalDate": "2026-11-02",
+      "dateLabel": "项目源码对应固件 1.3.0 提交日",
+      "verifiedAt": "2026-12-03",
+      "verified_date": "2026-12-03",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "采集时间轴",
+      "readMinutes": 5,
+      "evidence": "公开项目源代码与说明 · 未接板",
+      "evidenceBadge": "项目资料解读",
+      "title": "把串口、SPI 和 GPIO 放到同一条时间轴，再让 AI 读日志",
+      "dek": "Tramuntana 项目把多种采集事件放进同一时间轴。先看采集从哪里来，再比较事件顺序。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，不是产品实测或厂商样张。",
+      "tags": [
+        "采集时间轴",
+        "待学习"
+      ],
+      "summary": [
+        "Tramuntana 是以 RP2350 和 Zephyr 为基础的公开台架工具。项目说明的主机时间轴可汇集串口、被动嗅探的总线、数字引脚等事件，并提供 CLI 与 MCP 接口。",
+        "在调试时，固件打印的“读完”不一定是总线事件发生的时刻。用同一套时基看触发、总线和打印，才有机会区分通信慢、处理慢或日志晚。"
+      ],
+      "paragraphs": [
+        "Tramuntana 是以 RP2350 和 Zephyr 为基础的公开台架工具。项目说明的主机时间轴可汇集串口、被动嗅探的总线、数字引脚等事件，并提供 CLI 与 MCP 接口。",
+        "在调试时，固件打印的“读完”不一定是总线事件发生的时刻。用同一套时基看触发、总线和打印，才有机会区分通信慢、处理慢或日志晚。"
+      ],
+      "analysis": [
+        {
+          "heading": "保留时间轴口径",
+          "text": "先确认事件时戳在哪生成，哪些事件使用同一时钟，时钟分辨率、缓存和可能的丢包也记下来。"
+        },
+        {
+          "heading": "优先被动取证",
+          "text": "让助手先读取导出的记录或只读采集数据，不给它写总线、改供电或执行复位权限。第一次用合成记录演练。"
+        },
+        {
+          "heading": "给事件带编号",
+          "text": "连续两次相同请求时，用事务编号或能对齐的 GPIO 信号识别同一轮。不用日志上一行去替代真实顺序。"
+        },
+        {
+          "heading": "把推断单列",
+          "text": "先列可见时刻，再列推断。只有打印延迟或时钟误差尚未标定时，不要把差值全归因于 MCU 算法。"
+        },
+        {
+          "heading": "复查测量边界",
+          "text": "公开日志只说明工具的设计。输入电平、采样配置和协议模式要先对照板卡版本；逻辑采集不能替代模拟信号完整性检查。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "统一时基",
+          "text": "核时间字段。"
+        },
+        {
+          "title": "按帧归组",
+          "text": "匹配触发与总线。"
+        },
+        {
+          "title": "再归因",
+          "text": "分开观察和推断。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "统一时基",
+          "text": "核时间字段。"
+        },
+        {
+          "title": "按帧归组",
+          "text": "匹配触发与总线。"
+        },
+        {
+          "title": "再归因",
+          "text": "分开观察和推断。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "假设同一时基的只读采集里，某事务 GPIO 触发 10 µs、SPI 片选结束 16 µs、串口界面收到对应日志 52 µs。列出可观察到的两个间隔，以及为什么不能把 36 µs 都认成算法计算时间。再给一个需要补录的证据。",
+        "expected": "触发到片选结束相隔 6 µs，结束到日志到达相隔 36 µs。后者还可能包含排队、串行传输与记录端处理。补同一时基下结果提交打点或 UART 首位并匹配事务编号。"
+      },
+      "sources": [
+        {
+          "title": "Tramuntana 作者：固定版本源代码与台架说明",
+          "label": "Tramuntana 作者：固定版本源代码与台架说明",
+          "url": "https://github.com/controlpaths/tramuntana/tree/d5e2f4b5e8e59954ec42692fd7306bf241d8b6ee"
+        },
+        {
+          "title": "Tramuntana：固件 1.3.0 提交记录",
+          "label": "Tramuntana：固件 1.3.0 提交记录",
+          "url": "https://github.com/controlpaths/tramuntana/commit/d5e2f4b5e8e59954ec42692fd7306bf241d8b6ee"
+        }
+      ],
+      "caveat": "本站没有执行候选项目或连接硬件。文中数据是合成，用于检验事件归因，不代表工具性能。",
+      "limitations": "本站没有执行候选项目或连接硬件。文中数据是合成，用于检验事件归因，不代表工具性能。",
+      "license": "项目按软件与硬件分别列许可，使用前核对应源文件。",
+      "maturity": "公开项目源代码与说明 · 未接板",
+      "maintenance": "2026-12-03 核验；资料原始日期与本站核验分开记录。"
+    },
     {
       "id": "stepfun-step5-matched-task-cost",
       "category": "industry",
