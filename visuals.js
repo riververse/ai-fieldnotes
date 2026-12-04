@@ -1103,6 +1103,13 @@
     scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
   }
 
+  const december4Scenes = {"gemini4-live-translate-correction-latency":{"title":"语音验收","labels":["两款模型","独立计时","验修正"],"panels":[["两款模型","互动对话","实时同传"],["独立计时","首音｜有效句","完成时间"],["验修正","周四｜四十","保留否定"]],"status":["实时对话和同传不是同一个端点。","一句应答早，不意味着任务完成早。","同传要保留数值和口头更正。","厂商首音不是本机端到端时延。"]},"seed-audio15-stem-recut-check":{"title":"音轨重剪","labels":["锁画面","单轨改动","重新合成"],"panels":[["锁画面","门声 2.0 秒","旁白 3.0 秒"],["单轨改动","门声＋300 ms","旁白不动"],["重新合成","查时间轴","听轨间串音"]],"status":["分轨能不能用，要在改剪时检查。","同一时间轴保留所有参考锚点。","静音一轨，能暴露混音听不出的串音。","厂商主观评估不是本站监听结果。"]},"google-agent-eval-plan-versus-trace":{"title":"工具轨迹","labels":["计划","看轨迹","核产物"],"panels":[["计划","先读后校验","无外部动作"],["看轨迹","权限失败","保存未调用"],["核产物","不存在证据","汇报不作准"]],"status":["计划正确只回答它准备怎么做。","调用过、成功和验收通过是三件事。","别把权限阻断当作下游功能失败。","保留轮次才有机会排查调用顺序。"]},"synapsio-hil-prewrite-pin-assertion":{"title":"硬件在环","labels":["确认线束","冻结条件","按项判断"],"panels":[["确认线束","配通道","查方向"],["冻结条件","数据｜时间","预期独立写"],["按项判断","数据可通过","时序可失败"]],"status":["先验证台架接线，再解释读数。","在固件出现前写下输入和边沿判据。","字节正确并不能证明片选时序通过。","报告中的定位仍要回到原始波形。"]}};
+  for (const [id,spec] of Object.entries(december4Scenes)) {
+    const panel = (rows,x,w) => coveragePanel(x,24,w,110)+coverageText(x+w/2,44,rows[0],true)+rows.slice(1).map((text,i)=>coverageText(x+w/2,68+i*23,text,true)).join('');
+    const body = art(panel(spec.panels[0],40,124)+coverageRoute()+panel(spec.panels[1],245,166)+panel(spec.panels[2],484,119));
+    scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
+  }
+
   /* Small, authored optical accents follow the information in each illustration.
    * No random particle field, timers, canvas, filters, SMIL or external assets.
    * Everything animated shares the existing viewport observer's fv-animated hook. */
