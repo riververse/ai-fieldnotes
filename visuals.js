@@ -1110,6 +1110,13 @@
     scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
   }
 
+  const december5Scenes = {"qwen4-open-weights-context-budget":{"title":"开放权重","labels":["名义长度","实跑条件","验收结果"],"panels":[["名义长度","模型卡","≠ 本机上限"],["实跑条件","运行时｜量化","显存｜内存"],["验收结果","是否吃完","引用是否对"]],"status":["模型卡标称长度不是显存容量。","同名模型的托管默认值可能不同。","能受理和能找对例外要分别检查。","未测不填吞吐和资源数值。"]},"ai2-dr-tulu2-evidence-availability":{"title":"检索验收","labels":["同一问题","证据差异","核对回答"],"panels":[["同一问题","固定预算","两个资料包"],["证据差异","R2 在包内","或拿掉 R2"],["核对回答","条款可回查","缺证就保留"]],"status":["资料齐全与资料缺失要分开验收。","打开过页面不等于用了正确版本。","先独立写判据，再看模型回答。","搜索成绩不是缺证时可靠的证明。"]},"segger-ozone-snapshot-known-gaps":{"title":"快照复核","labels":["故障现场","快照覆盖","报告结果"],"panels":[["故障现场","匹配程序","采集地址段"],["快照覆盖","寄存器已见","缓冲区缺失"],["报告结果","已观察事实","申请补采证据"]],"status":["能离线查看不等于目标还在运行。","源码定义不代表故障现场的值。","只给已捕获的内存区间作证。","重新复现不能覆盖原始现场。"]}};
+  for (const [id,spec] of Object.entries(december5Scenes)) {
+    const panel = (rows,x,w) => coveragePanel(x,24,w,110)+coverageText(x+w/2,44,rows[0],true)+rows.slice(1).map((text,i)=>coverageText(x+w/2,68+i*23,text,true)).join('');
+    const body = art(panel(spec.panels[0],40,124)+coverageRoute()+panel(spec.panels[1],245,166)+panel(spec.panels[2],484,119));
+    scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
+  }
+
   /* Small, authored optical accents follow the information in each illustration.
    * No random particle field, timers, canvas, filters, SMIL or external assets.
    * Everything animated shares the existing viewport observer's fv-animated hook. */
