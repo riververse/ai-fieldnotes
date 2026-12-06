@@ -1,6 +1,6 @@
 {
   "site": {
-    "verifiedAt": "2026-12-05",
+    "verifiedAt": "2026-12-06",
     "edition": "创刊号",
     "language": "zh-CN",
     "editorialNote": "本期补充公开资料解读和可复用的实践；各篇保留实际资料核验日，原始发布日期单独列出。全部旧文保留。新内容均待学习，示例为原创合成，未运行候选产品或实测。",
@@ -9,6 +9,325 @@
     "categoryNote": "AI观察：行业趋势与产品进展；用好AI：通用方法与日常应用；脑洞实验：面向具体领域的工具、自动化方案与创意实验，重点关注嵌入式。"
   },
   "posts": [
+    {
+      "id": "molmo3-multiview-visibility",
+      "category": "industry",
+      "region": "global",
+      "date": "2026-12-03",
+      "originalDate": "2026-12-03",
+      "dateLabel": "Ai2 原文发布日期",
+      "verifiedAt": "2026-12-06",
+      "verified_date": "2026-12-06",
+      "kind": "news",
+      "learningStatus": "待学习",
+      "label": "多视角定位",
+      "readMinutes": 5,
+      "evidence": "公开原始资料 · 本站未运行",
+      "evidenceBadge": "官方资料解读",
+      "title": "Molmo 3 看同一个点：换个角度看不见时，不要硬标坐标",
+      "dek": "Ai2 的空间理解模型支持多视角定位。验收时，把找对同一点和认出它被挡住分开计分。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "多视角定位",
+        "待学习"
+      ],
+      "summary": [
+        "Ai2 在 12 月 3 日发布 Molmo 3，提供 4B 和 8B 模型。多视角指点测试不是问画面里有没有某类物体，而是给定一张图中的点，让模型在不同视角里找到对应位置，或者判断该点不可见。",
+        "论文团队报告了自己的评测结果。这里用的是它解题的形式：在两张视图里找同一个点，不是把两个相似物体各圈一个。"
+      ],
+      "paragraphs": [
+        "Ai2 在 12 月 3 日发布 Molmo 3，提供 4B 和 8B 模型。多视角指点测试不是问画面里有没有某类物体，而是给定一张图中的点，让模型在不同视角里找到对应位置，或者判断该点不可见。",
+        "论文团队报告了自己的评测结果。这里用的是它解题的形式：在两张视图里找同一个点，不是把两个相似物体各圈一个。"
+      ],
+      "analysis": [
+        {
+          "heading": "准备可以独立核对的三张图",
+          "text": "在自制示意图或自有台架照片中放置两个外观相似的带孔物体。A 图标记其中一个点，B 图可见同一点，C 图用遮挡物把它盖住。先由人写下 B 的真值区域和 C 的不可见标签。"
+        },
+        {
+          "heading": "分别判坐标和可见性",
+          "text": "B 图按事先标好的容差区判命中；C 图给坐标就算误报，不因为它指出了附近类似的孔而加分。公开结果写明输入视角、裁剪、像素坐标约定和模型版本。"
+        },
+        {
+          "heading": "像素坐标不等于物理尺寸",
+          "text": "即使多个视角都点对，也不能据此承诺毫米精度。若要验证物理尺度，另做相机标定、真值和误差统计；不同视角中的点还必须来自相同的真实表面。"
+        },
+        {
+          "heading": "别把另一处相似特征当同一点",
+          "text": "在 B 图同时保留目标孔与干扰孔，两者落在不同标注区。C 图的干扰孔仍可见，才能检查模型是否只是沿用外观或位置来猜。"
+        },
+        {
+          "heading": "按任务分开记结果",
+          "text": "把可见样本的定位命中率、不可见样本的误报率列成两列。若只测一种相机位置或一种遮挡程度，不对其他光照、反光或运动工况外推。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "准备三视角",
+          "text": "一个参考点，一个可见，一个遮挡。"
+        },
+        {
+          "title": "分别打分",
+          "text": "可见时验位置，不可见时验误报。"
+        },
+        {
+          "title": "保留边界",
+          "text": "像素定位和毫米测量分开。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "准备三视角",
+          "text": "一个参考点，一个可见，一个遮挡。"
+        },
+        {
+          "title": "分别打分",
+          "text": "可见时验位置，不可见时验误报。"
+        },
+        {
+          "title": "保留边界",
+          "text": "像素定位和毫米测量分开。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "做一个不调用模型的判卷练习。A 图标了夹具左侧的孔，B 图的标注区为 x=120–130、y=92–100，C 图完全挡住这个孔但另一个孔仍可见。某结果在 B 给 (125,96)，在 C 给另一个孔的坐标。分别判两项，并写出能否据此报告毫米误差。",
+        "expected": "B 命中事先标注区，C 是把不可见目标错标为可见。不能由这两张图的判卷直接给出毫米误差；还需要标定与物理真值。"
+      },
+      "sources": [
+        {
+          "title": "Ai2：Molmo 3 与多视角定位评测",
+          "label": "Ai2：Molmo 3 与多视角定位评测",
+          "url": "https://allenai.org/blog/molmo3"
+        },
+        {
+          "title": "Ai2：Molmo3-4B 模型卡与适用条件",
+          "label": "Ai2：Molmo3-4B 模型卡与适用条件",
+          "url": "https://huggingface.co/allenai/Molmo3-4B"
+        }
+      ],
+      "caveat": "未下载权重、运行模型或复现榜单；上述坐标是合成判卷数据，不是光学测量。",
+      "limitations": "未下载权重、运行模型或复现榜单；上述坐标是合成判卷数据，不是光学测量。",
+      "license": "4B 模型卡列 Apache 2.0，并提示训练数据包含有独立使用限制的来源。核对具体模型、数据及用法条款。",
+      "maturity": "已发布公开资料，本站未部署或调用。",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
+    {
+      "id": "gemini-interactions-turn-tool-state",
+      "category": "practice",
+      "region": "global",
+      "date": "2026-12-03",
+      "originalDate": "2026-12-03",
+      "dateLabel": "Google 原文发布日期",
+      "verifiedAt": "2026-12-06",
+      "verified_date": "2026-12-06",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "会话内工具",
+      "readMinutes": 5,
+      "evidence": "公开原始资料 · 本站未运行",
+      "evidenceBadge": "官方资料解读",
+      "title": "Gemini 对话中途能换工具了：缓存、工具列表和实际权限分三处查",
+      "dek": "Google 公测会话中途更新。把旧流程留在同一条对话里，但别把工具没出现在列表里当作后端已经拒绝。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "会话内工具",
+        "待学习"
+      ],
+      "summary": [
+        "Google 在 12 月 3 日公布 Gemini Interactions API 的预览能力。用上一轮的 previous_interaction_id 延续会话，保持调用前缀里的顶层设置不变，在本轮用户输入前追加 system_input，带上新规则或函数工具变化。",
+        "公告说明 added_tools / removed_tools 当前作用于函数工具，不适用于 MCP 服务工具。早期会话保留缓存资格不等于每次都会命中。"
+      ],
+      "paragraphs": [
+        "Google 在 12 月 3 日公布 Gemini Interactions API 的预览能力。用上一轮的 previous_interaction_id 延续会话，保持调用前缀里的顶层设置不变，在本轮用户输入前追加 system_input，带上新规则或函数工具变化。",
+        "公告说明 added_tools / removed_tools 当前作用于函数工具，不适用于 MCP 服务工具。早期会话保留缓存资格不等于每次都会命中。"
+      ],
+      "analysis": [
+        {
+          "heading": "选一个可以反复走的纸面流程",
+          "text": "用虚构文档测试草稿 → 已确认 → 撤回确认。核对当前轮展示的工具，以及上一轮记录能否解释为什么刚才有、现在没有。测试环境只返回结果，不写真实数据。"
+        },
+        {
+          "heading": "服务端做最后一次判断",
+          "text": "把确认状态和允许操作绑定在执行端。即使旧请求排队晚到、模型误调旧工具，撤回后也不得执行。模型口头说不会写、列表里没有工具，都不算后端拒绝的证据。"
+        },
+        {
+          "heading": "缓存和行为分别验收",
+          "text": "保留每轮工具变化和后端决策记录；只有实际用量数据才能判断命中和成本。不要把从文档抓到的文字直接放进应用的 system_input。"
+        },
+        {
+          "heading": "状态不是靠聊天推断",
+          "text": "用应用自己保存的确认状态，而不是根据用户留言或者模型总结推断已授权。确认变更应带可核对的事件编号，能定位到哪一轮生效。"
+        },
+        {
+          "heading": "做一个只读对照",
+          "text": "除撤回反例外，加入始终只读的对照，会话延续不应偷偷扩大权限。禁止工具写入时，应能在后端日志看见明确拒绝，且没有完成写入。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "固定会话",
+          "text": "保留旧轮次与顶层设置。"
+        },
+        {
+          "title": "模拟状态变化",
+          "text": "用测试函数标记确认与撤回。"
+        },
+        {
+          "title": "查后端记录",
+          "text": "授权决定和缓存分别验。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "固定会话",
+          "text": "保留旧轮次与顶层设置。"
+        },
+        {
+          "title": "模拟状态变化",
+          "text": "用测试函数标记确认与撤回。"
+        },
+        {
+          "title": "查后端记录",
+          "text": "授权决定和缓存分别验。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "只做纸面演练：第 1 轮只读，第 2 轮模拟确认后开放一个测试写入函数，第 3 轮撤回并从模型工具列表移除。第 2 轮的旧请求在第 3 轮才到服务端。写出应记录的三类证据，以及这次请求能否写入。",
+        "expected": "应有每轮工具变更、执行时后端授权决定、独立的缓存用量记录。晚到的请求不得写入，即使它先前由模型生成；缓存未测不许写命中。"
+      },
+      "sources": [
+        {
+          "title": "Google：Interactions API 会话中途更新",
+          "label": "Google：Interactions API 会话中途更新",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/"
+        },
+        {
+          "title": "Google AI for Developers：Interactions API",
+          "label": "Google AI for Developers：Interactions API",
+          "url": "https://ai.google.dev/gemini-api/docs/interactions-overview"
+        }
+      ],
+      "caveat": "未调用预览端点、测缓存、写入任何服务或运行 Google 示例。示例只演练虚构的受控工具，预览范围和 SDK 口径以文档为准。",
+      "limitations": "未调用预览端点、测缓存、写入任何服务或运行 Google 示例。示例只演练虚构的受控工具，预览范围和 SDK 口径以文档为准。",
+      "license": "Gemini API 按服务条款使用；本站案例和图解为原创。",
+      "maturity": "已发布公开资料，本站未部署或调用。",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
+    {
+      "id": "keil-target-active-gpio-handoff",
+      "category": "embedded",
+      "region": "global",
+      "date": null,
+      "originalDate": null,
+      "dateLabel": "公开 AM32 源码案例，非发布新闻",
+      "verifiedAt": "2026-12-06",
+      "verified_date": "2026-12-06",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "编译实参",
+      "readMinutes": 5,
+      "evidence": "公开源码追踪 · 未编译或烧录",
+      "evidenceBadge": "公开源码核对",
+      "title": "把固件交给 AI 之前，先让它证明选对了 Keil Target",
+      "dek": "同一个 MCU、同一份 phaseouts.c，两个 AM32 Target 指向不同的 GPIO。交接时只给文件名和型号，不足以确定实际会编进哪条路。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "编译实参",
+        "待学习"
+      ],
+      "summary": [
+        "以 AM32 的公开源码快照为例，G431_test 和 PhotonDrive_G431 都选了 STM32G431KBUx，工程记录使用相同的工具链版本、设备包和 scatter 文件。两者也都包含 phaseouts.c；差别在 Target 的宏定义。",
+        "源码追踪结果：REF_G431 的同一条 phase-A 低边 GPIO 调用指向 PF0；PROTONDRIVE_G431 指向 PB1。这里核对的是源码和配置，不是编译产物，也不是硬件接线验证。"
+      ],
+      "paragraphs": [
+        "以 AM32 的公开源码快照为例，G431_test 和 PhotonDrive_G431 都选了 STM32G431KBUx，工程记录使用相同的工具链版本、设备包和 scatter 文件。两者也都包含 phaseouts.c；差别在 Target 的宏定义。",
+        "源码追踪结果：REF_G431 的同一条 phase-A 低边 GPIO 调用指向 PF0；PROTONDRIVE_G431 指向 PB1。这里核对的是源码和配置，不是编译产物，也不是硬件接线验证。"
+      ],
+      "analysis": [
+        {
+          "heading": "让 AI 先出交接证据，不急着改代码",
+          "text": "给它一个要核验的源文件和期望 Target。记录实际选中的 Target、工作目录、编译器可执行文件及版本、设备包和该文件的实际编译参数，连同被引用的参数文件。"
+        },
+        {
+          "heading": "只挑一个会因 Target 改变的值",
+          "text": "若要证明实际选中的分支，用相同编译上下文生成预处理输出，核对端口和引脚；把预期值与所在源码位置并列。选错 Target 就停，不先把 GPIO 源码改成期望值。"
+        },
+        {
+          "heading": "复刻配置和复刻二进制不是一回事",
+          "text": "Keil 文档说明打开 Create Batch File 后用 Rebuild 生成批处理，可在隔离副本审查实际命令。若目标是评估性能或重现镜像，再看优化、链接、map 或反汇编；不在真实项目乱跑构建脚本。"
+        },
+        {
+          "heading": "一条文件级证据比截图有用",
+          "text": "活动 Target 的名字和一次编译成功截图都不足以证明选中了有效宏。保留该源文件的预处理行及其构建上下文，接手者才能在另一台机器复查。"
+        },
+        {
+          "heading": "遇到分歧先查覆盖层",
+          "text": "如果两边命令不同，先逐项对照目标、组和文件选项，检查包含路径顺序和响应文件。确认预处理证据之后，再判断是否真有源码差异。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "收集",
+          "text": "Target、源文件和编译实参。"
+        },
+        {
+          "title": "验分支",
+          "text": "核一个确定会变化的 GPIO。"
+        },
+        {
+          "title": "留反例",
+          "text": "交换 Target 时必须报不一致。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "收集",
+          "text": "Target、源文件和编译实参。"
+        },
+        {
+          "title": "验分支",
+          "text": "核一个确定会变化的 GPIO。"
+        },
+        {
+          "title": "留反例",
+          "text": "交换 Target 时必须报不一致。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "只读下列公开 AM32 文件，不下载、不运行工程。分别沿两个 Target 的宏定义走到 phaseouts.c 的低边 GPIO 调用。输出 Target、宏、期望 GPIO 三列；再说明如果交接说选的是 G431_test，但预处理证据指向 PB1，该怎么判。",
+        "expected": "G431_test / REF_G431 / PF0；PhotonDrive_G431 / PROTONDRIVE_G431 / PB1。若声称选了前者但分支指向 PB1，先判编译上下文不一致，停在证据复核，不据此改引脚或宣称烧录成功。"
+      },
+      "sources": [
+        {
+          "title": "AM32：固定版本的 Keil 工程",
+          "label": "AM32：固定版本的 Keil 工程",
+          "url": "https://github.com/am32-firmware/AM32/blob/c8473b8ffabfcd3b5bfcf72b4bf3048e42ab263b/Keil_Projects/Am32G431.uvprojx"
+        },
+        {
+          "title": "AM32：宏和硬件分组",
+          "label": "AM32：宏和硬件分组",
+          "url": "https://github.com/am32-firmware/AM32/blob/c8473b8ffabfcd3b5bfcf72b4bf3048e42ab263b/Inc/targets.h"
+        },
+        {
+          "title": "AM32：GPIO 调用",
+          "label": "AM32：GPIO 调用",
+          "url": "https://github.com/am32-firmware/AM32/blob/c8473b8ffabfcd3b5bfcf72b4bf3048e42ab263b/Mcu/g431/Src/phaseouts.c#L49-L56"
+        },
+        {
+          "title": "Keil：Output 配置与 Rebuild 批处理",
+          "label": "Keil：Output 配置与 Rebuild 批处理",
+          "url": "https://www.keil.com/support/man/docs/uv4/uv4_dg_adsout.asp"
+        }
+      ],
+      "caveat": "未下载或执行 AM32 候选工程，未编译、烧录或测时；本文只验证两条公开配置链。",
+      "limitations": "未下载或执行 AM32 候选工程，未编译、烧录或测时；本文只验证两条公开配置链。",
+      "license": "不分发 AM32 或 Keil 文件。源码与工具遵循各自许可。",
+      "maturity": "公开项目源码核对及原创交接练习，未运行硬件。",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
     {
       "id": "qwen4-open-weights-context-budget",
       "category": "industry",

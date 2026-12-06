@@ -1117,6 +1117,13 @@
     scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
   }
 
+  const december6Scenes = {"molmo3-multiview-visibility":{"title":"多视角定位","labels":["视图一","视图二","视图三"],"panels":[["视图一","标出参考点","固定目标身份"],["视图二","核对坐标","防止点到相邻孔"],["视图三","被遮挡","不应给坐标"]],"status":["先确定是不是同一个点。","可见位置按预先设定的容差判分。","被遮挡时硬标坐标算误报。","像素定位并不证明毫米精度。"]},"gemini-interactions-turn-tool-state":{"title":"会话内工具","labels":["会话继续","本轮变化","执行端"],"panels":[["会话继续","沿用历史","保留前缀"],["本轮变化","先更新规则","再接用户输入"],["执行端","核当前权限","缓存另验"]],"status":["预览只支持函数工具变更。","工具列表不是权限证明。","撤回后旧请求也必须被拒。","有缓存资格不等于每次命中。"]},"keil-target-active-gpio-handoff":{"title":"编译实参","labels":["同一个文件","两条配置","交接判据"],"panels":[["同一个文件","同一个芯片","两个 Target"],["两条配置","REF → PF0","PROTON → PB1"],["交接判据","查编译实参","交换就不匹配"]],"status":["芯片相同不能确定编译分支。","实际命令要包含工作目录和参数。","用一个具体引脚判定是否选对。","源码走通不等于上板通过。"]}};
+  for (const [id,spec] of Object.entries(december6Scenes)) {
+    const panel = (rows,x,w) => coveragePanel(x,24,w,110)+coverageText(x+w/2,44,rows[0],true)+rows.slice(1).map((text,i)=>coverageText(x+w/2,68+i*23,text,true)).join('');
+    const body = art(panel(spec.panels[0],40,124)+coverageRoute()+panel(spec.panels[1],245,166)+panel(spec.panels[2],484,119));
+    scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
+  }
+
   /* Small, authored optical accents follow the information in each illustration.
    * No random particle field, timers, canvas, filters, SMIL or external assets.
    * Everything animated shares the existing viewport observer's fv-animated hook. */
