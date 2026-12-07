@@ -1,6 +1,6 @@
 {
   "site": {
-    "verifiedAt": "2026-12-06",
+    "verifiedAt": "2026-12-07",
     "edition": "创刊号",
     "language": "zh-CN",
     "editorialNote": "本期补充公开资料解读和可复用的实践；各篇保留实际资料核验日，原始发布日期单独列出。全部旧文保留。新内容均待学习，示例为原创合成，未运行候选产品或实测。",
@@ -9,6 +9,335 @@
     "categoryNote": "AI观察：行业趋势与产品进展；用好AI：通用方法与日常应用；脑洞实验：面向具体领域的工具、自动化方案与创意实验，重点关注嵌入式。"
   },
   "posts": [
+    {
+      "id": "minimax-m4-code-demo-acceptance",
+      "category": "industry",
+      "region": "china",
+      "date": "2026-12-04",
+      "originalDate": "2026-12-04",
+      "dateLabel": "MiniMax 原文发布日期",
+      "verifiedAt": "2026-12-07",
+      "verified_date": "2026-12-07",
+      "kind": "news",
+      "learningStatus": "待学习",
+      "label": "生成作品验收",
+      "readMinutes": 5,
+      "evidence": "公开原始资料 · 本站合成练习",
+      "evidenceBadge": "官方资料解读",
+      "title": "MiniMax M4 发布：一个能动的网页，离交付还差哪些验证？",
+      "dek": "MiniMax 展示了滚动驱动的网页和工程案例。用同一个三项改造任务对比模型，把内容、速度、无障碍分开验。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "生成作品验收",
+        "待学习"
+      ],
+      "summary": [
+        "MiniMax 12 月 4 日发布 M4，并在公告中列出 API、M Plan 和 MiniMax Code 入口。厂商披露总参数 2.74 万亿、每 token 激活 660 亿、上下文 100 万 token；这些是模型规格，不是本机部署门槛。",
+        "官方展示以代码生成滚动互动网页和动画。演示说明模型能交出可观看的作品，但不能单凭剪辑判断键盘、窄屏或旧链接能否正常使用。"
+      ],
+      "paragraphs": [
+        "MiniMax 12 月 4 日发布 M4，并在公告中列出 API、M Plan 和 MiniMax Code 入口。厂商披露总参数 2.74 万亿、每 token 激活 660 亿、上下文 100 万 token；这些是模型规格，不是本机部署门槛。",
+        "官方展示以代码生成滚动互动网页和动画。演示说明模型能交出可观看的作品，但不能单凭剪辑判断键盘、窄屏或旧链接能否正常使用。"
+      ],
+      "analysis": [
+        {
+          "heading": "固定修改范围",
+          "text": "给两个候选模型同一份虚构三栏静态站、同样的工具和时间。允许改配色、布局和进入动效；要求旧正文、文章链接和锚点保持不变。比完再讨论审美，不把新模型默认判优。"
+        },
+        {
+          "heading": "给视觉之外的结果单独计分",
+          "text": "用窄屏检查是否横向溢出，动效开关交给系统偏好；用 Tab 和 Enter 从入口打开三个栏目。保留实际运行的页面、录屏和未通过的检查，不只比较首屏截图。"
+        },
+        {
+          "heading": "把服务、权重和本地推理分开",
+          "text": "公告列了服务入口，同时将权重开放列为后续计划。服务上线不证明已取得可本地部署的权重或许可证。"
+        },
+        {
+          "heading": "分别存证",
+          "text": "保留修改前后的文件列表，并用脚本比对页面标题、正文和链接目标。把失败的网址和视口尺寸写进验收记录，下一轮可以沿用同一组检查。"
+        },
+        {
+          "heading": "先区分演示与复现",
+          "text": "厂商展示的交互画面是能力线索。除非拿到同等输入、环境和明确判据完成自测，否则不要把演示效果填进自己的验收结果。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "锁定范围",
+          "text": "同源文件与验收条件"
+        },
+        {
+          "title": "实际走查",
+          "text": "手机、键盘、深链"
+        },
+        {
+          "title": "再看视觉",
+          "text": "完成度分开记录"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "锁定范围",
+          "text": "同源文件与验收条件"
+        },
+        {
+          "title": "实际走查",
+          "text": "手机、键盘、深链"
+        },
+        {
+          "title": "再看视觉",
+          "text": "完成度分开记录"
+        }
+      ],
+      "tryThis": {
+        "prompt": "给 Agent 一份你自己制作的三栏静态页面，允许改外观、层级和滚动过渡，禁止改正文、链接和锚点。结果 A 有流畅动效，但键盘无法进入第二栏；结果 B 动效克制，键盘、窄屏和深链都通过。先按预先约定的功能门槛判定可交付性，再单独写一句视觉偏好，不要把两类判断合成一个模型排行榜。",
+        "expected": "A 不过功能门槛，B 过这三项门槛；可以单独说更喜欢 A 的动效，但这不能补偿键盘入口失效，也不足以评价两模型的整体能力。"
+      },
+      "sources": [
+        {
+          "title": "MiniMax M4 原始公告与厂商作品展示",
+          "label": "MiniMax M4 原始公告与厂商作品展示",
+          "url": "https://www.minimax.io/blog/m4"
+        },
+        {
+          "title": "MiniMax 官方技术报告入口",
+          "label": "MiniMax 官方技术报告入口",
+          "url": "https://github.com/MiniMax-AI/MiniMax-M4"
+        },
+        {
+          "title": "W3C：键盘操作验收",
+          "label": "W3C：键盘操作验收",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html"
+        }
+      ],
+      "caveat": "本站未调用 M4、复验厂商作品或下载权重；上面的 A/B 是合成判卷案例。",
+      "limitations": "本站未调用 M4、复验厂商作品或下载权重；上面的 A/B 是合成判卷案例。",
+      "license": "公告所列服务各有条款；权重开放状态与许可应按模型发布页另核。",
+      "maturity": "公开资料与站内合成练习，未在实际系统部署。",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
+    {
+      "id": "chronos3-review-forecast-event",
+      "category": "practice",
+      "region": "global",
+      "date": "2026-12-06",
+      "originalDate": "2026-12-06",
+      "dateLabel": "Amazon 官方仓库记录的发布日",
+      "verifiedAt": "2026-12-07",
+      "verified_date": "2026-12-07",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "文字引导预测",
+      "readMinutes": 5,
+      "evidence": "公开原始资料 · 本站合成练习",
+      "evidenceBadge": "官方资料解读",
+      "title": "让 AI 根据停机通知修正预测，先核算法到底收到了哪天的事件",
+      "dek": "用 Chronos-3 的两段式流程，把文字解释和数值预测拆开验。拿已知过去的停机计划回放，更容易找出日期错位。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "文字引导预测",
+        "待学习"
+      ],
+      "summary": [
+        "Amazon Science 介绍了 Chronos-3。官方仓库把 12 月 6 日记为发布日。它可以直接用数值序列做预测；开启文字引导时，先由语言模型将事件转成受限描述，再交给时序模型。",
+        "这类输入补充的是预测时已经知道、但旧数据还没反映的变化。不要拿事后结果当提前知道的条件，再把提升归功于模型。"
+      ],
+      "paragraphs": [
+        "Amazon Science 介绍了 Chronos-3。官方仓库把 12 月 6 日记为发布日。它可以直接用数值序列做预测；开启文字引导时，先由语言模型将事件转成受限描述，再交给时序模型。",
+        "这类输入补充的是预测时已经知道、但旧数据还没反映的变化。不要拿事后结果当提前知道的条件，再把提升归功于模型。"
+      ],
+      "analysis": [
+        {
+          "heading": "先审核事件翻译结果",
+          "text": "输入虚构的订单量序列与文字通知：北京时间周四 14:00 开始停机两小时，周四 16:00 恢复。先核对日期、时区、持续时间、影响对象及是不是已批准，不让译者替人补充跌幅。把人工核验结构化事件存一份。"
+        },
+        {
+          "heading": "做一次有文字和无文字的回放",
+          "text": "用同一个截点、时序模型、数值历史和预测区间做两次。先看输出差异集中在哪几个时间槽，再用截点之后的保留数据对比误差和区间覆盖。若先看到未来真实值，再调整对事件的描述，重新切一个无泄漏截点。"
+        },
+        {
+          "heading": "把迟到信息和无关消息分别测试",
+          "text": "加入一则与预测对象无关的公告，以及一则预测时尚未发出的纠正通知。前者不应当被当作需求变化；后者不能喂进这个历史截点。"
+        },
+        {
+          "heading": "用时间区间报告结果",
+          "text": "停机通知如果规定了局部时段，不意味着所有时段都变为低值。比较事件段和非事件段的偏差，同时留意预测区间是否变得过窄。"
+        },
+        {
+          "heading": "安排一个无事件对照",
+          "text": "选一个历史上没有停机的截点，其余评估方式保持一致。如果无关通知也造成了与停机组相似的输出变化，先复查翻译和输入构造。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "固定截点",
+          "text": "保存当时可知信息"
+        },
+        {
+          "title": "核对翻译",
+          "text": "确认时间和对象"
+        },
+        {
+          "title": "两路回放",
+          "text": "与同一真值比较"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "固定截点",
+          "text": "保存当时可知信息"
+        },
+        {
+          "title": "核对翻译",
+          "text": "确认时间和对象"
+        },
+        {
+          "title": "两路回放",
+          "text": "与同一真值比较"
+        }
+      ],
+      "tryThis": {
+        "prompt": "用一条每小时采样的虚构订单量序列做纸面验证：周三 18:00 做预测，手上已有周四 14:00–16:00 停机通知。译者把事件写成周五，然后图上真的在周五下跌。请指出先查哪个产物、该怎么把它与无文字的结果作公平比较，并说明周四实际结果何时能参与。",
+        "expected": "先拒收周五事件，核对译者产物。文字版和无文字版使用同一周三截点及相同数值历史；周四观测只能在预测产生之后作评估，不能成为预测时的输入。"
+      },
+      "sources": [
+        {
+          "title": "Amazon Science：Chronos-3 两阶段结构与评测",
+          "label": "Amazon Science：Chronos-3 两阶段结构与评测",
+          "url": "https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language"
+        },
+        {
+          "title": "Amazon：Chronos 仓库及文字示例",
+          "label": "Amazon：Chronos 仓库及文字示例",
+          "url": "https://github.com/amazon-science/chronos-forecasting#forecasting-with-text"
+        },
+        {
+          "title": "Amazon：Chronos-3 Base 模型卡",
+          "label": "Amazon：Chronos-3 Base 模型卡",
+          "url": "https://huggingface.co/amazon/chronos-3-base"
+        }
+      ],
+      "caveat": "本站未下载或调用模型；停机时段是原创演练，不是预测实测。官方文字示例依赖额外的翻译服务。",
+      "limitations": "本站未下载或调用模型；停机时段是原创演练，不是预测实测。官方文字示例依赖额外的翻译服务。",
+      "license": "Chronos-3 权重按官方模型卡的 Apache 2.0 条款使用；外接译者另看其服务条款。",
+      "maturity": "公开资料与站内合成练习，未在实际系统部署。",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
+    {
+      "id": "keil-linked-irq-vector-proof",
+      "category": "embedded",
+      "region": "global",
+      "date": null,
+      "originalDate": null,
+      "dateLabel": "成熟方法与原创合成测试",
+      "verifiedAt": "2026-12-07",
+      "verified_date": "2026-12-07",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "中断向量核对",
+      "readMinutes": 5,
+      "evidence": "公开规范核对 · 六组离线合成检查",
+      "evidenceBadge": "合成验证",
+      "title": "Keil 编译通过还不够：从 AXF 查 DMA 中断到底跳到哪个函数",
+      "dek": "把一个必须工作的中断做成验收项。Agent 读取指定 Target 的 AXF 和 MAP，查向量槽是否落到预期模块，而不是默认处理函数。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "中断向量核对",
+        "待学习"
+      ],
+      "summary": [
+        "在采用 CMSIS 弱默认处理函数的工程里，驱动源文件即使不参与当前 Target 的构建，一些中断入口也能正常链接。编译通过或在目录里搜到同名函数，不能证明固件中断入口正确。",
+        "用独立脚本验收 Agent 交付给你的镜像：从型号头文件取外部 IRQ 号，从链接产物确认向量表位置，再读槽中的地址，最后定位 MAP 里所属的目标文件。"
+      ],
+      "paragraphs": [
+        "在采用 CMSIS 弱默认处理函数的工程里，驱动源文件即使不参与当前 Target 的构建，一些中断入口也能正常链接。编译通过或在目录里搜到同名函数，不能证明固件中断入口正确。",
+        "用独立脚本验收 Agent 交付给你的镜像：从型号头文件取外部 IRQ 号，从链接产物确认向量表位置，再读槽中的地址，最后定位 MAP 里所属的目标文件。"
+      ],
+      "analysis": [
+        {
+          "heading": "先约定要验的镜像与中断",
+          "text": "给 Agent 功能表、实际 Keil Target、同一次 Rebuild 的 AXF/MAP 和型号头文件。选一个要求启用的 DMA 中断，记录外部 IRQn 与预期 ISR 或转发入口。Boot 与 App 有各自的表时先区分启动阶段。"
+        },
+        {
+          "heading": "读向量字再查归属",
+          "text": "对普通 Cortex-M 外部中断，槽偏移为 4×(16+IRQn)。从链接映像读该槽的 32 位字，先核对 Thumb 位，再清 bit 0 与规范化的函数地址比较；用同次 MAP 核所属目标文件。不要把表地址、槽地址和函数地址混成一个值。"
+        },
+        {
+          "heading": "留一个必须失败的反例",
+          "text": "在独立测试副本用模拟表字指向弱默认处理函数，就算 MAP 里还有业务函数，也要判不符合。若固件会在运行时重设 VTOR，另核查该阶段实际表；若设计上通过共用转发入口，按已约定的转发链验。"
+        },
+        {
+          "heading": "记录一次真实交接可用的证据",
+          "text": "输出 Target、外部中断号、向量表执行地址、槽字、预期和实际模块、判定。若缺少同次构建的 MAP，就标成证据不足，而不是自动通过。"
+        },
+        {
+          "heading": "把上板验收单独列出来",
+          "text": "链接映像只能证明已核对的表将跳向哪里。若还要证明外设真的触发并被正确处理，需另做中断使能、触发及清标志的上板用例。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "输入",
+          "text": "Target、AXF、MAP"
+        },
+        {
+          "title": "取槽",
+          "text": "中断号 → 向量地址"
+        },
+        {
+          "title": "核对",
+          "text": "函数地址与模块"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "输入",
+          "text": "Target、AXF、MAP"
+        },
+        {
+          "title": "取槽",
+          "text": "中断号 → 向量地址"
+        },
+        {
+          "title": "核对",
+          "text": "函数地址与模块"
+        }
+      ],
+      "tryThis": {
+        "prompt": "做一个不接板的合成检查：外部 IRQn=23，应用向量表执行基址为 0x08004000，预期函数代码地址为 0x08004720，属于 dma_rx.o。请写出槽地址和期望向量字；如果实际槽字为 0x08004201，且该代码地址归 startup.o，即使 MAP 另有 dma_rx.o 的函数，要不要通过？再说出 AXF 无法证明的一项运行条件。",
+        "expected": "偏移 0x9C，槽地址 0x0800409C，期望字 0x08004721。实际取到的是 startup.o 的入口，按这次约定不通过。AXF 不能证明运行时仍选这张表，也不能单独证明中断会触发。"
+      },
+      "sources": [
+        {
+          "title": "Arm CMSIS：设备启动文件与弱处理函数",
+          "label": "Arm CMSIS：设备启动文件与弱处理函数",
+          "url": "https://arm-software.github.io/CMSIS_6/latest/Core/startup_c_pg.html"
+        },
+        {
+          "title": "Arm CMSIS：中断和向量表地址",
+          "label": "Arm CMSIS：中断和向量表地址",
+          "url": "https://arm-software.github.io/CMSIS_6/main/Core/group__NVIC__gr.html"
+        },
+        {
+          "title": "Keil：工程文件/分组选项",
+          "label": "Keil：工程文件/分组选项",
+          "url": "https://www.keil.com/support/man/docs/uv4cl/uv4cl_dg_property.htm"
+        },
+        {
+          "title": "Arm Cortex-M4 技术参考手册",
+          "label": "Arm Cortex-M4 技术参考手册",
+          "url": "https://documentation-service.arm.com/static/5fce431be167456a35b36ade#page=48"
+        }
+      ],
+      "caveat": "六组站内合成向量样例只验证判据；未构建实际工程、烧录或观察硬件中断。",
+      "limitations": "六组站内合成向量样例只验证判据；未构建实际工程、烧录或观察硬件中断。",
+      "license": "不分发 Keil 工具或厂商启动文件；文中地址及模块为虚构示例。",
+      "maturity": "公开资料与站内合成练习，未在实际系统部署。",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
     {
       "id": "molmo3-multiview-visibility",
       "category": "industry",

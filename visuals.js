@@ -1124,6 +1124,13 @@
     scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
   }
 
+  const december7Scenes = {"minimax-m4-code-demo-acceptance":{"title":"生成作品验收","labels":["锁定范围","实际走查","再看视觉"],"panels":[["锁定范围","同源文件与验收条件","先约定哪些内容不能改。"],["实际走查","手机、键盘、深链","手机、键盘、深链分别验。"],["再看视觉","完成度分开记录","动效好看不能抵消入口失效。"]],"status":["先约定哪些内容不能改。","手机、键盘、深链分别验。","动效好看不能抵消入口失效。","服务可用不等于可离线部署。"]},"chronos3-review-forecast-event":{"title":"文字引导预测","labels":["固定截点","核对翻译","两路回放"],"panels":[["固定截点","保存当时可知信息","只用截点之前已有的消息。"],["核对翻译","确认时间和对象","核对译者的时间和对象。"],["两路回放","与同一真值比较","固定数值历史作对照。"]],"status":["只用截点之前已有的消息。","核对译者的时间和对象。","固定数值历史作对照。","事后实际值只用于评估。"]},"keil-linked-irq-vector-proof":{"title":"中断向量核对","labels":["输入","取槽","核对"],"panels":[["输入","Target、AXF、MAP","编译通过不证明向量绑定。"],["取槽","中断号 → 向量地址","读实际镜像中的槽字。"],["核对","函数地址与模块","Thumb 位与模块归属都要查。"]],"status":["编译通过不证明向量绑定。","读实际镜像中的槽字。","Thumb 位与模块归属都要查。","运行时选表须另核。"]}};
+  for (const [id,spec] of Object.entries(december7Scenes)) {
+    const panel = (rows,x,w) => coveragePanel(x,24,w,110)+coverageText(x+w/2,44,rows[0],true)+rows.slice(1).map((text,i)=>coverageText(x+w/2,68+i*23,text,true)).join('');
+    const body = art(panel(spec.panels[0],40,124)+coverageRoute()+panel(spec.panels[1],245,166)+panel(spec.panels[2],484,119));
+    scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
+  }
+
   /* Small, authored optical accents follow the information in each illustration.
    * No random particle field, timers, canvas, filters, SMIL or external assets.
    * Everything animated shares the existing viewport observer's fv-animated hook. */
