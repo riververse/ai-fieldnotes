@@ -1131,6 +1131,13 @@
     scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
   }
 
+  const december8Scenes = {"mflashkv-ssd-cache-tail":{"title":"推理存储","labels":["容量","时序","验收"],"panels":[["容量","SSD 与显存分账","容量更便宜不是延迟合格。"],["时序","读请求与计算重叠","CUDA 和 Ascend 数据路径不同。"],["验收","尾延迟与失败率","先定尾延迟门槛，再比较成本。"]],"status":["容量更便宜不是延迟合格。","CUDA 和 Ascend 数据路径不同。","先定尾延迟门槛，再比较成本。","仓库不是模型权重或整套服务。"]},"cursor-shared-agent-handoff":{"title":"多人接手 Agent","labels":["保存现场","交接范围","单列审批"],"panels":[["保存现场","版本和已跑检查","共享机器不是共享个人账号。"],["交接范围","下一步要改什么","保存当前分支和已完成检查。"],["单列审批","发版或新增权限","任务范围和发布批准分开。"]],"status":["共享机器不是共享个人账号。","保存当前分支和已完成检查。","任务范围和发布批准分开。","个人配置缺失时不要复制秘密。"]},"mcu-agent-timing-alternatives":{"title":"交接时序对照","labels":["同一输入","比较交接","标出超期"],"panels":[["同一输入","就绪、阻塞、截止","先锁定双方共同输入。"],["比较交接","事件与轮询","一条超期时间线胜过平均耗时。"],["标出超期","保留逐帧时间线","队列能保住事件，不能保证准时。"]],"status":["先锁定双方共同输入。","一条超期时间线胜过平均耗时。","队列能保住事件，不能保证准时。","仿真和上板测量分别记。"]}};
+  for (const [id,spec] of Object.entries(december8Scenes)) {
+    const panel = (rows,x,w) => coveragePanel(x,24,w,110)+coverageText(x+w/2,44,rows[0],true)+rows.slice(1).map((text,i)=>coverageText(x+w/2,68+i*23,text,true)).join('');
+    const body = art(panel(spec.panels[0],40,124)+coverageRoute()+panel(spec.panels[1],245,166)+panel(spec.panels[2],484,119));
+    scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
+  }
+
   /* Small, authored optical accents follow the information in each illustration.
    * No random particle field, timers, canvas, filters, SMIL or external assets.
    * Everything animated shares the existing viewport observer's fv-animated hook. */
