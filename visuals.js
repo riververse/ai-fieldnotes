@@ -1138,6 +1138,13 @@
     scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
   }
 
+  const december9Scenes = {"happywan-reference-video-check":{"title":"参考视频","labels":["选模式","看接缝","记结果"],"panels":[["选模式","补中间用首尾帧","最长生成时间不等于可用片长。"],["看接缝","续写要对齐原片","首尾帧与续写的验收点不同。"],["记结果","记录真正可用秒数","标准版和快版按同样输入比较。"]],"status":["最长生成时间不等于可用片长。","首尾帧与续写的验收点不同。","标准版和快版按同样输入比较。","此处没有模型样片或实测。"]},"anthropic-agent-starts-vs-delivery":{"title":"交付口径","labels":["分组","计时","交付"],"panels":[["分组","同类任务同一口径","启动更多不等于交付更多。"],["计时","启动与复核分记","早期自选采用并非随机分配。"],["交付","只数明确通过的结果","未检出差异不证明无影响。"]],"status":["启动更多不等于交付更多。","早期自选采用并非随机分配。","未检出差异不证明无影响。","观察窗口短于交付周期时要说明。"]},"gd32-ui-gesture-release-replay":{"title":"界面事件回放","labels":["生成","回放","验收"],"panels":[["生成","只替换生成目录","物理键不等于逻辑动作。"],["回放","长按 → 翻转 → 松手","记录本次长按启动时的动作。"],["验收","结束实际启动的动作","每个开始只结束或取消一次。"]],"status":["物理键不等于逻辑动作。","记录本次长按启动时的动作。","每个开始只结束或取消一次。","下一次长按才使用新的映射。"]}};
+  for (const [id,spec] of Object.entries(december9Scenes)) {
+    const panel = (rows,x,w) => coveragePanel(x,24,w,110)+coverageText(x+w/2,44,rows[0],true)+rows.slice(1).map((text,i)=>coverageText(x+w/2,68+i*23,text,true)).join('');
+    const body = art(panel(spec.panels[0],40,124)+coverageRoute()+panel(spec.panels[1],245,166)+panel(spec.panels[2],484,119));
+    scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
+  }
+
   /* Small, authored optical accents follow the information in each illustration.
    * No random particle field, timers, canvas, filters, SMIL or external assets.
    * Everything animated shares the existing viewport observer's fv-animated hook. */
