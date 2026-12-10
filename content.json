@@ -1,6 +1,6 @@
 {
   "site": {
-    "verifiedAt": "2026-12-09",
+    "verifiedAt": "2026-12-10",
     "edition": "创刊号",
     "language": "zh-CN",
     "editorialNote": "本期补充公开资料解读和可复用的实践；各篇保留实际资料核验日，原始发布日期单独列出。全部旧文保留。新内容均待学习，示例为原创合成，未运行候选产品或实测。",
@@ -9,6 +9,526 @@
     "categoryNote": "AI观察：行业趋势与产品进展；用好AI：通用方法与日常应用；脑洞实验：面向具体领域的工具、自动化方案与创意实验，重点关注嵌入式。"
   },
   "posts": [
+    {
+      "id": "gemini-business-mini-identity",
+      "category": "industry",
+      "region": "global",
+      "date": "2026-12-09",
+      "originalDate": "2026-12-09",
+      "dateLabel": "Google 公告日期",
+      "verifiedAt": "2026-12-10",
+      "verified_date": "2026-12-10",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "代理身份",
+      "readMinutes": 5,
+      "evidence": "公开原始资料 · 本站合成练习",
+      "evidenceBadge": "官方资料解读",
+      "title": "Gemini 企业 Agent 扩大覆盖：团队代理有自己的账号",
+      "dek": "模型可以换，代理的身份和授权却不能混着看。Google 这次把个人 minis、团队 minis 和可选模型同时摆到了台面上。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "代理身份",
+        "待学习"
+      ],
+      "summary": [
+        "Google 12 月 9 日宣布面向企业在全球扩大 Gemini agent 的访问范围，并把入口放进 Workspace。重复工作可交给预览中的 minis；官方区分个人和团队两种，团队 mini 有自己的 Workspace 账号。",
+        "同日公告称管理员可选用 Claude Opus 5.5、Claude Sonnet 5.5。OpenAI 模型写的是下一周计划开始预览，不是当天已经能用；企业实际开通情况还得看管理员设置。"
+      ],
+      "paragraphs": [
+        "Google 12 月 9 日宣布面向企业在全球扩大 Gemini agent 的访问范围，并把入口放进 Workspace。重复工作可交给预览中的 minis；官方区分个人和团队两种，团队 mini 有自己的 Workspace 账号。",
+        "同日公告称管理员可选用 Claude Opus 5.5、Claude Sonnet 5.5。OpenAI 模型写的是下一周计划开始预览，不是当天已经能用；企业实际开通情况还得看管理员设置。"
+      ],
+      "analysis": [
+        {
+          "heading": "先确认任务最后代表谁",
+          "text": "假如每周要汇总公开发布进展，个人 mini 可以先把草稿留给发起人；若换成团队 mini，先明确它以哪个账号处理内容，谁负责复核，交付到哪里。"
+        },
+        {
+          "heading": "连接系统和可读记录是两回事",
+          "text": "接入 Jira 或共享盘，不表示代理能读每个项目。取一个明确可见和一个明确不可见的虚构条目，分别写下应该检索到和应该拒绝的结果。"
+        },
+        {
+          "heading": "自动起草不等于自动对外发",
+          "text": "给团队演示时，分别检查检索、写入草稿和发送。即使已经正确拿到了文档，也不要把它视为允许向新收件人转发附件的证据。"
+        },
+        {
+          "heading": "不要从入口推断模型已可用",
+          "text": "同一个工作界面不代表所有模型都即时开通。试点表按租户记录已启用的模型和发布时间，尚未开始的预览单独列出，不混进已验证结果。"
+        },
+        {
+          "heading": "试点先量权限和返工",
+          "text": "选一项只读任务，记录每次拿到的链接是否属于授权范围，以及草稿修改次数。公司公告中的使用故事有启发，但不替代本团队的数据隔离检查。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "分身份",
+          "text": "个人代理与团队账号分开"
+        },
+        {
+          "title": "核范围",
+          "text": "工具接入不等于记录权限"
+        },
+        {
+          "title": "再交付",
+          "text": "先让人验草稿"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "分身份",
+          "text": "个人代理与团队账号分开"
+        },
+        {
+          "title": "核范围",
+          "text": "工具接入不等于记录权限"
+        },
+        {
+          "title": "再交付",
+          "text": "先让人验草稿"
+        }
+      ],
+      "tryThis": {
+        "prompt": "不连接真实企业账号。为虚构的每周研发进展摘要写一张试点表，分别列出个人及团队代理的账号、可读来源、明确禁止读取的测试项、输出位置和审批人，再把已开放和计划预览的模型分列。",
+        "expected": "两种代理身份分开、两条真假权限用例各有通过判据，草稿和外发明确分开；更新计划不能写成租户已启用。"
+      },
+      "sources": [
+        {
+          "title": "Google：企业 Gemini agent 扩展公告",
+          "label": "Google：企业 Gemini agent 扩展公告",
+          "url": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/"
+        },
+        {
+          "title": "Google Cloud：Gemini at Work 首次介绍",
+          "label": "Google Cloud：Gemini at Work 首次介绍",
+          "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/gemini-at-work/"
+        }
+      ],
+      "caveat": "本站未登录或测试企业租户、连接器或预览能力；账号开通和模型可选项以实际管理页面为准。",
+      "limitations": "本站未登录或测试企业租户、连接器或预览能力；账号开通和模型可选项以实际管理页面为准。",
+      "license": "托管服务授权以 Google 与相关模型提供方的条款为准。",
+      "maturity": "公开资料与站内合成练习，未在实际系统部署。",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
+    {
+      "id": "nano-banana3-layer-delivery",
+      "category": "industry",
+      "region": "global",
+      "date": "2026-12-08",
+      "originalDate": "2026-12-08",
+      "dateLabel": "Google 发布日期",
+      "verifiedAt": "2026-12-10",
+      "verified_date": "2026-12-10",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "分层改图",
+      "readMinutes": 5,
+      "evidence": "公开原始资料 · 本站合成练习",
+      "evidenceBadge": "官方资料解读",
+      "title": "Nano Banana 3 开始按对象改图，交稿时别只验一张 PNG",
+      "dek": "同样是换标题颜色，能不能只改标题、保留其他图层，是两种交付。Google 把对象编辑和可编辑 SVG 作为新版功能重点。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "分层改图",
+        "待学习"
+      ],
+      "summary": [
+        "Google 12 月 8 日发布 Nano Banana 3，称新版能拆分画面元素、补全被遮挡的区域，并按照指定颜色或字体改动对象。Google 说明，API 或 Google Flow 可以请求 SVG 输出，提供包括活文字在内的可编辑元素。",
+        "这次适合把验图从“成图像不像”升级为“交给下一个人后还能不能改”。并非所有入口都能导出同样的文件，也不意味着任意画面都能完整还原为矢量。"
+      ],
+      "paragraphs": [
+        "Google 12 月 8 日发布 Nano Banana 3，称新版能拆分画面元素、补全被遮挡的区域，并按照指定颜色或字体改动对象。Google 说明，API 或 Google Flow 可以请求 SVG 输出，提供包括活文字在内的可编辑元素。",
+        "这次适合把验图从“成图像不像”升级为“交给下一个人后还能不能改”。并非所有入口都能导出同样的文件，也不意味着任意画面都能完整还原为矢量。"
+      ],
+      "analysis": [
+        {
+          "heading": "先写明确只允许改什么",
+          "text": "自制一张有背景、物件和日期的海报。给任务写清只把标题改成某个十六进制颜色值，背景、物件的位置和日期不在可修改范围内。"
+        },
+        {
+          "heading": "检查对象后面的补画",
+          "text": "移动遮挡背景的纸盒，让旧位置露出来。查看这一块是否有断掉的线条或重复纹理。背景补画是推测而非恢复真实图像，不能作为原图证据。"
+        },
+        {
+          "heading": "用编辑器验文字而不只看画面",
+          "text": "在目标编辑器打开 SVG，试试能否单独选择标题、修改文字，再保存重开。若文字是路径或一整块位图，不能算完成可编辑文字的要求。"
+        },
+        {
+          "heading": "分开验颜色与透明边缘",
+          "text": "颜色要检查选中对象的填充值，并留意阴影和抗锯齿像素。透明图则分别贴在浅色和深色底上，查错误抠边与不该透明的细节。"
+        },
+        {
+          "heading": "让下游保留两份交付",
+          "text": "交付一份可编辑原件和一份最终预览图。核对实际工具是否保留字体、图层和编辑行为；示例好看但换软件拆不开，就不算通过。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "选对象",
+          "text": "只改标题不改其余"
+        },
+        {
+          "title": "开源件",
+          "text": "编辑器检查活文字"
+        },
+        {
+          "title": "交原件",
+          "text": "保留可编辑文件和预览"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "选对象",
+          "text": "只改标题不改其余"
+        },
+        {
+          "title": "开源件",
+          "text": "编辑器检查活文字"
+        },
+        {
+          "title": "交原件",
+          "text": "保留可编辑文件和预览"
+        }
+      ],
+      "tryThis": {
+        "prompt": "不调用模型。设计一张三层海报的验收单：改标题颜色并保持其他对象不变，用 SVG 和 PNG 各给一个通过例、一个应拒绝例。写清用哪个编辑器打开，以及哪一个对象必须可再次编辑。",
+        "expected": "验收单必须发现视觉看似正确但标题被栅格化的 SVG，同时能用深浅底识别透明图的白边。"
+      },
+      "sources": [
+        {
+          "title": "Google：Nano Banana 3 官方发布",
+          "label": "Google：Nano Banana 3 官方发布",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/"
+        },
+        {
+          "title": "Google Labs：Flow 的图像编辑器与 SVG 工具",
+          "label": "Google Labs：Flow 的图像编辑器与 SVG 工具",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-nano-banana-3/"
+        }
+      ],
+      "caveat": "本站未调用模型、生成样片或测试跨软件兼容性；工具入口、格式和可用性以相应产品为准。",
+      "limitations": "本站未调用模型、生成样片或测试跨软件兼容性；工具入口、格式和可用性以相应产品为准。",
+      "license": "模型为托管服务；输出与素材权利须按产品和输入来源核对。",
+      "maturity": "公开资料与站内合成练习，未在实际系统部署。",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
+    {
+      "id": "minicpm5-active-vs-memory",
+      "category": "industry",
+      "region": "china",
+      "date": "2026-12-03",
+      "originalDate": "2026-12-03",
+      "dateLabel": "OpenBMB 发布记录",
+      "verifiedAt": "2026-12-10",
+      "verified_date": "2026-12-10",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "端侧内存",
+      "readMinutes": 5,
+      "evidence": "公开原始资料 · 本站合成练习",
+      "evidenceBadge": "官方资料解读",
+      "title": "MiniCPM5 写着激活 2.5B，装进电脑的不是 2.5B 权重",
+      "dek": "OpenBMB 公布 15B 总参数的稀疏模型。想判断能不能在一台离线电脑上跑，先分清激活参数、文件大小和运行峰值。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "端侧内存",
+        "待学习"
+      ],
+      "summary": [
+        "OpenBMB 的发布记录将 MiniCPM5-15B-A2.5B 标在 12 月 3 日。15B 指总参数规模，A2.5B 指每个 token 计算时激活的参数规模这一命名口径，不是待下载文件的参数量。官方模型卡标注 Apache-2.0。",
+        "OpenBMB 为 LiteRT-LM 列出多种文件，其中 mixed 文件约 8.28 GB，并注明这些文件默认配置为 4096 token 上下文。文件大小、默认上下文、模型支持的上限和机器可用内存不是同一个数。"
+      ],
+      "paragraphs": [
+        "OpenBMB 的发布记录将 MiniCPM5-15B-A2.5B 标在 12 月 3 日。15B 指总参数规模，A2.5B 指每个 token 计算时激活的参数规模这一命名口径，不是待下载文件的参数量。官方模型卡标注 Apache-2.0。",
+        "OpenBMB 为 LiteRT-LM 列出多种文件，其中 mixed 文件约 8.28 GB，并注明这些文件默认配置为 4096 token 上下文。文件大小、默认上下文、模型支持的上限和机器可用内存不是同一个数。"
+      ],
+      "analysis": [
+        {
+          "heading": "激活是计算口径",
+          "text": "混合专家模型通常只为一个 token 选部分专家。但下一 token 可能选择别的专家；不能根据一次激活量，估算只需要保存一份固定的小权重。"
+        },
+        {
+          "heading": "下载表按格式填真实大小",
+          "text": "把 BF16 原权重、GGUF 和 LiteRT-LM 分开列出，标清来源和量化方式。不同格式可能用不同运行器，不能把文件较小直接写成某台电脑必然运行。"
+        },
+        {
+          "heading": "将默认长度作为一组基线",
+          "text": "同一文件分别用短输入和更长期望输入，记录是否重分配缓存、首字等待和峰值内存。不要只用几句问答的占用量估计长文档任务。"
+        },
+        {
+          "heading": "磁盘够用不代表内存够用",
+          "text": "还要量权重驻留、缓存和运行时开销，并记清是在 CPU、GPU 还是统一内存上测得。不同机器的数据留在不同的测试行。"
+        },
+        {
+          "heading": "离线要覆盖工具链和输入",
+          "text": "模型文件在本地不代表代理工具都在本地。验证时检查文件加载、检索和实际工具接口各自是否需要联网；模型权重的许可证也不替代其他依赖许可。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "选文件",
+          "text": "按官方格式与量化记大小"
+        },
+        {
+          "title": "看内存",
+          "text": "固定设备，分短长输入"
+        },
+        {
+          "title": "验离线",
+          "text": "模型和工具分别核验"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "选文件",
+          "text": "按官方格式与量化记大小"
+        },
+        {
+          "title": "看内存",
+          "text": "固定设备，分短长输入"
+        },
+        {
+          "title": "验离线",
+          "text": "模型和工具分别核验"
+        }
+      ],
+      "tryThis": {
+        "prompt": "不下载权重。读 OpenBMB 模型卡和部署说明，为虚构办公电脑写一张离线部署记录：总参数、激活参数、指定文件大小、默认上下文、待测峰值和缺失的运行条件各用一列，不用参数量猜内存。",
+        "expected": "记录里 15B 与 2.5B 分列，8.28 GB 只归到对应 LiteRT-LM 文件，4096 是默认配置，不把内存或普通 MCU 可运行状态标成已确认。"
+      },
+      "sources": [
+        {
+          "title": "OpenBMB：发布记录",
+          "label": "OpenBMB：发布记录",
+          "url": "https://github.com/OpenBMB/MiniCPM/#-changelog"
+        },
+        {
+          "title": "OpenBMB：模型卡",
+          "label": "OpenBMB：模型卡",
+          "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B"
+        },
+        {
+          "title": "OpenBMB：LiteRT-LM 文件与默认长度",
+          "label": "OpenBMB：LiteRT-LM 文件与默认长度",
+          "url": "https://github.com/OpenBMB/MiniCPM/blob/main/docs/deployment/minicpm5-15b-a2.5b/litert.md"
+        }
+      ],
+      "caveat": "本站未下载、运行或测量模型；不据此宣称其适用于普通 MCU、特定手机或某个峰值内存。",
+      "limitations": "本站未下载、运行或测量模型；不据此宣称其适用于普通 MCU、特定手机或某个峰值内存。",
+      "license": "发布方模型卡标注 Apache-2.0；具体量化包与运行器逐项核许可证。",
+      "maturity": "公开资料与站内合成练习，未在实际系统部署。",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
+    {
+      "id": "adk-gridsearch-release-gates",
+      "category": "practice",
+      "region": "global",
+      "date": "2026-12-03",
+      "originalDate": "2026-12-03",
+      "dateLabel": "Google ADK 版本日期",
+      "verifiedAt": "2026-12-10",
+      "verified_date": "2026-12-10",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "多指标评估",
+      "readMinutes": 5,
+      "evidence": "公开原始资料 · 本站合成练习",
+      "evidenceBadge": "官方资料解读",
+      "title": "给 Agent 试几组配置，别让好看的均分盖住一票否决项",
+      "dek": "Google ADK 2.16.0 支持对代理树的参数组合做多目标网格搜索。用它前先分清哪些指标能取舍，哪些错误发生一次就要挡住。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "多指标评估",
+        "待学习"
+      ],
+      "summary": [
+        "Google ADK Python 2.16.0 的发布记录列出 GridSearchAgentOptimizer 与 clone_agent_with_params，可按点路径给代理树覆盖参数，并对候选配置做多目标评估。这里不介绍运行环境，而用一张合成评测表演示选方案时的判断顺序。",
+        "例子是公开文档问答。A 正确 48/50、耗时 1.8 秒，但把已标记过期的文档当成生效版本一次；B 正确 46/50、耗时 2.3 秒，没有这类错误。若规则明确禁止引用已失效版本，A 要先挡下。"
+      ],
+      "paragraphs": [
+        "Google ADK Python 2.16.0 的发布记录列出 GridSearchAgentOptimizer 与 clone_agent_with_params，可按点路径给代理树覆盖参数，并对候选配置做多目标评估。这里不介绍运行环境，而用一张合成评测表演示选方案时的判断顺序。",
+        "例子是公开文档问答。A 正确 48/50、耗时 1.8 秒，但把已标记过期的文档当成生效版本一次；B 正确 46/50、耗时 2.3 秒，没有这类错误。若规则明确禁止引用已失效版本，A 要先挡下。"
+      ],
+      "analysis": [
+        {
+          "heading": "把指标分成底线和偏好",
+          "text": "先用工作规则列出硬门槛：不引用失效页面，缺证据时不能编来源。正确率和速度是候选通过门槛以后才对比的指标，不能用高分冲掉硬错误。"
+        },
+        {
+          "heading": "用专门样例覆盖低频错误",
+          "text": "一般问答之外，放入同名新旧文档、文档无版本和明确没有答案的三种输入。把命中的是哪段、用的是哪个日期放进审计记录。"
+        },
+        {
+          "heading": "网格只试少数可解释的变量",
+          "text": "例如只比较两套来源选择规则和两个检索数量。用同一套输入比较，让记录回答质量差异来自哪个组合，不是一次换掉提示、模型和评测数据。"
+        },
+        {
+          "heading": "探索集和验收集分开",
+          "text": "优化时用公开探索题看失败模式，选择候选后再锁定配置，用没见过的验收题复查。否则参数越来越适配旧题，列表上的涨分却不一定带来实际改进。"
+        },
+        {
+          "heading": "把门槛判定放在发布侧",
+          "text": "ADK 发布说明支持多个评分目标；本文的硬门槛是额外的发布规则，不宣称 ADK 默认按此淘汰。输出须保留每个失败样例和可追到源头的依据。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "定底线",
+          "text": "失效来源先拦下"
+        },
+        {
+          "title": "同题评",
+          "text": "固定数据比较参数"
+        },
+        {
+          "title": "再选",
+          "text": "通过后再看速度与准确率"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "定底线",
+          "text": "失效来源先拦下"
+        },
+        {
+          "title": "同题评",
+          "text": "固定数据比较参数"
+        },
+        {
+          "title": "再选",
+          "text": "通过后再看速度与准确率"
+        }
+      ],
+      "tryThis": {
+        "prompt": "不用下载 ADK。用文中的 A、B 再加一个 C：正确 45/50、耗时 1.6 秒、零失效引用。先列硬门槛，再将通过候选按正确率和延迟比较，并写一个独立验证输入检查同名新旧版本。",
+        "expected": "A 被挡下；B 更准而 C 更快，两者没有一项同时胜出。验收输入不参与参数搜索，不能从练习判定线上效果。"
+      },
+      "sources": [
+        {
+          "title": "Google ADK：v2.16.0 发布说明",
+          "label": "Google ADK：v2.16.0 发布说明",
+          "url": "https://github.com/google/adk-python/releases/tag/v2.16.0"
+        },
+        {
+          "title": "Google ADK：优化器与评分框架",
+          "label": "Google ADK：优化器与评分框架",
+          "url": "https://github.com/google/adk-python/blob/main/docs/guides/optimization/agent_optimizer/index.md"
+        }
+      ],
+      "caveat": "本站没有安装或运行 Google ADK；示例分数是虚构的，硬门槛和双集划分是本文建议。",
+      "limitations": "本站没有安装或运行 Google ADK；示例分数是虚构的，硬门槛和双集划分是本文建议。",
+      "license": "软件本身的许可见项目许可证；示例不复用候选代码。",
+      "maturity": "公开资料与站内合成练习，未在实际系统部署。",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
+    {
+      "id": "agent-final-hex-vector-check",
+      "category": "embedded",
+      "region": "global",
+      "date": "2026-12-10",
+      "originalDate": "2026-12-10",
+      "dateLabel": "本站合成练习日期",
+      "verifiedAt": "2026-12-10",
+      "verified_date": "2026-12-10",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "烧录产物",
+      "readMinutes": 5,
+      "evidence": "公开原始资料 · 本站合成练习",
+      "evidenceBadge": "官方资料解读",
+      "title": "AXF 里的中断入口没错，再让 Agent 对照最终烧录的 HEX",
+      "dek": "Boot 和 APP 一合并，最后送到烧录工位的文件可能不是刚核对的那个。让 Agent 读实际交付物，而不是只报项目编译成功。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "烧录产物",
+        "待学习"
+      ],
+      "summary": [
+        "Keil 官方分别说明了 Intel HEX 的地址记录、数据记录，以及把 Bootloader 和应用程序合并为一个 HEX 的方法。下面是本站用虚构地址写的离线验收例，不是特定芯片的故障记录。",
+        "假设本次构建确认 APP 某向量槽的 Flash 地址是 0x08012054，正确向量字是 0x080123A1。那最终 HEX 在该地址起应提供 A1 23 01 08 四个实际字节。核对的是烧录计划选中的那一份文件。"
+      ],
+      "paragraphs": [
+        "Keil 官方分别说明了 Intel HEX 的地址记录、数据记录，以及把 Bootloader 和应用程序合并为一个 HEX 的方法。下面是本站用虚构地址写的离线验收例，不是特定芯片的故障记录。",
+        "假设本次构建确认 APP 某向量槽的 Flash 地址是 0x08012054，正确向量字是 0x080123A1。那最终 HEX 在该地址起应提供 A1 23 01 08 四个实际字节。核对的是烧录计划选中的那一份文件。"
+      ],
+      "analysis": [
+        {
+          "heading": "让链接产物给出预期",
+          "text": "先用当前构建的 AXF 和 MAP 确认该向量槽及链接后的目标入口，再记下构建标识。在同一报告里标注预期四字节来自哪次构建，不从 HEX 自己推定答案。"
+        },
+        {
+          "heading": "把 HEX 记录还原成绝对地址",
+          "text": "处理记录校验和与地址扩展，按记录类型放置数据。类型 04 影响后续数据的高位地址；类型 05 记录入口地址，不会给向量槽补写任何字节。"
+        },
+        {
+          "heading": "不要把缺字节判成不相等",
+          "text": "缺了槽字节说明这个文件没有提供完整数据；有四字节但写的是旧值是另一个结论。同一地址出现冲突字节时，判为输入有歧义，不默默接受最后一行。"
+        },
+        {
+          "heading": "加四个容易漏过的对照",
+          "text": "准备正确合并、仅 Boot、带有效记录校验和的旧 APP、以及扩展地址写错四种合成输入。正确合并应该通过，后三种即使文件能打开也不能通过。"
+        },
+        {
+          "heading": "输出证明边界和实际文件身份",
+          "text": "报告写出最终文件名与哈希、期望与读到的字节、缺失或冲突位置。单个槽吻合不等于整包一致，更不等于运行时 VTOR 指向 APP 或烧录成功。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "定预期",
+          "text": "从同次 AXF/MAP 取向量"
+        },
+        {
+          "title": "读交付物",
+          "text": "按绝对地址还原 HEX"
+        },
+        {
+          "title": "分结果",
+          "text": "缺失、错值和冲突分别报"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "定预期",
+          "text": "从同次 AXF/MAP 取向量"
+        },
+        {
+          "title": "读交付物",
+          "text": "按绝对地址还原 HEX"
+        },
+        {
+          "title": "分结果",
+          "text": "缺失、错值和冲突分别报"
+        }
+      ],
+      "tryThis": {
+        "prompt": "用虚构 AXF 向量字和四组极小 Intel HEX 样例，请 Agent 写一个只读地址核验器和本地测试。只核对指定四字节，不烧录；把格式错误、未支持的记录类型、缺失和数值不一致明确区分。",
+        "expected": "正确样例找得到 A1 23 01 08。只含 Boot 或地址扩展错误报告缺失，旧 APP 报不一致，任何类型 05 入口记录不能代替该槽的数据。"
+      },
+      "sources": [
+        {
+          "title": "Keil：Intel HEX 记录格式",
+          "label": "Keil：Intel HEX 记录格式",
+          "url": "https://www.keil.com/support/docs/1584/default.htm"
+        },
+        {
+          "title": "Keil：Bootloader 与应用合并 HEX",
+          "label": "Keil：Bootloader 与应用合并 HEX",
+          "url": "https://www.keil.com/support/docs/2666.htm"
+        }
+      ],
+      "caveat": "本站只核对虚构记录和地址模型；未烧录、读取实际 Flash、使用私有工程或测试特定烧录器。",
+      "limitations": "本站只核对虚构记录和地址模型；未烧录、读取实际 Flash、使用私有工程或测试特定烧录器。",
+      "license": "原厂文档仅用于解释格式；例子为本站原创合成数据。",
+      "maturity": "公开资料与站内合成练习，未在实际系统部署。",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
     {
       "id": "happywan-reference-video-check",
       "category": "industry",

@@ -1145,6 +1145,13 @@
     scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
   }
 
+  const december10Scenes = {"gemini-business-mini-identity":{"title":"代理身份","labels":["分身份","核范围","再交付"],"panels":[["分身份","个人代理与团队账号分开","团队 mini 使用自己的 Workspace 账号。"],["核范围","工具接入不等于记录权限","检索成功不代表获得外发许可。"],["再交付","先让人验草稿","先区分已开放和预览计划。"]],"status":["团队 mini 使用自己的 Workspace 账号。","检索成功不代表获得外发许可。","先区分已开放和预览计划。","这里没有接入企业租户。"]},"nano-banana3-layer-delivery":{"title":"分层改图","labels":["选对象","开源件","交原件"],"panels":[["选对象","只改标题不改其余","独立改对象和导出可编辑文件是两项。"],["开源件","编辑器检查活文字","移动物件后，检查露出的背景。"],["交原件","保留可编辑文件和预览","SVG 后缀不保证包含活文字。"]],"status":["独立改对象和导出可编辑文件是两项。","移动物件后，检查露出的背景。","SVG 后缀不保证包含活文字。","此处不是厂商生成样片。"]},"minicpm5-active-vs-memory":{"title":"端侧内存","labels":["选文件","看内存","验离线"],"panels":[["选文件","按官方格式与量化记大小","激活参数不等于下载权重。"],["看内存","固定设备，分短长输入","8.28 GB 对应具体的文件格式。"],["验离线","模型和工具分别核验","4096 是部署文件的默认设置。"]],"status":["激活参数不等于下载权重。","8.28 GB 对应具体的文件格式。","4096 是部署文件的默认设置。","运行峰值留待目标机器测量。"]},"adk-gridsearch-release-gates":{"title":"多指标评估","labels":["定底线","同题评","再选"],"panels":[["定底线","失效来源先拦下","先看有没有犯硬错误。"],["同题评","固定数据比较参数","同一批样例比不同参数。"],["再选","通过后再看速度与准确率","速度和准确率可能没有共同赢家。"]],"status":["先看有没有犯硬错误。","同一批样例比不同参数。","速度和准确率可能没有共同赢家。","用未见过的输入做验收。"]},"agent-final-hex-vector-check":{"title":"烧录产物","labels":["定预期","读交付物","分结果"],"panels":[["定预期","从同次 AXF/MAP 取向量","AXF 正确不代表选中的交付物正确。"],["读交付物","按绝对地址还原 HEX","类型 05 不会填入数据字节。"],["分结果","缺失、错值和冲突分别报","缺槽、旧值与互相冲突应分报。"]],"status":["AXF 正确不代表选中的交付物正确。","类型 05 不会填入数据字节。","缺槽、旧值与互相冲突应分报。","静态匹配不能验证运行时 VTOR。"]}};
+  for (const [id,spec] of Object.entries(december10Scenes)) {
+    const panel = (rows,x,w) => coveragePanel(x,24,w,110)+coverageText(x+w/2,44,rows[0],true)+rows.slice(1).map((text,i)=>coverageText(x+w/2,68+i*23,text,true)).join('');
+    const body = art(panel(spec.panels[0],40,124)+coverageRoute()+panel(spec.panels[1],245,166)+panel(spec.panels[2],484,119));
+    scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
+  }
+
   /* Small, authored optical accents follow the information in each illustration.
    * No random particle field, timers, canvas, filters, SMIL or external assets.
    * Everything animated shares the existing viewport observer's fv-animated hook. */
