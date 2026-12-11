@@ -1152,6 +1152,13 @@
     scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
   }
 
+  const december11Scenes = {"gemini-transcribe-key-fields":{"title":"语音转写","labels":["分场景","记字段","回听"],"panels":[["分场景","批量整理与实时接待","批量与流式解决不同问题。"],["记字段","编号和单位精确匹配","AB-071 和 AB-017 不可混判。"],["回听","抽查偏差与最终确认","一句话的字幕能回听才好复核。"]],"status":["批量与流式解决不同问题。","AB-071 和 AB-017 不可混判。","一句话的字幕能回听才好复核。","本图不展示实测结果。"]},"wemm-omni-sound-retrieval":{"title":"音画检索","labels":["固定画面","加干扰","查排序"],"panels":[["固定画面","只改配上的音轨","嵌入模型用于比较表示，不负责产出答案。"],["加干扰","保留声音更换画面","相同画面可以对应不同音轨。"],["查排序","先验首条和前三名","换模型应检查索引是否需要重建。"]],"status":["嵌入模型用于比较表示，不负责产出答案。","相同画面可以对应不同音轨。","换模型应检查索引是否需要重建。","方案示意不是检索实测。"]},"anthropic-expiring-claim-and-commit":{"title":"任务接手","labels":["领任务","换执行者","验写入"],"panels":[["领任务","分配时限及交付代号","认领和写入是两种状态。"],["换执行者","过期后用新代号接手","超时接手后旧代号失效。"],["验写入","拒绝旧代号和重复提交","回执丢了不要盲目重发。"]],"status":["认领和写入是两种状态。","超时接手后旧代号失效。","回执丢了不要盲目重发。","只有接收端能验证时才自动接手。"]},"astra-mcu-timing-screen-and-bench":{"title":"软件架构验收","labels":["搭两条路径","筛候选","再测"],"panels":[["搭两条路径","统一输入与结果可见时刻","只量解算不等于量完一帧。"],["筛候选","跑正常与合成抢占","抢占可能令架构排名反转。"],["再测","上板看长尾和漏帧","真实输入和预算要在实板复查。"]],"status":["只量解算不等于量完一帧。","抢占可能令架构排名反转。","真实输入和预算要在实板复查。","例子不代表厂商或芯片实测。"]}};
+  for (const [id,spec] of Object.entries(december11Scenes)) {
+    const panel = (rows,x,w) => coveragePanel(x,24,w,110)+coverageText(x+w/2,44,rows[0],true)+rows.slice(1).map((text,i)=>coverageText(x+w/2,68+i*23,text,true)).join('');
+    const body = art(panel(spec.panels[0],40,124)+coverageRoute()+panel(spec.panels[1],245,166)+panel(spec.panels[2],484,119));
+    scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
+  }
+
   /* Small, authored optical accents follow the information in each illustration.
    * No random particle field, timers, canvas, filters, SMIL or external assets.
    * Everything animated shares the existing viewport observer's fv-animated hook. */
