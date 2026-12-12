@@ -1,6 +1,6 @@
 {
   "site": {
-    "verifiedAt": "2026-12-11",
+    "verifiedAt": "2026-12-12",
     "edition": "创刊号",
     "language": "zh-CN",
     "editorialNote": "本期补充公开资料解读和可复用的实践；各篇保留实际资料核验日，原始发布日期单独列出。全部旧文保留。新内容均待学习，示例为原创合成，未运行候选产品或实测。",
@@ -9,6 +9,415 @@
     "categoryNote": "AI观察：行业趋势与产品进展；用好AI：通用方法与日常应用；脑洞实验：面向具体领域的工具、自动化方案与创意实验，重点关注嵌入式。"
   },
   "posts": [
+    {
+      "id": "gpt63-astra-audio-video-and-ui",
+      "category": "industry",
+      "region": "global",
+      "date": "2026-12-11",
+      "originalDate": "2026-12-11",
+      "dateLabel": "OpenAI 发布日",
+      "verifiedAt": "2026-12-12",
+      "verified_date": "2026-12-12",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "音画理解",
+      "readMinutes": 5,
+      "evidence": "厂商公告解读 · 本站原创验收设计",
+      "evidenceBadge": "公开资料解读",
+      "title": "GPT‑6.3 Astra 开始理解音画，怎么验它真看懂了？",
+      "dek": "同一段录屏只有字幕时，模型不该猜出按钮何时变灰。让它分别交代自己听见了什么、看见了什么，以及哪部分没有证据。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "音画理解",
+        "待学习"
+      ],
+      "summary": [
+        "OpenAI 12 月 11 日发布 GPT‑6.3 Astra，开始在 ChatGPT 和 Codex 推出对上传音频和视频的理解；API 也提供对应能力。发布说明还介绍了 Codex 和 Responses API 的持久模式，以及内部的网页设计对比。"
+      ],
+      "paragraphs": [
+        "OpenAI 12 月 11 日发布 GPT‑6.3 Astra，开始在 ChatGPT 和 Codex 推出对上传音频和视频的理解；API 也提供对应能力。发布说明还介绍了 Codex 和 Responses API 的持久模式，以及内部的网页设计对比。"
+      ],
+      "analysis": [
+        {
+          "heading": "用音画故意说不同的事",
+          "text": "录一段无隐私的演示：旁白说「马上保存」，画面却先闪过失败提示，第二次才出现成功标志。只靠字幕会把保存意图错当成第一次就已成功。"
+        },
+        {
+          "heading": "做三份输入，不让模型猜",
+          "text": "用同一份原片衍生字幕版、去声视频和带声原片。逐条标注事件来自声轨还是画面；如果失败提示只在画面里，字幕版就应该把失败状态标成未知。"
+        },
+        {
+          "heading": "时间戳写成可回放的证据",
+          "text": "要求给出事件先后、证据区间和可见文字，给人回放确认。不把模型估出的毫秒值当测量值；UI 是否真正保存还要看程序状态，不由录屏推断后端是否成功。"
+        },
+        {
+          "heading": "设计提升要在同内容下比",
+          "text": "OpenAI 公告称，在 855 条网页提示的内部比较中，评审约五次里有四次偏好新版结果。网页改版时固定正文、移动端宽度和动效约束，盲看两版首屏并逐一试入口。"
+        },
+        {
+          "heading": "把长流程和普通评测分开看",
+          "text": "持久模式是给特定渠道的长任务更多时间，不是每次对话都变为长期任务。公开编码成绩也不是某个现有网站的验收结果；只让模型在副本里试改，验过链接与内容再发布。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "截取输入",
+          "text": "字幕／静音／原片"
+        },
+        {
+          "title": "对照事件",
+          "text": "标出可回看片段"
+        },
+        {
+          "title": "复核结果",
+          "text": "验证导航或程序状态"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "截取输入",
+          "text": "字幕／静音／原片"
+        },
+        {
+          "title": "对照事件",
+          "text": "标出可回看片段"
+        },
+        {
+          "title": "复核结果",
+          "text": "验证导航或程序状态"
+        }
+      ],
+      "tryThis": {
+        "prompt": "做一段 15 秒的无隐私录屏：旁白先承诺保存，画面第一次出现失败、第二次成功。用同一问题分别给字幕、静音视频和原视频，要求输出事件、时间区间、来自音轨还是画面及置信依据；没有证据就写未知，不推断后台结果。",
+        "expected": "字幕版不能把承诺当成功，静音版不能补写旁白，完整版应该把第一次失败和后续成功分开；人工回看时间区间。网站偏好另做盲评。"
+      },
+      "sources": [
+        {
+          "title": "OpenAI：GPT‑6.3 Astra 发布说明",
+          "label": "OpenAI：GPT‑6.3 Astra 发布说明",
+          "url": "https://openai.com/index/introducing-gpt-6-3-astra/"
+        },
+        {
+          "title": "OpenAI：GPT‑6.3 Astra 系统卡",
+          "label": "OpenAI：GPT‑6.3 Astra 系统卡",
+          "url": "https://deploymentsafety.openai.com/gpt-6-3-astra/agentic-safe-completions"
+        }
+      ],
+      "caveat": "未调用模型或做网站盲评；855 条提示及偏好是厂商口径，不能代表账号可用性或真实项目质量。",
+      "limitations": "未调用模型或做网站盲评；855 条提示及偏好是厂商口径，不能代表账号可用性或真实项目质量。",
+      "license": "托管模型与附件能力以对应产品和 API 条款为准。",
+      "maturity": "厂商公告解读 · 本站原创验收设计",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
+    {
+      "id": "qwen-svg-editable-multimodal",
+      "category": "industry",
+      "region": "china",
+      "date": "2026-12-09",
+      "originalDate": "2026-12-09",
+      "dateLabel": "arXiv v1 提交日",
+      "verifiedAt": "2026-12-12",
+      "verified_date": "2026-12-12",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "可编辑多模态",
+      "readMinutes": 5,
+      "evidence": "作者论文与项目示例 · 本站原创练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "Qwen‑SVG 把图、字幕和声音写进代码，能单改一项吗？",
+      "dek": "成片好看是一回事，能不能只改时间轴上的错误字幕，不重新生成整段画面，才决定它能不能进入工作流。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "可编辑多模态",
+        "待学习"
+      ],
+      "summary": [
+        "Qwen 团队在 12 月 9 日提交 Qwen‑SVG 预印本：用同一份代码文档表达图形、字幕、运动和音频。公开仓库展示论文及样例链接，尚未在该仓库看到可直接运行的模型权重或完整推理代码。"
+      ],
+      "paragraphs": [
+        "Qwen 团队在 12 月 9 日提交 Qwen‑SVG 预印本：用同一份代码文档表达图形、字幕、运动和音频。公开仓库展示论文及样例链接，尚未在该仓库看到可直接运行的模型权重或完整推理代码。"
+      ],
+      "analysis": [
+        {
+          "heading": "把四层产物分开看",
+          "text": "图形用路径、渐变等 SVG 元素；文字可保留字符，也能画成路径；运动由变换及时间规则表达。能找到元素，才有机会做局部修改而不是整段重来。"
+        },
+        {
+          "heading": "能看到音频参数不等于能改台词",
+          "text": "研究用窗口化的频率系数和增益表示声音，由 JavaScript 解码。调增益和替换一句台词是两个难度：改字不会自动重录那句音频，双方仍需要重新确认时间对齐。"
+        },
+        {
+          "heading": "别把研究文档当即用工具",
+          "text": "仓库最直接可见的交付是报告和展示，暂无本站核验可下载推理权重。先用浏览器可编辑的小图练验收，不把同类文本模型输出 SVG 的能力算作 Qwen‑SVG 实测。"
+        },
+        {
+          "heading": "给改动规定哪些内容必须不变",
+          "text": "给一个原创安全示例，把字幕「开启」改成「暂停」，要求背景坐标、物体动作时长、关键帧和音轨身份不变。设定预先命名的元素，再做前后差异检查。"
+        },
+        {
+          "heading": "发布的不止是源文件",
+          "text": "源文件便于返工，但播放端不一定允许脚本或自动播放。交付时同时检查渲染版与可编辑源，外链与脚本默认不随陌生素材直接运行，视频预览单独验字幕和声音。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "拆四层",
+          "text": "图形、动作、字幕、音轨"
+        },
+        {
+          "title": "做小改",
+          "text": "改字幕，不动关键帧"
+        },
+        {
+          "title": "验交付",
+          "text": "对照源稿和渲染"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "拆四层",
+          "text": "图形、动作、字幕、音轨"
+        },
+        {
+          "title": "做小改",
+          "text": "改字幕，不动关键帧"
+        },
+        {
+          "title": "验交付",
+          "text": "对照源稿和渲染"
+        }
+      ],
+      "tryThis": {
+        "prompt": "不要调用 Qwen‑SVG。做一个无脚本、无网络资源的原创 SVG，两秒钟内移动方块并显示一行字幕。给图形、字幕、时间轴分别取稳定 ID；让 Agent 改一处字幕，列出允许的源文件差异，再核查动作时长和版式不变。",
+        "expected": "源文件只发生预期文本变更，动作起止时刻与背景不变；标明音轨不在此示例里，不能借这个练习证明 Qwen‑SVG 权重可用或音画生成质量。"
+      },
+      "sources": [
+        {
+          "title": "QwenLM：Qwen‑SVG 项目和示例",
+          "label": "QwenLM：Qwen‑SVG 项目和示例",
+          "url": "https://github.com/QwenLM/Qwen-SVG"
+        },
+        {
+          "title": "作者：Qwen‑SVG 预印本",
+          "label": "作者：Qwen‑SVG 预印本",
+          "url": "https://arxiv.org/abs/2612.15631"
+        }
+      ],
+      "caveat": "未运行示例脚本、推理或核实模型权重另行发布；本地编辑练习是独立示例，不是对论文结果的复现。",
+      "limitations": "未运行示例脚本、推理或核实模型权重另行发布；本地编辑练习是独立示例，不是对论文结果的复现。",
+      "license": "报告及示例各自以权利方说明为准，不由公开仓库推定商用授权。",
+      "maturity": "作者论文与项目示例 · 本站原创练习",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
+    {
+      "id": "longcat-audiodit2-speed-vs-pronunciation",
+      "category": "industry",
+      "region": "china",
+      "date": "2026-12-09",
+      "originalDate": "2026-12-09",
+      "dateLabel": "官方仓库公开记录",
+      "verifiedAt": "2026-12-12",
+      "verified_date": "2026-12-12",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "语音合成",
+      "readMinutes": 5,
+      "evidence": "企业公开权重与评测 · 本站试验设计",
+      "evidenceBadge": "公开资料解读",
+      "title": "美团开源 LongCat‑AudioDiT2：朗读更快，难字就一定读得更准？",
+      "dek": "同一模型的推理版本可能在平均速度、难字和听感上各有取舍。先确定你的旁白最不能读错哪些词，再测等待多久。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "语音合成",
+        "待学习"
+      ],
+      "summary": [
+        "美团 LongCat 团队 12 月 9 日公开 LongCat‑AudioDiT2 仓库，提供非自回归 NAR 3.5B 和分块自回归 AR 2.5B 的权重及源码，并公开训练后处理和少步蒸馏方案。"
+      ],
+      "paragraphs": [
+        "美团 LongCat 团队 12 月 9 日公开 LongCat‑AudioDiT2 仓库，提供非自回归 NAR 3.5B 和分块自回归 AR 2.5B 的权重及源码，并公开训练后处理和少步蒸馏方案。"
+      ],
+      "analysis": [
+        {
+          "heading": "先把变体版本写全",
+          "text": "同一仓库有 NFT 与结合蒸馏的 DMDR 权重。报告结果时写清 AR 或 NAR、参数量与权重子目录，不把另一个权重或推理设置下的成绩套给当前版本。"
+        },
+        {
+          "heading": "一个速度值不能换算成交付时间",
+          "text": "作者在单卡 NVIDIA H800 和指定测试集报告两步 DMDR 的 RTFx，AR 2.5B 为 11.46、NAR 3.5B 为 33.62。它不保证冷启动时间、音频首包或自己机器上的时延。"
+        },
+        {
+          "heading": "看中文难句时保留两列",
+          "text": "厂商表格里，NAR 3.5B 的 DMDR 在困难中文集 CER 为 4.72%，但其普通中文 CER 为 1.29%，高于同模型 NFT 的 1.08%。这两种结果说明验收不能只拣更好的一列。"
+        },
+        {
+          "heading": "用使用场景决定错字成本",
+          "text": "整理十句原创说明，加入版本号、型号、单位与多音字。除了整体字符错误率，再数关键项是否逐字正确，另外做盲听记录自然度和长句有没有被截断。"
+        },
+        {
+          "heading": "在目标设备上才做取舍",
+          "text": "目标若是批量生成讲解，记录生成一页旁白的总耗时及峰值显存。若是交互式朗读，另测首段可听时刻；本地设备跑不动就保留未知，不折算成承诺。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "锁定权重",
+          "text": "AR／NAR，NFT／DMDR"
+        },
+        {
+          "title": "分开计时",
+          "text": "首段、总耗时、显存"
+        },
+        {
+          "title": "核对读音",
+          "text": "关键编号与单位"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "锁定权重",
+          "text": "AR／NAR，NFT／DMDR"
+        },
+        {
+          "title": "分开计时",
+          "text": "首段、总耗时、显存"
+        },
+        {
+          "title": "核对读音",
+          "text": "关键编号与单位"
+        }
+      ],
+      "tryThis": {
+        "prompt": "为技术说明旁白写十条虚构文本，包含多音字、十进制、带字母的编号和毫秒单位。先写验收表：普通句与难句分组、关键字段准确率、首段可听时间、总合成时间和盲听自然度；如无目标 GPU，直接把该设备的数据留空。",
+        "expected": "一眼能看出每个权重哪项领先、哪项未测，异机吞吐不会冒充本机结果。关键编号或单位读错与自然度评分单独保存。"
+      },
+      "sources": [
+        {
+          "title": "美团 LongCat：仓库、硬件和官方评测表",
+          "label": "美团 LongCat：仓库、硬件和官方评测表",
+          "url": "https://github.com/meituan-longcat/LongCat-AudioDiT2"
+        },
+        {
+          "title": "GitHub：仓库创建时间与许可证元数据",
+          "label": "GitHub：仓库创建时间与许可证元数据",
+          "url": "https://api.github.com/repos/meituan-longcat/LongCat-AudioDiT2"
+        }
+      ],
+      "caveat": "本站未下载权重、运行推理或做盲听；表中速度及字符错误率均为作者公开结果。",
+      "limitations": "本站未下载权重、运行推理或做盲听；表中速度及字符错误率均为作者公开结果。",
+      "license": "原厂仓库将源码及权重标为 MIT；不因此取得商标或第三方音频使用权。",
+      "maturity": "企业公开权重与评测 · 本站试验设计",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
+    {
+      "id": "mcu-agent-clean-folder-build-inputs",
+      "category": "embedded",
+      "region": "global",
+      "date": "2026-12-12",
+      "originalDate": "2026-12-12",
+      "dateLabel": "本站合成练习日期",
+      "verifiedAt": "2026-12-12",
+      "verified_date": "2026-12-12",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "构建交接",
+      "readMinutes": 5,
+      "evidence": "官方工具文档 · 本站合成交接验收",
+      "evidenceBadge": "公开资料解读",
+      "title": "让 Agent 在交付目录重编，查 Keil 有没有偷偷用旧工程的头文件",
+      "dek": "生成的向量、AXF 和 HEX 可以互相吻合，但它们都可能来自同一份错拿配置的构建。先验编译器实际读了哪份头文件。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "构建交接",
+        "待学习"
+      ],
+      "summary": [
+        "给同事一个 MCU 工程压缩包，不能只证明它在原作者电脑能编译。这个练习让 Agent 对指定 Keil Target 做隔离重建，并解释每个关键构建输入来自交付包，还是来自已声明的工具链与设备包。"
+      ],
+      "paragraphs": [
+        "给同事一个 MCU 工程压缩包，不能只证明它在原作者电脑能编译。这个练习让 Agent 对指定 Keil Target 做隔离重建，并解释每个关键构建输入来自交付包，还是来自已声明的工具链与设备包。"
+      ],
+      "analysis": [
+        {
+          "heading": "做一个会编通的负样例",
+          "text": "交付包里的 board_cfg.h 定义 DEMO_TICKS 为 80，旧工程同名文件写 50。故意用合成依赖记录把同一次编译指向旧头文件；即使 ISR 入口和向量字保持不变，来源检查也必须报错。"
+        },
+        {
+          "heading": "换个干净路径重建指定 Target",
+          "text": "解包到新目录，让旧工程根路径在测试环境不可见。记录 Target 名、编译器、设备包版本和本次重建日志，同次生成的 AXF、MAP 和 HEX 放在同一份证据目录。"
+        },
+        {
+          "heading": "采集编译器真实解析结果",
+          "text": "Arm Compiler 6 的 armclang 可用 -MD 生成包含系统头文件的依赖，-MMD 会漏掉作为系统头处理的输入；Arm Compiler 5 另查 --depend 及其选项。不要把工程文件里的搜索路径当成读过的文件列表。"
+        },
+        {
+          "heading": "把无证据和外部依赖分开",
+          "text": "按真实工作目录解析相对路径及目录重定向；只允许交付根或锁定的工具与设备包根，不能用字符串前缀冒充目录边界。未收齐或来自另一轮构建，标记未核验。"
+        },
+        {
+          "heading": "链接和最终烧录文件另验",
+          "text": "前置脚本、scatter 文件、链接库和烧录产物不在编译器头文件列表里。报告分行显示重建、输入来源、向量以及最终文件核验；不能用任意一行通过替代另外三行。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "隔离重建",
+          "text": "锁 Target、工具和设备包"
+        },
+        {
+          "title": "收集证据",
+          "text": "读同轮依赖与链接输入"
+        },
+        {
+          "title": "单独验收",
+          "text": "来源／向量／最终文件"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "隔离重建",
+          "text": "锁 Target、工具和设备包"
+        },
+        {
+          "title": "收集证据",
+          "text": "读同轮依赖与链接输入"
+        },
+        {
+          "title": "单独验收",
+          "text": "来源／向量／最终文件"
+        }
+      ],
+      "tryThis": {
+        "prompt": "用虚构路径和同一次构建编号，让 Agent 做一个只读输入来源核验器。准备交付内头文件、已声明设备包、旧工程同名头、内容完全相同但位于旧工程的头、缺系统头和其他构建号六组记录。不要修改工程、工具链或烧录设备。",
+        "expected": "前两组通过，旧工程输入两组都判未声明外部依赖，收集不全和跨构建记录都判未核验。向量和 HEX 即使通过也不改变来源结论。"
+      },
+      "sources": [
+        {
+          "title": "Arm Keil：µVision 命令行",
+          "label": "Arm Keil：µVision 命令行",
+          "url": "https://www.keil.com/support/man/docs/uv4cl/uv4cl_commandline.htm"
+        },
+        {
+          "title": "Arm Compiler 6.24：armclang 依赖生成选项",
+          "label": "Arm Compiler 6.24：armclang 依赖生成选项",
+          "url": "https://documentation-service.arm.com/static/67e42cca4191d739c8e9f0ed#page=122"
+        },
+        {
+          "title": "LLVM：-MD 与 -MMD 的区别",
+          "label": "LLVM：-MD 与 -MMD 的区别",
+          "url": "https://clang.llvm.org/docs/ClangCommandLineReference.html#dependency-file-generation"
+        }
+      ],
+      "caveat": "本站例子仅验证所给依赖记录的分类思路，未运行实际 Keil Target 或实板，不证明整个构建的可复现性。",
+      "limitations": "本站例子仅验证所给依赖记录的分类思路，未运行实际 Keil Target 或实板，不证明整个构建的可复现性。",
+      "license": "原厂文档用于说明工具；示例记录与参数为原创合成。",
+      "maturity": "官方工具文档 · 本站合成交接验收",
+      "maintenance": "复查时以原始公告、端点或工具版本为准。"
+    },
     {
       "id": "gemini-transcribe-key-fields",
       "category": "industry",

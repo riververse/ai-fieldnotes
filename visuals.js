@@ -1159,6 +1159,13 @@
     scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
   }
 
+  const december12Scenes = {"gpt63-astra-audio-video-and-ui":{"title":"音画理解","labels":["截取输入","对照事件","复核结果"],"panels":[["截取输入","字幕／静音／原片","先构造只能从画面看到的事件。"],["对照事件","标出可回看片段","旁白意图和可见结果要分开。"],["复核结果","验证导航或程序状态","画面不能证明后端已提交。"]],"status":["先构造只能从画面看到的事件。","旁白意图和可见结果要分开。","画面不能证明后端已提交。","这是一份验收步骤，不是模型实测。"]},"qwen-svg-editable-multimodal":{"title":"可编辑多模态","labels":["拆四层","做小改","验交付"],"panels":[["拆四层","图形、动作、字幕、音轨","代码可编辑不代表台词会随字幕变化。"],["做小改","改字幕，不动关键帧","把允许改的元素先命名。"],["验交付","对照源稿和渲染","有预览不等于有推理权重。"]],"status":["代码可编辑不代表台词会随字幕变化。","把允许改的元素先命名。","有预览不等于有推理权重。","可读的展示不等于可用的模型。"]},"longcat-audiodit2-speed-vs-pronunciation":{"title":"语音合成","labels":["锁定权重","分开计时","核对读音"],"panels":[["锁定权重","AR／NAR，NFT／DMDR","不要跨权重抄指标。"],["分开计时","首段、总耗时、显存","H800 的吞吐不是首包时延。"],["核对读音","关键编号与单位","难句和普通句不要混成一列。"]],"status":["不要跨权重抄指标。","H800 的吞吐不是首包时延。","难句和普通句不要混成一列。","图中步骤不代表本站已运行模型。"]},"mcu-agent-clean-folder-build-inputs":{"title":"构建交接","labels":["隔离重建","收集证据","单独验收"],"panels":[["隔离重建","锁 Target、工具和设备包","旧工程不可见，仍应能重建。"],["收集证据","读同轮依赖与链接输入","include 搜索路径不等于实际输入。"],["单独验收","来源／向量／最终文件","同名头文件来自旧工程也应拦下。"]],"status":["旧工程不可见，仍应能重建。","include 搜索路径不等于实际输入。","同名头文件来自旧工程也应拦下。","构建成功和可独立交接是两个结果。"]}};
+  for (const [id,spec] of Object.entries(december12Scenes)) {
+    const panel = (rows,x,w) => coveragePanel(x,24,w,110)+coverageText(x+w/2,44,rows[0],true)+rows.slice(1).map((text,i)=>coverageText(x+w/2,68+i*23,text,true)).join('');
+    const body = art(panel(spec.panels[0],40,124)+coverageRoute()+panel(spec.panels[1],245,166)+panel(spec.panels[2],484,119));
+    scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
+  }
+
   /* Small, authored optical accents follow the information in each illustration.
    * No random particle field, timers, canvas, filters, SMIL or external assets.
    * Everything animated shares the existing viewport observer's fv-animated hook. */
