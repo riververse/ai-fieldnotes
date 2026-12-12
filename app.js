@@ -337,13 +337,89 @@
     if (currentId) replaceEntry({ ...history.state, view: 'article', id: currentId, scroll: window.scrollY, feed: feedSnapshot });
     else { feedSnapshot = snapshot(); replaceEntry({ view: 'feed', feed: feedSnapshot }); }
   }
+  // 读者点击的文章是两种排版共有的对象。先记录可见标题的位置，
+  // 等正文或原列表恢复滚动位置后再接续。文中深处返回时避免跨屏寻找标题。
+  let paperMoves = [], motionScroll = 0;
+  function settlePaper() {
+    paperMoves.forEach(animation => animation.cancel());
+    paperMoves = [];
+  }
+  function headingPosition(title) {
+    if (!title?.animate || motionQuery.matches) return null;
+    const box = title.getBoundingClientRect();
+    if (!box.width || box.bottom < 56 || box.top > window.innerHeight - 12) return null;
+    return { x: box.left, y: box.top, bottom: box.bottom, width: box.width, type: parseFloat(getComputedStyle(title).fontSize) };
+  }
+  function followHeadline(origin, articleId, openingArticle) {
+    const title = document.getElementById(openingArticle ? 'article-title' : 'title-' + articleId);
+    const end = headingPosition(title);
+    if (!end || !origin) return;
+    const host = title.closest(openingArticle ? '.article-paper' : '.post');
+    if (!host) return;
+    motionScroll = window.scrollY;
+    const shift = 'translate(' + (origin.x - end.x) + 'px,' + (origin.y - end.y) + 'px)';
+    // 平板可能在单栏列表与窄版正文间切换。按起点到右侧可用空间限制放大，
+    // 即使窗口比文章标题的布局宽度还窄，返回途中也不会撑出横向滚动条。
+    const scale = Math.min(1.55, Math.max(.56, origin.type / end.type), (window.innerWidth - origin.x - 12) / end.width);
+    const easing = 'cubic-bezier(.23,.76,.25,1)';
+    // 同一比例放大横纵轴，避免中文笔画在途中被拉长。字号和换行在布局阶段已经确定。
+    paperMoves.push(title.animate([
+      { transformOrigin: '0 0', transform: shift + ' scale(' + scale + ')', color: 'var(--red)' },
+      { transformOrigin: '0 0', transform: 'none' }
+    ], { duration: 440, easing }));
+    if (!openingArticle) {
+      // 回到列表时，标题可能横穿刊头、栏目、篇数或相邻卡片。
+      // 只让其路上的内容稍后显现，避免滑过计数字样时两行文字叠在一起。
+      const y0 = Math.min(origin.y, end.y), y1 = Math.max(origin.bottom, end.bottom);
+      const adjacent = Array.from(feedView.querySelectorAll('.feed-intro, .feed-tools, .filter-line'));
+      for (const side of ['previousElementSibling', 'nextElementSibling']) {
+        for (let row = host[side]; row; row = row[side]) {
+          const box = row.getBoundingClientRect();
+          if (box.bottom < y0 || box.top > y1) break;
+          adjacent.push(row);
+        }
+      }
+      adjacent.forEach(node => {
+        const box = node.getBoundingClientRect();
+        if (box.bottom < y0 || box.top > y1) return;
+        paperMoves.push(node.animate([{ opacity: 0 }, { opacity: 1 }],
+          { duration: 185, delay: 275, fill: 'backwards', easing }));
+      });
+    }
+    // 标题先行。题签、导读与插图依次回到原来的位置，不给正文添加持久的遮罩。
+    const layers = openingArticle ? ['.post-header', '.article-dek', '.article-opening', '.motion-scene', '.post-detail']
+      : ['.post-header', '.post-dek', '.figure-space, .motion-scene', '.post-tags', '.post-actions'];
+    layers.forEach((selector, i) => {
+      const node = host.querySelector(selector);
+      if (!node || !node.offsetWidth || node.getBoundingClientRect().top > window.innerHeight) return;
+      paperMoves.push(node.animate([
+        { opacity: 0, transform: 'translateY(' + (openingArticle ? 12 : -8) + 'px)' },
+        { opacity: 1, transform: 'none' }
+      ], { duration: 250, delay: (openingArticle ? 145 : 230) + i * 21, fill: 'backwards', easing }));
+    });
+  }
+  motionQuery.addEventListener?.('change', settlePaper);
+  // 鼠标滚轮、触屏、翻页或字号操作主动接管时立即结束装饰性位移。
+  document.addEventListener('pointerdown', settlePaper, { passive: true });
+  document.addEventListener('keydown', settlePaper);
   function changeView(id, scroll = 0, focus = true) {
+    settlePaper();
+    const articleId = id || currentId;
+    const linked = focus && articleId && !!id !== !!currentId;
+    const origin = linked ? headingPosition(document.getElementById(id ? 'title-' + id : 'article-title')) : null;
     currentId = id;
     feedView.hidden = !!id; articleView.hidden = !id;
     document.body.classList.toggle('article-open', !!id);
     document.querySelector('.skip-link').href = id ? '#article-title' : '#feed';
     clearTimeout(entryTimer); articleView.classList.remove('is-entering');
-    if (id) { feed.innerHTML = ''; renderArticle(id); articleView.classList.add('is-entering'); entryTimer = setTimeout(() => articleView.classList.remove('is-entering'), 220); } else { articleView.innerHTML = ''; document.title = baseTitle; renderFeed(); }
+    if (id) {
+      feed.innerHTML = '';
+      renderArticle(id);
+      if (!origin) {
+        articleView.classList.add('is-entering');
+        entryTimer = setTimeout(() => articleView.classList.remove('is-entering'), 220);
+      }
+    } else { articleView.innerHTML = ''; document.title = baseTitle; renderFeed(); }
     requestAnimationFrame(() => {
       if (currentId !== id) return;
       if (focus) {
@@ -352,6 +428,7 @@
       }
       const top = id ? scroll : restoreFeedMark(feedSnapshot?.mark, scroll);
       window.scrollTo({ top: Math.max(0, Number(top) || 0), behavior: 'instant' });
+      if (origin) followHeadline(origin, articleId, !!id);
       updateProgress();
     });
   }
@@ -547,7 +624,10 @@
   window.addEventListener('popstate', showRoute);
   // 浏览器返回时 popstate 已恢复视图，接下来的 hashchange 无需再铺一次长列表。
   window.addEventListener('hashchange', () => { if (C.idFromHash(location.hash) !== currentId) showRoute(); });
-  window.addEventListener('scroll', () => { updateProgress(); clearTimeout(positionTimer); positionTimer = setTimeout(persistPosition, 140); }, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (paperMoves.length && Math.abs(window.scrollY - motionScroll) > 1) settlePaper();
+    updateProgress(); clearTimeout(positionTimer); positionTimer = setTimeout(persistPosition, 140);
+  }, { passive: true });
   window.addEventListener('pagehide', persistPosition);
   window.addEventListener('resize', updateProgress);
   window.addEventListener('storage', event => {

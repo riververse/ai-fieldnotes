@@ -1222,7 +1222,7 @@ const sha256 = value => require('node:crypto').createHash('sha256').update(value
 // 下列资源在本次改版中有意更新。各期快照维持原始指纹不动，通过旧值与本版新值
 // 双重校验来区分改版与意外改动。文章和独立图解仍逐项执行原有的精确校验。
 const editionAssets = {
-  'app.js': { prior: '3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157', current: '6766876ffdf003f737c4ae548742e65d3480a9130603d2eecef0973a47202636' },
+  'app.js': { prior: '3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157', current: 'f85a5a830ea215ae6e0fc55b75719fbfa67e368c2f8f45d48a0d89601443bdf6' },
   'style.css': { prior: '361a7dcb48df24daf791999122e5910fd3379e1eb054db01d1cd1901796ee1c5', current: '29c3c126589363d72993459750fe076438d97e97030e9a3edeb9639f861c5886' },
   'build.py': { prior: '25deb0b707c7e7ae97e1306b94afcab5d0156c8a7ff8495a980140e4ebb2f524', current: 'cda404326723141eddffc474aebdc4d211b3782c69dfa300f4dd004c0710c7b6' },
   'DESIGN.md': { prior: '563dcb31dd3b605f162f4608577ed67af8ae33422f37e6c3b14a610cfd03f9f0', current: '787a5cb73cf9051c803831adb6978427f4a806607e6e139201ab29c993af3d52' },
