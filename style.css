@@ -688,3 +688,57 @@ button:active, .read-button:active { background-color: var(--selected); }
   .try-this[open] > :not(summary) {animation:article-arrive .22s cubic-bezier(.22,1,.36,1)}
   .motion-paused .try-this[open] > :not(summary) {animation:none}
 }
+
+/* 让栏目选读保持报纸分栏的节奏。链接占满整行，短屏和窄屏都不需要横向滑动。 */
+@media screen {
+  #editors-picks:not([hidden]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--ink);padding-block:18px}
+  #editors-picks a {display:grid;grid-template-columns:1fr auto;align-content:start;align-items:start;gap:5px 9px;min-height:44px;padding-inline:clamp(12px,2.1vw,32px);text-decoration:none}
+  #editors-picks a:first-child {padding-left:0}
+  #editors-picks a:last-child {padding-right:0}
+  #editors-picks a+a {border-left:1px solid var(--rule)}
+  #editors-picks span,#resume-article span {color:var(--red);font-weight:650;font-size:13px;line-height:1.7}
+  #editors-picks strong {grid-column:1/-1;font:650 clamp(16px,1.34vw,20px)/1.5 var(--serif);text-wrap:pretty}
+  #editors-picks i,#resume-article i {font:16px/1.25 var(--sans);color:var(--muted);grid-column:2;grid-row:1;transition:transform .2s}
+  #editors-picks a:hover strong,#resume-article:hover {color:var(--red)}
+  #editors-picks a:hover i {transform:translate(2px,-2px);color:var(--red)}
+  #resume-article:not([hidden]) {display:flex;align-items:center;gap:9px;margin-left:auto;max-width:36%;min-height:42px;text-decoration:none;line-height:1.6}
+  #resume-article strong {font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #resume-article span {flex:none}
+  .lesson-note,.case-notes {margin-block:28px 42px}
+  .lesson-note {padding:18px 22px 20px;border-left:2px solid var(--red);background:#f3efe5}
+  .lesson-note strong {color:var(--red);font-size:15px}
+  .lesson-note p,.case-notes p {margin:4px 0}
+  .case-notes div {padding-block:12px;border-top:1px solid var(--rule)}
+  .case-notes a,.lesson-note a {display:block;padding-block:8px;color:var(--red);font-size:.9em;line-height:1.8;text-decoration:none}
+  .case-notes a:hover,.lesson-note a:hover {text-decoration:underline;text-underline-offset:4px}
+  .case-notes summary {cursor:pointer;min-height:46px;padding-block:10px;font-weight:600;color:var(--red);font-size:.95em}
+  .article-paper .post-detail .case-notes a:focus-visible,.case-notes summary:focus-visible {outline:2px solid var(--red);outline-offset:2px}
+  .article-paper .post-detail .article-section {scroll-margin-top:90px}
+}
+@media screen and (max-width:960px) {
+  .filter-line {flex-wrap:wrap}
+  #resume-article:not([hidden]) {max-width:100%;margin:0}
+  #editors-picks strong {font-size:16px}
+}
+@media screen and (max-width:700px) {
+  #editors-picks:not([hidden]) {grid-template-columns:1fr;padding-block:0}
+  #editors-picks a {grid-template-columns:4.4em minmax(0,1fr) auto;gap:8px;align-items:center;align-content:center;padding:10px 0;min-height:52px;font-size:13px}
+  #editors-picks strong {grid-column:2;font-size:16px;line-height:1.5}
+  #editors-picks i {grid-column:3}
+  #editors-picks a+a {border-left:0;border-top:1px solid var(--rule)}
+  #resume-article:not([hidden]) {flex:1 0 100%;min-width:0}
+  .category-description {flex:1;line-height:1.6;padding-block:4px}
+  .lesson-note {padding:12px 16px 14px}
+}
+@media screen and (max-width:360px) {
+  .mobile-categories {gap:5px}
+  .mobile-categories button {font-size:14px}
+  .category-description {display:block}
+  #editors-picks strong {font-size:15px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #editors-picks a:hover i {transform:none;transition:none}
+}
+@media print {
+  #editors-picks,#resume-article {display:none}
+}

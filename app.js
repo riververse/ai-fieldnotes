@@ -11,6 +11,11 @@
   const e = C.escapeHTML;
   const posts = data.posts;
   const byId = new Map(posts.map(p => [p.id, p]));
+  // 每条提炼同时连接专题和原案例。新稿没有专题时照常独立阅读。
+  const lessonByCase = new Map();
+  for (const post of posts) {
+    for (const note of post.caseNotes || []) lessonByCase.set(note.id, { post, idea: note.idea });
+  }
   const feedView = document.getElementById('feed-view');
   const articleView = document.getElementById('article-view');
   const storageKey = 'ai-fieldnotes-bookmarks-v1';
@@ -114,17 +119,31 @@
     const paragraphs = data.readingNotes?.[p.id];
     return (Number(p.readMinutes) || 3) + (paragraphs?.length ? Math.ceil(paragraphs.join('').length / 400) : 0);
   }
+  // 专题直接列出两个例子，余下的留给想对照原文的读者。旧案例也能顺路返回方法。
+  function caseGuide(p) {
+    const source = lessonByCase.get(p.id);
+    const link = (post, title) => `<a data-read="${e(post.id)}" href="${e(C.postHash(post.id))}">${e(title)} <span aria-hidden="true">↗</span></a>`;
+    if (source) return `<aside class="lesson-note"><strong>这篇可以借用的做法</strong><p>${e(source.idea)}</p>
+      ${link(source.post, source.post.title)}</aside>`;
+    if (!p.caseNotes) return '';
+    const rows = p.caseNotes.filter(item => byId.has(item.id)).map(({id, idea}) =>
+      `<div><p>${e(idea)}</p>${link(byId.get(id), byId.get(id).title)}</div>`);
+    return `<section class="case-notes"><h3>换个场景，方法还管用吗？</h3>${rows.slice(0, 2).join('')}
+      ${rows.length > 2 ? `<details><summary>再看 ${rows.length - 2} 个案例</summary>${rows.slice(2).join('')}</details>` : ''}</section>`;
+  }
   function detail(p) {
     const summaries=p.summary||[];
     const analyses=(p.analysis||[]).filter(x=>!p.tryThis || typeof x==='string' || !String(x.heading).startsWith('动手试试'));
     const steps=p.steps||[];
     const official = p.kind==='experiment' ? '方案出发点' : '资料解读';
     return `<div class="detail-evidence"><span class="evidence-dot" aria-hidden="true"></span><span>${e(p.evidence||'来源见文末')}</span><span>核验于 ${e(p.verifiedAt||data.site.verifiedAt)}</span></div>
+    ${!p.caseNotes ? caseGuide(p) : ''}
     ${summaries.length?`<section class="article-section"><h3>${official}</h3>${summaries.map(x=>`<p>${e(x)}</p>`).join('')}</section>`:''}
     ${analyses.map(x=>typeof x==='string'?`<p>${e(x)}</p>`:`<section class="article-section"><h3>${e(x.heading)}</h3><p>${e(x.text)}</p></section>`).join('')}
     ${steps.length?`<section class="article-section"><h3>${p.kind==='experiment'?'可以怎样验证':'应用要点'}</h3><ol>${steps.map(x=>`<li>${typeof x==='string'?e(x):`<strong>${e(x.title||x.heading||'')}</strong> ${e(x.text||x.description||'')}`}</li>`).join('')}</ol></section>`:''}
     ${p.caveat?`<aside class="caveat"><strong>${p.kind==='experiment'?'方案边界':'适用边界'}</strong><p>${e(p.caveat)}</p></aside>`:''}
     <section class="source-list"><h3>回到原始资料</h3><ol>${(p.sources||[]).map(s=>{const url=C.safeURL(s.url);if(!url)return '';return `<li><a href="${e(url)}" target="_blank" rel="noopener noreferrer"><span>${e(s.title||s.label)}</span><span aria-label="在新标签页打开">↗</span></a><small>${e(new URL(url).hostname)}</small></li>`;}).join('')}</ol><div class="source-facts"><span>${p.date?e((p.dateLabel||'资料日期')+'：'+p.date):e(p.dateLabel||'持续更新资料')}</span><span>核验：${e(p.verifiedAt||data.site.verifiedAt)}</span></div>${p.license?`<p>许可证：${e(p.license)}</p>`:''}${p.maturity?`<p>成熟度：${e(p.maturity)}</p>`:''}${p.maintenance?`<p>维护观察：${e(p.maintenance)}</p>`:''}</section>
+    ${p.caseNotes ? caseGuide(p) : ''}
     ${p.tryThis?`<details class="try-this">
       <summary>附录 · 提示词与参考思路</summary>
       <div class="try-this-heading"><label for="prompt-${e(p.id)}">示例提示词</label><button data-copy-prompt="${e(p.id)}">复制提示词</button></div>
@@ -165,8 +184,68 @@
     const figure = deferred ? `<div class="figure-space" data-figure="${e(p.id)}"></div>` : visual(p);
     return `<article class="post" id="post-${e(p.id)}" data-post="${e(p.id)}" data-category="${e(C.categoryFor(p))}" aria-labelledby="title-${e(p.id)}">${byline(p)}<h2 class="post-title" id="title-${e(p.id)}"><a href="${e(C.postHash(p.id))}" data-read="${e(p.id)}">${headline(p)}</a></h2><p class="post-dek">${e(p.dek)}</p>${figure}${tags(p)}<div class="post-actions"><a class="read-button" data-read="${e(p.id)}" href="${e(C.postHash(p.id))}"><span>阅读全文</span><span aria-hidden="true">↗</span><small>约 ${readingMinutes(p)} 分钟</small></a>${utilities(p)}</div></article>`;
   }
+  // 默认先给三个易懂的问题。新闻随稿件顺序更新，方法、实验各有三个固定专题。
+  // 检索、剪报、地区筛选和速览都直接让位给结果，避免另一个入口挤占视野。
+  const topics = {
+    practice: [
+      ['agent-evidence-loop', '任务拆分', '怎么让智能体遵守约定？'],
+      ['agent-handoff-notes', '会话交接', '第二天，怎样接着做？'],
+      ['agent-review-contract', '结果验收', '审查都通过了，靠谱吗？']
+    ],
+    embedded: [
+      ['mcu-log-replay-bench', '单片机', '日志少三行，真的漏采了吗？'],
+      ['mcu-uart-fragment-pack', '串口', '只收到半行，怎样找错？'],
+      ['work-agent-change-brief', '工作', '报价变了，哪些订单该改？']
+    ]
+  };
+  function showPicks(visible) {
+    const area = document.getElementById('editors-picks');
+    const plain = state.savedOnly || state.query.trim() || feed.classList.contains('compact');
+    // 选一则区别于列表头条的新闻，优先展示另一视角，避免第一屏两次重复同一标题。
+    const lead = visible.find(p => C.categoryFor(p) === 'industry');
+    const news = visible.find(p => C.categoryFor(p) === 'industry' && p.region !== lead?.region) || lead;
+    const question = news?.id === 'qwen-svg-editable-multimodal' ? '图、声和字幕，能单改一项吗？' : news?.title;
+    const picks = state.category === 'all' && news ? [
+      [news.id, '新闻', question],
+      [topics.practice[0][0], '方法', topics.practice[0][2]],
+      [topics.embedded[0][0], '实验', topics.embedded[0][2]]
+    ] : topics[state.category];
+    area.hidden = !!plain || !picks;
+    area.innerHTML = area.hidden ? '' : picks.filter(([id]) => byId.has(id)).map(([id, label, title]) =>
+      `<a href="${e(C.postHash(id))}" data-read="${e(id)}"><span>${e(label)}</span><strong>${e(title)}</strong><i aria-hidden="true">↗</i></a>`).join('');
+  }
+
+  // 续读使用小节标题定位，移动端换行、字号变化不会把定位点挤进相邻章节。
+  // 只记录读过的小节。正常文章链接仍从篇首打开，靠近文末也不覆盖上次的正文位置。
+  const resumeKey = 'ai-fieldnotes-resume-v1';
+  let resume;
+  try { resume = JSON.parse(localStorage.getItem(resumeKey)); } catch (_) {}
+  function rememberSection() {
+    if (!currentId || !window.scrollY || !articleView.getBoundingClientRect) return;
+    const line = Math.max(125, window.innerHeight * .33);
+    let last;
+    for (const heading of articleView.querySelectorAll('.article-section h3')) {
+      if (heading.getBoundingClientRect().top > line) break;
+      last = heading;
+    }
+    if (!last || (resume?.id === currentId && resume.heading === last.textContent)) return;
+    resume = { id: currentId, heading: last.textContent };
+    try { localStorage.setItem(resumeKey, JSON.stringify(resume)); } catch (_) {}
+  }
+  function renderResume(visible) {
+    const link = document.getElementById('resume-article');
+    const post = byId.get(resume?.id);
+    link.hidden = !post || !visible.includes(post) || state.query.trim().length > 0 || state.savedOnly;
+    if (link.hidden) return;
+    link.setAttribute('data-read', post.id);
+    link.setAttribute('href', C.postHash(post.id));
+    link.setAttribute('title', post.title);
+    link.innerHTML = `<span>续读</span><strong>${e(post.title)}</strong><i aria-hidden="true">↗</i>`;
+  }
   function renderFeed() {
     const visible = C.filterPosts(posts, state);
+    showPicks(visible);
+    renderResume(visible);
     feed.innerHTML = '';
     for (const post of visible) {
       if (!cards.has(post.id)) {
@@ -202,12 +281,13 @@
       const el = document.getElementById(id); el.classList.toggle('active', state.savedOnly); el.setAttribute('aria-pressed', String(state.savedOnly));
     });
     document.getElementById('bookmark-count').textContent = state.saved.size;
-    const descriptions = { all: '从产业动向、工具用法到工程实验', industry: '产业趋势、模型进展与产品变化', practice: '工作中能试的 AI 方法', embedded: '嵌入式工具与工程实验' };
+    const descriptions = { all: '三栏选读', industry: '追踪发布与研究，分清已知变化和使用限制', practice: '从企业、GitHub 和论坛提炼跨工具的做法', embedded: '把工作和单片机里的难题拆成可验证的实验' };
+    if (state.query.trim() || feed.classList.contains('compact')) descriptions.all = '全部栏目';
     document.getElementById('category-description').textContent = state.savedOnly ? '你在这个浏览器里留下的剪报。' : descriptions[state.category];
     document.getElementById('search').value = state.query;
     document.getElementById('search').placeholder = state.category === 'all' ? '搜索所有栏目' : '搜索' + C.categories[state.category];
     document.getElementById('result-count').textContent = (state.savedOnly ? '我的剪报 · ' : '') + visible.length + ' 篇';
-    document.getElementById('intro-line').textContent = state.savedOnly ? '我的剪报，留待再读。' : '看见变化，也找到用法。';
+    document.getElementById('intro-line').textContent = state.savedOnly ? '我的剪报，留待再读。' : '读新闻，拆方法，做实验。';
     document.getElementById('empty-state').hidden = visible.length > 0;
     document.getElementById('empty-message').textContent = state.savedOnly ? (state.saved.size ? '当前筛选下没有剪报，试试清除筛选。' : '点击文章右下角的“剪报”，把值得再读的内容留在这里。') : '换个关键词，或看看全部现场。';
     document.getElementById('endnote').hidden = visible.length === 0;
@@ -229,6 +309,9 @@
       <nav class="reading-links" aria-label="继续阅读">${adjacentPosts(p)}</nav>
       <div class="reading-end"><button class="article-return" data-back>← 返回文章列表</button></div></article>`;
     const scene = articleView.querySelector('.motion-scene');
+    // 读者可能从折叠列表的最后一条进入旧案例。先恢复展开状态，再按历史记录定位。
+    const examples = articleView.querySelector('.case-notes details');
+    if (examples && history.state?.id === id && history.state?.casesOpen) examples.open = true;
     // 原图仍保留动画和可读说明。窄屏放大后，只有图形区域允许横向浏览。
     const mode = articleView.querySelector('#figure-mode');
     if (scene) {
@@ -334,7 +417,9 @@
   }
   function replaceEntry(value, url) { try { history.replaceState(value, '', url); } catch (_) {} }
   function persistPosition() {
-    if (currentId) replaceEntry({ ...history.state, view: 'article', id: currentId, scroll: window.scrollY, feed: feedSnapshot });
+    rememberSection();
+    if (currentId) replaceEntry({ ...history.state, view: 'article', id: currentId, scroll: window.scrollY, feed: feedSnapshot,
+      casesOpen: !!articleView.querySelector('.case-notes details')?.open });
     else { feedSnapshot = snapshot(); replaceEntry({ view: 'feed', feed: feedSnapshot }); }
   }
   // 读者点击的文章是两种排版共有的对象。先记录可见标题的位置，
@@ -371,7 +456,7 @@
       // 回到列表时，标题可能横穿刊头、栏目、篇数或相邻卡片。
       // 只让其路上的内容稍后显现，避免滑过计数字样时两行文字叠在一起。
       const y0 = Math.min(origin.y, end.y), y1 = Math.max(origin.bottom, end.bottom);
-      const adjacent = Array.from(feedView.querySelectorAll('.feed-intro, .feed-tools, .filter-line'));
+      const adjacent = Array.from(feedView.querySelectorAll('.feed-intro, .feed-tools, .filter-line, #editors-picks'));
       for (const side of ['previousElementSibling', 'nextElementSibling']) {
         for (let row = host[side]; row; row = row[side]) {
           const box = row.getBoundingClientRect();
@@ -402,11 +487,11 @@
   // 鼠标滚轮、触屏、翻页或字号操作主动接管时立即结束装饰性位移。
   document.addEventListener('pointerdown', settlePaper, { passive: true });
   document.addEventListener('keydown', settlePaper);
-  function changeView(id, scroll = 0, focus = true) {
+  function changeView(id, scroll = 0, focus = true, section = '') {
     settlePaper();
     const articleId = id || currentId;
     const linked = focus && articleId && !!id !== !!currentId;
-    const origin = linked ? headingPosition(document.getElementById(id ? 'title-' + id : 'article-title')) : null;
+    const origin = linked && !section ? headingPosition(document.getElementById(id ? 'title-' + id : 'article-title')) : null;
     currentId = id;
     feedView.hidden = !!id; articleView.hidden = !id;
     document.body.classList.toggle('article-open', !!id);
@@ -422,6 +507,15 @@
     } else { articleView.innerHTML = ''; document.title = baseTitle; renderFeed(); }
     requestAnimationFrame(() => {
       if (currentId !== id) return;
+      if (id && section) {
+        const target = Array.from(articleView.querySelectorAll('.article-section h3')).find(h => h.textContent === section);
+        if (target) {
+          target.focus({ preventScroll: true });
+          target.scrollIntoView({ block: 'start', behavior: 'instant' });
+          updateProgress();
+          return;
+        }
+      }
       if (focus) {
         const target = id ? document.getElementById('article-title') : document.getElementById('main-content');
         if (target) target.focus({ preventScroll: true });
@@ -432,22 +526,25 @@
       updateProgress();
     });
   }
-  function openPost(id) {
+  function openPost(id, section = '', fromCase = false) {
     clearTimeout(positionTimer);
     if (!byId.has(id) || currentId === id) return;
     persistPosition();
-    history.pushState({ view: 'article', id, scroll: 0, feed: feedSnapshot, fromFeed: !currentId }, '', C.postHash(id));
-    changeView(id);
+    history.pushState({ view: 'article', id, scroll: 0, feed: feedSnapshot, fromFeed: !currentId, fromCase }, '', C.postHash(id));
+    changeView(id, 0, true, section);
   }
   function goFeed() {
     if (!currentId) { window.scrollTo({ top: 0, behavior: motionQuery.matches ? 'instant' : 'smooth' }); return; }
-    if (history.state && history.state.fromFeed) { clearTimeout(positionTimer); persistPosition(); history.back(); return; }
+    clearTimeout(positionTimer);
+    rememberSection();
+    if (history.state && history.state.fromFeed) { persistPosition(); history.back(); return; }
     restoreSnapshot(feedSnapshot);
     replaceEntry({ view: 'feed', feed: feedSnapshot || snapshot(0) }, '#feed');
     changeView(null, feedSnapshot ? feedSnapshot.scroll : 0);
   }
   function showRoute() {
     clearTimeout(positionTimer);
+    rememberSection();
     const id = C.idFromHash(location.hash);
     // Local article anchors (including the skip link) must not dismiss the article.
     if (!id && currentId && !['', '#feed', '#top', '#main-content'].includes(location.hash)) return;
@@ -526,7 +623,7 @@
   }
   // 文末附录默认合起，主动展开后按新的正文高度计算进度。
   document.addEventListener('toggle', event => {
-    if (event.target.classList.contains('try-this')) updateProgress();
+    if (event.target.classList.contains('try-this') || event.target.closest('.case-notes')) updateProgress();
     if (event.target.classList.contains('outline') && event.target.open) syncOutline();
   }, true);
   document.addEventListener('click', event => {
@@ -536,11 +633,22 @@
     const link = event.target.closest('a[data-read], a[data-home]');
     if (link) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return;
-      event.preventDefault(); if (link.dataset.read) openPost(link.dataset.read); else goFeed(); return;
+      event.preventDefault();
+      if (link.dataset.read) {
+        openPost(link.dataset.read, link.id === 'resume-article' ? resume?.heading : '', !!link.closest('.case-notes, .lesson-note'));
+      } else goFeed();
+      return;
     }
     const button = event.target.closest('button');
     if (button) {
-      if (button.hasAttribute('data-back')) goFeed();
+      // 工具栏「返回」回到刚读的专题或案例，文末「返回文章列表」始终直达原列表。
+      if (button.hasAttribute('data-back')) {
+        if (history.state?.fromCase && button.closest('.article-toolbar')) {
+          clearTimeout(positionTimer);
+          persistPosition();
+          history.back();
+        } else goFeed();
+      }
       else if (button.dataset.jump) {
         const target = document.getElementById(button.dataset.jump);
         closeOutline();
@@ -573,6 +681,10 @@
       else if (button.classList.contains('toggle-list')) {
         const mark = feedMark();
         const compact = feed.classList.toggle('compact');
+        showPicks(C.filterPosts(posts, state));
+        if (state.category === 'all' && !state.savedOnly && !state.query.trim()) {
+          document.getElementById('category-description').textContent = compact ? '全部栏目' : '三栏选读';
+        }
         button.setAttribute('aria-pressed', String(compact));
         button.querySelector('span').textContent = compact ? '图文' : '速览';
         try { localStorage.setItem('ai-fieldnotes-compact', String(compact)); } catch (_) {}
