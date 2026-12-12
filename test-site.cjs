@@ -1225,8 +1225,8 @@ const sha256 = value => require('node:crypto').createHash('sha256').update(value
 // 双重校验来区分改版与意外改动。文章和独立图解仍逐项执行原有的精确校验。
 const editionAssets = {
   'site-core.js': { prior: 'b4f96a7f0557c322c3c2e42cfcf14d1545585d06420cfc1147c03bc5b7b33589', current: '03ff09a69eb6792c563a8dcab26557e41d6d3474c758260413b16969e97fbfd0' },
-  'app.js': { prior: '3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157', current: '7556c4b230cb9c76769f20de263ed73d775458f14b5296f61c866071574cc37e' },
-  'style.css': { prior: '361a7dcb48df24daf791999122e5910fd3379e1eb054db01d1cd1901796ee1c5', current: '89eca30119a86c63217acbe703855d792d940f26d14ca4c4155e824448ef71b3' },
+  'app.js': { prior: '3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157', current: '097eb859cd39ea2da38c6391b8771079b99d200455478228b622d0ac2d08ffdd' },
+  'style.css': { prior: '361a7dcb48df24daf791999122e5910fd3379e1eb054db01d1cd1901796ee1c5', current: 'a5745905efaec9556a532de8035838f3b3a7e094b21c0f875c3b58da6309571c' },
   'build.py': { prior: '25deb0b707c7e7ae97e1306b94afcab5d0156c8a7ff8495a980140e4ebb2f524', current: 'cda404326723141eddffc474aebdc4d211b3782c69dfa300f4dd004c0710c7b6' },
   'DESIGN.md': { prior: '563dcb31dd3b605f162f4608577ed67af8ae33422f37e6c3b14a610cfd03f9f0', current: '787a5cb73cf9051c803831adb6978427f4a806607e6e139201ab29c993af3d52' },
   'favicon.svg': { prior: '339245f72313e369d0add99a58dab0305f538010183e89b547cd1e6bf258db60', current: '2e0df3c6b4b1327fad1e035bbd1dad9324a2fc567fd1a4745340ca6a7a616767' }

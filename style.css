@@ -742,3 +742,26 @@ button:active, .read-button:active { background-color: var(--selected); }
 @media print {
   #editors-picks,#resume-article {display:none}
 }
+
+/* 栏目指示线只在换位期间接管静态下划线，字号和图文布局不受影响。 */
+@media screen and (prefers-reduced-motion:no-preference) {
+  .feed-tools :is(.nav-link,#show-all,.mobile-categories button):has(.section-rule) {
+    position:relative;
+    box-shadow:none;
+  }
+  .section-rule,.reading-mark {
+    position:absolute;left:0;bottom:0;height:3px;width:100%;
+    background:var(--red);pointer-events:none;transform-origin:left center;
+  }
+  .article-paper :is(h1,h3,.caveat strong):has(.reading-mark) {position:relative}
+  .reading-mark {width:min(5em,85%);bottom:-.16em;height:2px}
+}
+
+/* 顶部细线表示全文的滚动位置，目录圆环表示当前小节。两者各用自己的真实进度。 */
+.outline summary:has(.chapter-dial)>svg{display:none}
+.chapter-dial{display:grid;place-items:center;position:relative;height:27px;width:27px}
+.chapter-dial b{font:600 11px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--red)}
+.outline summary .chapter-dial svg{width:100%;height:100%;position:absolute;transform:rotate(-90deg)}
+.chapter-dial circle:first-child{stroke:var(--rule)}
+.chapter-dial circle:last-child{stroke:var(--red);stroke-width:2.4;stroke-dasharray:1;stroke-dashoffset:1}
+@media(prefers-reduced-motion:no-preference){.chapter-dial circle:last-child{transition:stroke-dashoffset .42s cubic-bezier(.24,.7,.25,1)}}

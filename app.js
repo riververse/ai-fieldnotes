@@ -334,6 +334,15 @@
       links.push(`<button data-jump="${e(heading.id)}"><span>${String(i).padStart(2,'0')}</span>${e(i ? heading.textContent : '回到篇首')}</button>`);
     });
     articleView.querySelector('.outline nav').innerHTML = links.join('');
+    // 每篇文章按实际小节生成刻度。读者改变字号或展开附录后，位置跟随正文重排。
+    if (articleView.animate && links.length > 1) {
+      const summary = articleView.querySelector('.outline summary');
+      const dial = document.createElement('span');
+      dial.className = 'chapter-dial';
+      dial.setAttribute('aria-hidden','true');
+      dial.innerHTML = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="14" pathLength="1"/></svg><b>0</b>';
+      summary.prepend(dial);
+    }
   }
   function closeOutline() {
     const outline = articleView.querySelector('.outline');
@@ -342,19 +351,41 @@
 
   // 目录打开时在自己的滚动容器里标出当前小节。只滚动目录，不能改变正文位置。
   function syncOutline() {
-    const nav = articleView.querySelector('.outline[open] nav');
-    if (!nav) return;
+    const nav = articleView.querySelector('.outline nav');
+    if (!nav || (!nav.parentElement?.open && !articleView.querySelector('.chapter-dial'))) return;
     const line = Math.max(125, window.innerHeight * 0.24);
     let current;
     for (const button of nav.querySelectorAll('[data-jump]')) {
       if (current && document.getElementById(button.dataset.jump).getBoundingClientRect().top > line) break;
       current = button;
     }
+    if (!current) return;
     const previous = nav.querySelector('[aria-current]');
-    if (!current || previous === current) return;
-    previous?.removeAttribute('aria-current');
-    current.setAttribute('aria-current', 'location');
-    nav.scrollTop = current.offsetTop - (nav.clientHeight - current.offsetHeight) / 2;
+    const dial = articleView.querySelector('.chapter-dial');
+    if (dial && previous !== current) {
+      const number = Number(current.querySelector('span').textContent);
+      const title = document.getElementById(current.dataset.jump).textContent;
+      const label = dial.querySelector('b');
+      label.textContent = number || '首';
+      dial.parentElement.title = '当前位置 · '+title;
+      dial.parentElement.setAttribute('aria-label','目录，当前为'+(number?'第'+number+'节，'+title:'篇首'));
+      dial.querySelector('circle:last-child').style.strokeDashoffset = 1-number/(nav.children.length-1);
+      if (!motionQuery.matches && previous) {
+        label.getAnimations().forEach(a=>a.cancel());
+        const sign = number > Number(previous.querySelector('span').textContent) ? 1 : -1;
+        label.animate([{opacity:.3,transform:'translateY('+sign*5+'px)'},{opacity:1,transform:'none'}],
+          {duration:295,easing:'cubic-bezier(.18,.73,.24,1)'});
+      }
+    }
+    if (previous === current && !nav.parentElement?.open) return;
+    if (previous !== current) {
+      previous?.removeAttribute('aria-current');
+      current.setAttribute('aria-current', 'location');
+    }
+    if (nav.parentElement?.open && (previous !== current || current.offsetTop < nav.scrollTop ||
+        current.offsetTop+current.offsetHeight > nav.scrollTop+nav.clientHeight)) {
+      nav.scrollTop = current.offsetTop - (nav.clientHeight - current.offsetHeight) / 2;
+    }
   }
 
   // 字号改变时优先保留读者眼前的段落。长段落在窄屏上可能高过一屏，
@@ -489,6 +520,7 @@
   document.addEventListener('keydown', settlePaper);
   function changeView(id, scroll = 0, focus = true, section = '') {
     settlePaper();
+    landing?.disconnect();
     const articleId = id || currentId;
     const linked = focus && articleId && !!id !== !!currentId;
     const origin = linked && !section ? headingPosition(document.getElementById(id ? 'title-' + id : 'article-title')) : null;
@@ -561,10 +593,94 @@
       document.querySelector('.filter-line').scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   }
+  // 栏目共用一条红线。连按时保留线在屏幕上的实际位置，再把线交给新栏目。
+  // 仅测量正在显示的导航，严禁在搜索、滚动时遍历整份长列表做动效。
+  let movingRule;
+  function columnMark() {
+    if (motionQuery.matches || !feed.animate || currentId) return null;
+    for (const button of document.querySelectorAll('.feed-tools button.active')) {
+      if (button.offsetWidth && !button.id.endsWith('shelf')) return button;
+    }
+    return null;
+  }
+  function moveRule(before) {
+    const old = movingRule;
+    const next = columnMark();
+    const from = old?.isConnected ? old.getBoundingClientRect() : before;
+    old?.remove();
+    movingRule = null;
+    if (!from || !next || !from.width) return;
+    const end = next.getBoundingClientRect(), dx = from.left - end.left;
+    if (Math.abs(dx) < 1) return;
+    const rule = document.createElement('i');
+    rule.setAttribute('aria-hidden','true');
+    rule.className = 'section-rule';
+    movingRule = rule;
+    next.append(rule);
+    const motion = rule.animate([
+      {transform: 'translateX('+dx+'px) scaleX('+from.width/end.width+')'},
+      {transform: 'none'}
+    ], {duration: 310, easing: 'cubic-bezier(.22,.72,.23,1)'});
+    motion.onfinish = motion.oncancel = () => {
+      rule.remove();
+      if (movingRule === rule) movingRule = null;
+    };
+  }
+
+  // 图文收成速览时，只跟踪读者眼前的那篇标题。正文直接重排，屏幕外的文章不参与。
+  function foldTitle(title, start) {
+    const end = headingPosition(title);
+    if (!start || !end) return;
+    const x = start.x - end.x, y = start.y - end.y;
+    if (Math.abs(y) > innerHeight * .48) return;
+    const size = Math.min(start.type/end.type, (innerWidth-start.x-8)/end.width);
+    motionScroll = scrollY;
+    paperMoves.push(title.animate([
+      {transformOrigin:'left top', transform:'translate('+x+'px,'+y+'px) scale('+size+')', color:'var(--red)', opacity:.55},
+      {transformOrigin:'left top', transform:'none', opacity:1}
+    ], {duration:330, easing:'cubic-bezier(.21,.74,.24,1)'}));
+  }
+
+  // 目录跳转后沿目标标题画一笔。长距离直接落到目标，避免快速卷动整篇文章。
+  // 只有靠近目标时才启动标记，避免短距离平滑滚动还没结束提示就消失。
+  let landing;
+  function jumpToHeading(target) {
+    const distance = target.getBoundingClientRect?.().top ?? 0;
+    const smooth = !motionQuery.matches && Math.abs(distance) < window.innerHeight * .9;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start', behavior:smooth?'smooth':'instant'});
+    landing?.disconnect();
+    if (!target.animate || motionQuery.matches || !window.IntersectionObserver) return;
+    landing = new IntersectionObserver((items, observer) => {
+      if (!items.some(item=>item.isIntersecting) || observer !== landing) return;
+      observer.disconnect();
+      if (!target.isConnected || motionQuery.matches) return;
+      const pen = document.createElement('i');
+      pen.className = 'reading-mark';
+      pen.setAttribute('aria-hidden','true');
+      target.append(pen);
+      const mark = pen.animate([
+        {transform:'scaleX(0)',opacity:0},
+        {transform:'scaleX(1)',opacity:.85,offset:.36},
+        {transform:'scaleX(1)',opacity:0}
+      ], {duration:1050, easing:'cubic-bezier(.28,.65,.35,1)'});
+      mark.onfinish = mark.oncancel = () => pen.remove();
+    }, {rootMargin:'0px 0px -54% 0px'});
+    landing.observe(target);
+  }
+  motionQuery.addEventListener?.('change', () => {
+    if (motionQuery.matches) {
+      movingRule?.remove();
+      landing?.disconnect();
+      articleView.querySelector('.reading-mark')?.remove();
+    }
+  });
   function filterChanged() {
+    const before = columnMark()?.getBoundingClientRect();
     if (currentId) { currentId = null; replaceEntry({ view: 'feed' }, '#feed'); changeView(null, 0, false); }
     else renderFeed();
     showResults();
+    if (before) moveRule(before);
     persistPosition();
   }
   function toast(message) {
@@ -652,11 +768,12 @@
       else if (button.dataset.jump) {
         const target = document.getElementById(button.dataset.jump);
         closeOutline();
-        target.focus({ preventScroll: true });
-        target.scrollIntoView({ block: 'start', behavior: motionQuery.matches ? 'instant' : 'smooth' });
+        jumpToHeading(target);
       }
       else if (button.id === 'figure-mode') {
         const scene = articleView.querySelector('.motion-scene');
+        // 把原图与排版图的底边固定在同一处，展开后恢复按钮留在手指旁边。
+        const pin = button.getBoundingClientRect?.().top;
         const zoom = scene.classList.toggle('original-size');
         button.setAttribute('aria-pressed', String(zoom));
         button.textContent = zoom ? '恢复排版' : scene.classList.contains('reflowed') ? '查看原图' : '放大图解';
@@ -670,6 +787,15 @@
           stage.removeAttribute('role');
           stage.removeAttribute('aria-label');
         }
+        if (Number.isFinite(pin)) {
+          const shift = button.getBoundingClientRect().top-pin;
+          if (Math.abs(shift)>1) window.scrollBy({top:shift,behavior:'instant'});
+          if (stage.animate && !motionQuery.matches) {
+            stage.getAnimations().forEach(a=>a.cancel());
+            stage.animate([{opacity:.35,clipPath:'inset(14% 3% 0 round 7px)'},{opacity:1,clipPath:'inset(0 round 0px)'}],
+              {duration:380,easing:'cubic-bezier(.19,.74,.27,1)'});
+          }
+        }
         updateProgress();
       }
       else if (button.id === 'type-size') {
@@ -680,6 +806,9 @@
       }
       else if (button.classList.contains('toggle-list')) {
         const mark = feedMark();
+        const anchor = mark ? cards.get(mark.id) : feed.firstElementChild;
+        const title = anchor?.querySelector('.post-title');
+        const start = headingPosition(title);
         const compact = feed.classList.toggle('compact');
         showPicks(C.filterPosts(posts, state));
         if (state.category === 'all' && !state.savedOnly && !state.query.trim()) {
@@ -690,6 +819,7 @@
         try { localStorage.setItem('ai-fieldnotes-compact', String(compact)); } catch (_) {}
         if (mark) window.scrollTo({ top: restoreFeedMark(mark, window.scrollY), behavior: 'instant' });
         else showResults();
+        if (start) foldTitle(title, start);
         persistPosition();
         updateProgress();
       }
@@ -700,6 +830,14 @@
         const id = button.dataset.save, saving = !state.saved.has(id); if (saving) state.saved.add(id); else state.saved.delete(id);
         saveBookmarks();
         syncBookmark(id);
+        // 状态已写入后再确认，取消收藏和存储失败均不播放成功反馈。
+        if (!motionQuery.matches && button.animate) {
+          const icon = button.querySelector('svg');
+          icon?.getAnimations().forEach(a => a.cancel());
+          if (saving && storageWorks) icon?.animate([{transform:'scale(.82)',fillOpacity:0},
+            {transform:'scale(1.12)',fillOpacity:1,offset:.55},
+            {transform:'scale(1)',fillOpacity:1}], {duration:320,easing:'ease-out'});
+        }
         refreshShelf();
         const replacement = document.querySelector(`${currentId ? '#article-view' : '#feed'} [data-save="${CSS.escape(id)}"]`);
         if (replacement) replacement.focus({ preventScroll: true }); else feed.focus({ preventScroll: true });
