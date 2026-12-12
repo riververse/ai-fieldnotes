@@ -1,52 +1,62 @@
 <!doctype html>
-<html lang="zh-CN" data-release="20261017r1-83a3349e8c3f">
+<html lang="zh-CN" data-release="20261017r1-a8be9b3977d5">
 <head>
   <meta charset="utf-8">
-  <meta name="app-release" content="20261017r1-83a3349e8c3f">
+  <meta name="app-release" content="20261017r1-a8be9b3977d5">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f8f6">
+  <meta name="theme-color" content="#faf8f2">
   <meta name="description" content="AI 现场是一份独立的中文 AI 阅读刊物：从中国与全球产业，到模型、图像、Skills、MCP 与嵌入式工作流。新消息、新用法，也留一点脑洞。">
   <title>AI 现场 · AI Fieldnotes</title>
-  <link rel="icon" href="./favicon.svg?v=20261017r1-83a3349e8c3f" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=20261017r1-83a3349e8c3f">
-  <link rel="stylesheet" href="./visuals.css?v=20261017r1-83a3349e8c3f">
-  <script src="./content-data.js?v=20261017r1-83a3349e8c3f" defer></script>
-  <script src="./site-core.js?v=20261017r1-83a3349e8c3f" defer></script>
-  <script src="./visuals.js?v=20261017r1-83a3349e8c3f" defer></script>
-  <script src="./app.js?v=20261017r1-83a3349e8c3f" defer></script>
+  <link rel="icon" href="./favicon.svg?v=20261017r1-a8be9b3977d5" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=20261017r1-a8be9b3977d5">
+  <link rel="stylesheet" href="./visuals.css?v=20261017r1-a8be9b3977d5">
+  <script src="./content-data.js?v=20261017r1-a8be9b3977d5" defer></script>
+  <script src="./site-core.js?v=20261017r1-a8be9b3977d5" defer></script>
+  <script src="./visuals.js?v=20261017r1-a8be9b3977d5" defer></script>
+  <script src="./app.js?v=20261017r1-a8be9b3977d5" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳到文章</a>
   <div class="reading-progress" aria-hidden="true"><i id="reading-progress"></i></div>
   <div class="paper">
     <header class="masthead" id="top">
-      <a class="wordmark" href="#feed" data-home aria-label="AI 现场首页"><span class="wordmark-ai">AI</span> 现场<small>Fieldnotes</small></a>
-      <p class="masthead-tagline">AI 的新消息，与下一种用法。</p>
-      <div class="masthead-controls"><span id="edition-date">最近核验 2026.12.12</span></div>
+      <a class="portal" href="../signal-learning-lab/start/" aria-label="回到 RIVER 总封面"><svg width="28" height="24" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>RIVER</a>
+      <a class="wordmark" href="#feed" data-home aria-label="AI 现场首页">AI 现场</a>
+      <div class="masthead-controls"><span id="edition-date">最近核验 2026.12.12</span><button class="shelf-button" id="shelf-button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>我的剪报</span><span id="bookmark-count">0</span></button></div>
     </header>
-
-    <div class="layout">
-      <aside class="left-rail" aria-label="栏目与阅读方式">
-        <div class="rail-sticky">
-          <div class="rail-heading">阅览室 <span>Index</span></div>
-          <nav class="section-nav" aria-label="文章栏目">
-            <button class="nav-link active" data-category="industry" aria-pressed="true"><span>AI观察</span><span class="nav-count" data-count="industry">—</span></button>
-            <button class="nav-link" data-category="practice" aria-pressed="false"><span>用好AI</span><span class="nav-count" data-count="practice">—</span></button>
-            <button class="nav-link" data-category="embedded" aria-pressed="false"><span>脑洞实验</span><span class="nav-count" data-count="embedded">—</span></button>
-          </nav>
-          <button class="shelf-button" id="shelf-button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>我的剪报</span><span id="bookmark-count">0</span></button>
-          <p class="local-note">剪报只保存在当前浏览器。</p>
-          <div class="rail-note"><span class="note-kicker">本期关注</span><h3>从模型竞赛，<br>走向工作现场。</h3><p>模型走出聊天框，会遇上什么？</p><div class="stamp">读 · 想 · 试</div></div>
-          <a class="back-top" href="#top">回到顶部 ↑</a>
-        </div>
-      </aside>
-
-      <main id="main-content" tabindex="-1">
-        <div id="feed-view">
+    <main id="main-content" tabindex="-1">
+      <div id="feed-view">
         <section class="feed-intro" aria-labelledby="feed-title">
-          <div class="intro-copy"><p class="overline">AI 现场 · 本期选读</p><h1 id="feed-title">看见变化，<br>也找到用法。</h1><p>值得读的消息，值得试的想法。</p></div>
-          <div class="sunset-scene motion-scene" role="img" aria-label="夕阳缓缓落向群山，飞鸟掠过天空的原创动画">
-            <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hero-sky" x2="0" y2="1"><stop stop-color="#dadef4"/><stop offset=".65" stop-color="#e8dbee"/><stop offset="1" stop-color="#eecac2"/></linearGradient><linearGradient id="hero-sun" x2="0" y2="1"><stop stop-color="#fff3c3"/><stop offset="1" stop-color="#f5c1a4"/></linearGradient></defs><path fill="url(#hero-sky)" d="M0 0h360v210H0z"/><circle class="hero-orb" cx="253" cy="81" r="38" fill="url(#hero-sun)"/><path class="hero-cloud" d="M24 57h79m-59 9h89m118-22h61" fill="none" stroke="#fff5e2" stroke-width="2" opacity=".55"/><path d="M0 164Q53 102 125 139T257 140T360 106v104H0Z" fill="#abb0cd"/><path d="M0 177Q83 150 160 174T360 145v65H0Z" fill="#8488b3"/><path d="M0 197Q71 170 143 194T360 179v31H0Z" fill="#51567b"/><g class="hero-flock" stroke="#494660" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <div class="intro-copy">
+            <p class="overline" lang="en">AI FIELDNOTES</p>
+            <h1 id="feed-title"><i>AI</i> 现场</h1>
+            <p id="intro-line">看见变化，也找到用法。</p>
+          </div>
+          <div class="sunset-scene motion-scene" role="img" aria-label="朱红色的太阳落向网格群山，飞鸟掠过天空">
+            <svg viewBox="0 0 820 336" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <pattern id="raster" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(35)"><circle cx="2" cy="2" r=".86" fill="#302f2b"/></pattern>
+                <pattern id="tint" patternUnits="userSpaceOnUse" width="3.8" height="3.8"><path d="M0 0H3.8" stroke="#fbebda" stroke-width="1.25"/></pattern>
+                <linearGradient id="perspective" x2="0" y2="1"><stop stop-color="#faf8f2"/><stop offset=".45" stop-color="#ebdfcd"/><stop offset="1" stop-color="#d9cbbb"/></linearGradient>
+                <linearGradient id="sun-blend" x2="0" y2="1"><stop stop-color="#d74021"/><stop offset=".7" stop-color="#fb582e"/><stop offset="1" stop-color="#ff895a"/></linearGradient>
+                <path id="hinterland" d="M14 340Q77 266 113 238Q151 204 206 212C300 203 288 116 392 145S516 218 604 168S727 71 820 85L820 336H0Z"/>
+                <path id="slope" d="M0 343C127 280 179 140 282 199S409 320 536 232S711 100 820 151V336H0Z"/>
+              </defs>
+              <g fill="none" stroke="#79766b" stroke-width=".85">
+                <path d="M76 178H752M188 115H801M489 10V232M652 42V200" stroke-dasharray="1 4"/>
+                <circle cx="489" cy="153" r="145" stroke-dasharray="2 4"/>
+                <ellipse cx="489" cy="153" rx="297" ry="75" transform="rotate(-19 489 153)"/>
+              </g>
+              <g class="hero-orb">
+                <circle cx="489" cy="153" r="117" fill="url(#sun-blend)"/>
+                <circle cx="489" cy="153" r="117" fill="url(#tint)" opacity=".42"/>
+              </g>
+              <path d="M227 251C284 282 472 240 616 166S801 36 745 33" fill="none" stroke="#36352f" stroke-width="1.15"/>
+              <path class="hero-cloud" d="M131 137h153m-99 7h143m320-69h141m-105 6h65M32 242h93" fill="none" stroke="#b3a996" stroke-width=".85"/>
+              <circle cx="661" cy="139" r="5" fill="#20211f"/>
+              <circle cx="277" cy="141" r="3" fill="#e04a2b"/>
+              <circle cx="614" cy="79" r="3.5" fill="#faf8f2" stroke="#20211f"/>
+              <g transform="translate(75 -16) scale(1.65)"><g transform="translate(0 -6)"><g class="hero-flock" stroke="#232221" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
   <g transform="translate(70 82)">
     <g class="bird-flight bird-flight--near">
       <g transform="scale(.98)">
@@ -80,16 +90,34 @@
       </g>
     </g>
   </g>
-</g></svg>
+</g></g></g>
+              <use href="#hinterland" fill="url(#perspective)"/>
+              <use href="#hinterland" fill="url(#raster)" opacity=".42"/>
+              <use href="#slope" fill="#faf8f2"/>
+              <g id="mesh-lines" fill="none" stroke="#252625" stroke-width="1.35" stroke-linecap="round"></g>
+              <g fill="#dd4123" stroke="#faf8f2" stroke-width="2">
+                <circle cx="536" cy="232" r="5"/><circle cx="282" cy="199" r="5"/>
+              </g>
+            </svg>
           </div>
         </section>
         <div class="feed-tools">
+          <nav class="section-nav" aria-label="文章栏目">
+            <button class="nav-link" id="show-all" aria-label="清除筛选，查看所有栏目">全部<span class="nav-count" data-count="all">—</span></button>
+            <button class="nav-link" data-category="industry" aria-pressed="false"><span>AI观察</span><span class="nav-count" data-count="industry">—</span></button>
+            <button class="nav-link" data-category="practice" aria-pressed="false"><span>用好AI</span><span class="nav-count" data-count="practice">—</span></button>
+            <button class="nav-link" data-category="embedded" aria-pressed="false"><span>脑洞实验</span><span class="nav-count" data-count="embedded">—</span></button>
+          </nav>
           <div class="mobile-categories" aria-label="文章栏目">
-            <button class="active" data-category="industry" aria-pressed="true">AI观察</button><button data-category="practice" aria-pressed="false">用好AI</button><button data-category="embedded" aria-pressed="false">脑洞实验</button>
+            <button id="mobile-all">全部</button><button data-category="industry" aria-pressed="false">AI观察</button><button data-category="practice" aria-pressed="false">用好AI</button><button data-category="embedded" aria-pressed="false">脑洞实验</button>
           </div>
-          <p id="category-description" class="category-description">产业变化、通用方法与工程脑洞，放在同一条阅读流里。</p>
-          <div class="search-row"><label class="search-field" for="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="搜索所有栏目" autocomplete="off"><kbd aria-hidden="true">/</kbd></label><button class="mobile-shelf" id="mobile-shelf" aria-pressed="false" aria-label="查看我的剪报"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div>
-          <div class="filter-line"><div class="region-filter" aria-label="AI观察地区筛选" hidden><button class="active" data-region="all" aria-pressed="true">全部视野</button><button data-region="china" aria-pressed="false">中国</button><button data-region="global" aria-pressed="false">全球</button></div><div class="result-summary"><button id="show-all" aria-label="清除筛选，查看所有栏目">全部</button><span id="result-count" aria-live="polite">正在整理选读</span></div></div>
+          <div class="search-row"><label class="search-field" for="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" aria-label="搜索文章" placeholder="搜索所有栏目" autocomplete="off"><kbd aria-hidden="true">/</kbd></label><button class="mobile-shelf" id="mobile-shelf" aria-pressed="false" aria-label="查看我的剪报"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div>
+          <button class="toggle-list" type="button" aria-pressed="false" aria-controls="feed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/></svg><span>速览</span></button>
+        </div>
+        <div class="filter-line">
+          <div class="region-filter" aria-label="AI观察地区筛选" hidden><button class="active" data-region="all" aria-pressed="true">全部视野</button><button data-region="china" aria-pressed="false">中国</button><button data-region="global" aria-pressed="false">全球</button></div>
+          <span id="result-count" aria-live="polite">正在整理选读</span>
+          <span id="category-description" class="category-description"></span>
         </div>
         <div id="feed" tabindex="-1" aria-label="文章信息流"></div>
         <div id="empty-state" class="empty-state" hidden><span aria-hidden="true">▱</span><h2>这里暂时没有文章</h2><p id="empty-message">换个关键词，或看看全部现场。</p><button class="text-button" id="reset-filters">清除筛选</button></div>
@@ -97,16 +125,10 @@
         <noscript><p class="no-script">请启用 JavaScript 以阅读文章、筛选和保存剪报。原始文章数据也可直接查看 <a href="./content.json">content.json</a>。</p></noscript>
         </div>
         <section id="article-view" class="article-view" aria-label="文章阅读" hidden></section>
-      </main>
-
-      <aside class="right-rail" aria-label="阅读指南与编者说明">
-        <section class="editor-pick"><p class="rail-heading">阅读路线 <span>Start here</span></p><h2>趋势、工具，<br>还有一点脑洞。</h2><ol><li><button data-category="industry"><span>01</span><div><strong>看大图景</strong><small>模型、产业与开放生态</small></div></button></li><li><button data-category="practice"><span>02</span><div><strong>接入真实工具</strong><small>跨行业的 AI 使用方法</small></div></button></li><li><button data-category="embedded"><span>03</span><div><strong>把想法放进工程</strong><small>已有工具、工程方法与新想法</small></div></button></li></ol></section>
-        <section class="margin-note"><span class="asterisk" aria-hidden="true">✳</span><h2>这个想法，还能拐个弯。</h2><p>如果把代码助手接上示波器呢？</p></section>
-        <section class="editorial-note" id="editorial-note"><p class="rail-heading">编者说明</p><p>内容为静态选编，附原始资料与核验日期；官方事实、解读与原创实验分别标注。</p><p>图解为本站原创示意，非官方界面或模型输出；说明自动轮换，不调用模型或执行真实任务。</p><p>收藏保存在当前浏览器；本站不设登录、追踪统计或付费推广。</p><details class="standards"><summary>我们怎样选与写</summary><p>优先链接官方公告、文档、代码仓库与论文。资料日期不等于核验日期，各篇保留实际核验日；未实测的性能和自动化能力，不写成已完成的结果。</p></details></section>
-        <div class="colophon">AI 现场<br><span>Ideas in the wild.<br>What happens next?</span></div>
-      </aside>
-    </div>
-    <footer><a href="#top">AI 现场 <span>AI Fieldnotes</span></a><p>AI观察 · 用好AI · 脑洞实验<small id="release-version" data-release="20261017r1-83a3349e8c3f">版本 20261017r1-83a3349e8c3f</small></p><span>消息、方法与尚未命名的可能。</span></footer>
+    </main>
+    <section class="editorial-note" id="editorial-note"><p class="rail-heading">编者说明</p><p>内容为静态选编，附原始资料与核验日期；官方事实、解读与原创实验分别标注。</p><p>图解为本站原创示意，非官方界面或模型输出；说明自动轮换，不调用模型或执行真实任务。</p><p>收藏保存在当前浏览器；本站不设登录、追踪统计或付费推广。</p><details class="standards"><summary>我们怎样选与写</summary><p>优先链接官方公告、文档、代码仓库与论文。资料日期不等于核验日期，各篇保留实际核验日；未实测的性能和自动化能力，不写成已完成的结果。</p></details></section>
+    <button type="button" id="to-top" hidden aria-label="回到顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l8-8 8 8m-8-8v16"/></svg></button>
+    <footer><a href="#top">AI 现场 <span>AI Fieldnotes</span></a><p>AI观察 · 用好AI · 脑洞实验<small id="release-version" data-release="20261017r1-a8be9b3977d5">版本 20261017r1-a8be9b3977d5</small></p><span>消息、方法与尚未命名的可能。</span></footer>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <dialog id="link-dialog" aria-labelledby="link-dialog-title"><form method="dialog"><button class="dialog-close" aria-label="关闭">×</button><h2 id="link-dialog-title">文章链接</h2><p>复制下面的地址，即可直接打开这篇文章。</p><label for="link-input" class="sr-only">文章地址</label><input id="link-input" readonly><button class="text-button">完成</button></form></dialog>

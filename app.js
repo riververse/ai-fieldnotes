@@ -24,53 +24,168 @@
     bookmark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
     link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-7 9-1 1a4.2 4.2 0 0 1-6-6l4-4a4.2 4.2 0 0 1 6 0m2 6a4.2 4.2 0 0 0 6 0l4-4a4.2 4.2 0 0 0-6-6l-1 1" transform="translate(1 1) scale(.9)"/></svg>'
   };
-  const avatar = { industry: '观', practice: '用', embedded: '试' };
   const visual = p => window.FieldnoteVisuals ? window.FieldnoteVisuals.render(p) : '';
   // Scenes keep their own looping rhythm. Viewport exits pause the CSS timeline;
   // returning resumes it. Retired local pause values are deliberately ignored.
   const observer = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(entries => {
     entries.forEach(entry => entry.target.classList.toggle('is-visible', entry.isIntersecting));
   }, { rootMargin: '0px', threshold: 0.01 }) : null;
+  // 目录切换和从正文返回时复用节点，避免重复生成数百张流程图。
+  // 旧浏览器没有完整的视口通知接口时，仍按原逻辑提供所有图解。
+  const cards = new Map();
+  const deferred = observer && typeof observer.unobserve === 'function' ? new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting && feed.contains(target)) loadFigure(target);
+    }
+  }, { rootMargin: '700px 0px' }) : null;
+
+  // 主动恢复位置和观察器回调可能在同一帧命中同一幅图。已填充的占位符无需再绘。
+  function loadFigure(target) {
+    if (!target?.dataset.figure) return;
+    deferred.unobserve(target);
+    target.innerHTML = visual(byId.get(target.dataset.figure));
+    target.removeAttribute('data-figure');
+    const scene = target.querySelector('.motion-scene');
+    if (scene) {
+      reflowFigure(scene);
+      observer.observe(scene);
+    }
+  }
+
+  // 三列流程图中的 SVG 字号随画幅等比缩小。提取其原文并依照原列顺序排版，
+  // 手机改用纵向步骤。其它插图有独立的含义和几何结构，继续使用原画。
+  function reflowFigure(scene) {
+    if (!scene.classList.contains('fv-evidence') || scene.classList.contains('reflowed')) return;
+    const lines = Array.from(scene.querySelectorAll('.fv-art text'));
+    const columns = [102, 328, 543.5].map(x => lines.filter(text => +text.getAttribute('x') === x));
+    if (columns.some(col => !col.length) || columns.flat().length !== lines.length) return;
+    const plate = document.createElement('ol');
+    plate.className = 'figure-steps';
+    plate.innerHTML = columns.map(col => '<li>' + col.map((text, i) => {
+      const tag = i ? 'span' : 'strong';
+      return '<' + tag + '>' + e(text.textContent) + '</' + tag + '>';
+    }).join('') + '</li>').join('');
+    scene.querySelector('.fv-stage').append(plate);
+    scene.classList.add('reflowed');
+  }
+
   function observeMotion() {
     if (observer) observer.disconnect();
+    if (deferred) {
+      deferred.disconnect();
+      feed.querySelectorAll('[data-figure]').forEach(placeholder => deferred.observe(placeholder));
+    }
     document.querySelectorAll('.motion-scene').forEach(el => {
       if (observer) observer.observe(el);
       else el.classList.add('is-visible');
     });
   }
+
+  // 以两组贝塞尔曲线之间的插值绘制封面网格。只生成一次，不占用逐帧绘图资源。
+  function drawCover() {
+    const horizon = [0,343,127,280,179,140,282,199,385,258,409,320,536,232,663,144,711,100,820,151];
+    const base =    [0,362, 90,355,170,356,252,343,368,324,408,276,520,288,625,300,756,359,820,365];
+    const paths = [];
+    const line = (coords, step) => {
+      const points = coords.map((n,i) => (n + (base[i] - n) * step).toFixed(1));
+      return 'M' + points.slice(0,2).join(' ') + 'C' + points.slice(2).join(' ');
+    };
+    for (let row = 0; row <= 32; row++) paths.push('<path d="' + line(horizon, row / 32) + '"/>');
+    const point = (coords, t) => [0, 1].map(k => {
+      const i = 6 * Math.floor(t) + k, a = t % 1, b = 1 - a;
+      return (coords[i]*b**3 + 3*coords[i+2]*b*b*a + 3*coords[i+4]*b*a*a + coords[i+6]*a**3).toFixed(1);
+    }).join(' ');
+    for (let j = 0; j < 87; j++) paths.push('<path stroke-width=".7" d="M' + point(horizon, j / 29) + 'L' + point(base, j / 29) + '"/>');
+    document.getElementById('mesh-lines').innerHTML = paths.join('');
+  }
   function applyMotion() {
     document.body.classList.toggle('motion-paused', motionQuery.matches);
+  }
+  // 例子属于本站补充的讲解，按文章标识关联，单独排在资料和图解之前。
+  // 未来文章还没有写例子时沿用原来的正文与时长，避免显示空节或占位文案。
+  function opening(p) {
+    const paragraphs = data.readingNotes?.[p.id];
+    if (!paragraphs?.length) return '';
+    // 保持短编号完整，方便在手机上对照两个仅有数字顺序差异的例子。
+    const prose = paragraphs.map(text => e(text).replace(/\b[A-Z]{1,6}-\d{1,5}\b/g, '<span class="field-id">$&</span>'));
+    return `<section class="article-opening" aria-label="举例说明"><span>举例说明</span>${prose.map(text => `<p>${text}</p>`).join('')}</section>`;
+  }
+  function readingMinutes(p) {
+    const paragraphs = data.readingNotes?.[p.id];
+    return (Number(p.readMinutes) || 3) + (paragraphs?.length ? Math.ceil(paragraphs.join('').length / 400) : 0);
   }
   function detail(p) {
     const summaries=p.summary||[];
     const analyses=(p.analysis||[]).filter(x=>!p.tryThis || typeof x==='string' || !String(x.heading).startsWith('动手试试'));
     const steps=p.steps||[];
-    const official = p.kind==='experiment' ? '方案出发点' : '先读事实';
+    const official = p.kind==='experiment' ? '方案出发点' : '资料解读';
     return `<div class="detail-evidence"><span class="evidence-dot" aria-hidden="true"></span><span>${e(p.evidence||'来源见文末')}</span><span>核验于 ${e(p.verifiedAt||data.site.verifiedAt)}</span></div>
     ${summaries.length?`<section class="article-section"><h3>${official}</h3>${summaries.map(x=>`<p>${e(x)}</p>`).join('')}</section>`:''}
     ${analyses.map(x=>typeof x==='string'?`<p>${e(x)}</p>`:`<section class="article-section"><h3>${e(x.heading)}</h3><p>${e(x.text)}</p></section>`).join('')}
-    ${p.tryThis?`<section class="try-this"><div class="try-this-heading"><h3>动手试试：一份任务包</h3><button data-copy-prompt="${e(p.id)}">复制任务包</button></div><label class="sr-only" for="prompt-${e(p.id)}">可复制的任务提示</label><textarea id="prompt-${e(p.id)}" readonly rows="5">${e(p.tryThis.prompt)}</textarea><p><strong>预期得到：</strong>${e(p.tryThis.expected)}</p></section>`:''}
-    ${steps.length?`<section class="article-section"><h3>${p.kind==='experiment'?'可以怎样验证':'把它用起来'}</h3><ol>${steps.map(x=>`<li>${typeof x==='string'?e(x):`<strong>${e(x.title||x.heading||'')}</strong> ${e(x.text||x.description||'')}`}</li>`).join('')}</ol></section>`:''}
+    ${steps.length?`<section class="article-section"><h3>${p.kind==='experiment'?'可以怎样验证':'应用要点'}</h3><ol>${steps.map(x=>`<li>${typeof x==='string'?e(x):`<strong>${e(x.title||x.heading||'')}</strong> ${e(x.text||x.description||'')}`}</li>`).join('')}</ol></section>`:''}
     ${p.caveat?`<aside class="caveat"><strong>${p.kind==='experiment'?'方案边界':'适用边界'}</strong><p>${e(p.caveat)}</p></aside>`:''}
-    <section class="source-list"><h3>回到原始资料</h3><ol>${(p.sources||[]).map(s=>{const url=C.safeURL(s.url);if(!url)return '';return `<li><a href="${e(url)}" target="_blank" rel="noopener noreferrer"><span>${e(s.title||s.label)}</span><span aria-label="在新标签页打开">↗</span></a><small>${e(new URL(url).hostname)}</small></li>`;}).join('')}</ol><div class="source-facts"><span>${p.date?e((p.dateLabel||'资料日期')+'：'+p.date):e(p.dateLabel||'持续更新资料')}</span><span>核验：${e(p.verifiedAt||data.site.verifiedAt)}</span></div>${p.license?`<p>许可证：${e(p.license)}</p>`:''}${p.maturity?`<p>成熟度：${e(p.maturity)}</p>`:''}${p.maintenance?`<p>维护观察：${e(p.maintenance)}</p>`:''}</section><button class="article-return" data-back>← 返回信息流</button>`;
+    <section class="source-list"><h3>回到原始资料</h3><ol>${(p.sources||[]).map(s=>{const url=C.safeURL(s.url);if(!url)return '';return `<li><a href="${e(url)}" target="_blank" rel="noopener noreferrer"><span>${e(s.title||s.label)}</span><span aria-label="在新标签页打开">↗</span></a><small>${e(new URL(url).hostname)}</small></li>`;}).join('')}</ol><div class="source-facts"><span>${p.date?e((p.dateLabel||'资料日期')+'：'+p.date):e(p.dateLabel||'持续更新资料')}</span><span>核验：${e(p.verifiedAt||data.site.verifiedAt)}</span></div>${p.license?`<p>许可证：${e(p.license)}</p>`:''}${p.maturity?`<p>成熟度：${e(p.maturity)}</p>`:''}${p.maintenance?`<p>维护观察：${e(p.maintenance)}</p>`:''}</section>
+    ${p.tryThis?`<details class="try-this">
+      <summary>附录 · 提示词与参考思路</summary>
+      <div class="try-this-heading"><label for="prompt-${e(p.id)}">示例提示词</label><button data-copy-prompt="${e(p.id)}">复制提示词</button></div>
+      <textarea id="prompt-${e(p.id)}" readonly rows="5">${e(p.tryThis.prompt)}</textarea>
+      <p><strong>参考思路</strong></p><p>${e(p.tryThis.expected)}</p>
+    </details>`:''}`;
   }
 
+  // 避免中文标题在冒号后只留下一个字，链接与文档标题仍使用完整原文。
+  function headline(p) {
+    return e(p.title).replace(/：([㐀-鿿]{3})/g, '：<span class="phrase">$1</span>');
+  }
   function byline(p) {
-    return `<div class="post-header"><span class="post-avatar" aria-hidden="true">${avatar[C.categoryFor(p)] || '记'}</span><div class="post-byline"><strong>AI 现场 <span aria-hidden="true">/</span> ${e(C.categories[C.categoryFor(p)] || '现场笔记')}</strong><small>${C.categoryFor(p) === 'industry' ? e(p.region === 'china' ? '中国视野' : '全球视野') + ' · ' : ''}${p.date ? e(p.date.replace(/-/g, '.')) : e(p.dateLabel || '持续更新资料')}</small></div><span class="post-label">${e(p.evidenceBadge || (p.kind === 'experiment' ? '原创实验方案' : p.label || '选读'))}</span></div>`;
+    return `<div class="post-header"><div class="post-byline"><strong>${e(C.categories[C.categoryFor(p)] || '现场笔记')}</strong><small>${C.categoryFor(p) === 'industry' ? e(p.region === 'china' ? '中国视野' : '全球视野') + ' · ' : ''}${p.date ? e(p.date.replace(/-/g, '.')) : e(p.dateLabel || '持续更新资料')}</small></div><span class="post-label">${e(p.evidenceBadge || (p.kind === 'experiment' ? '原创实验方案' : p.label || '选读'))}</span></div>`;
   }
   function utilities(p) {
     const saved = state.saved.has(p.id);
     return `<div class="utility-actions"><button class="icon-button" data-copy="${e(p.id)}" aria-label="复制文章链接：${e(p.title)}">${icons.link}<span>链接</span></button><button class="icon-button ${saved ? 'saved' : ''}" data-save="${e(p.id)}" aria-pressed="${saved}" aria-label="${saved ? '取消收藏' : '收藏'}：${e(p.title)}">${icons.bookmark}<span>${saved ? '已剪报' : '剪报'}</span></button></div>`;
   }
   function tags(p) {
-    return `<div class="post-tags" aria-label="话题标签">${(p.tags || []).map(t => `<button data-tag="${e(t)}" aria-label="搜索话题：${e(t)}">${e(t)}</button>`).join('')}</div>`;
+    // “待学习”是原始编选记录，保留在资料中，避免读者将它误作未完成的作业。
+    const topics = (p.tags || []).filter(t => t !== '待学习');
+    return `<div class="post-tags" aria-label="话题标签">${topics.map(t => `<button data-tag="${e(t)}" aria-label="搜索话题：${e(t)}">${e(t)}</button>`).join('')}</div>`;
+  }
+  // 在读者进入文章时的搜索、栏目或剪报内顺序翻页。取消当前篇的收藏后，
+  // 临时把它留作定位点，前后两篇仍来自剩下的剪报，返回列表时按真实收藏显示。
+  function adjacentPosts(p) {
+    const selection = state.savedOnly ? { ...state, saved: new Set([...state.saved, p.id]) } : state;
+    const list = C.filterPosts(posts, selection);
+    const i = list.indexOf(p);
+    if (i < 0 || list.length < 2) return '';
+    const link = (post, relation, label) => post ? `<a rel="${relation}" href="${e(C.postHash(post.id))}" data-read="${e(post.id)}">
+      <span>${label}</span><strong>${headline(post)}</strong></a>` : '';
+    return link(list[i - 1], 'prev', '← 上一篇') + link(list[i + 1], 'next', '下一篇 →');
   }
   function card(p) {
-    return `<article class="post" id="post-${e(p.id)}" data-post="${e(p.id)}" data-category="${e(C.categoryFor(p))}" aria-labelledby="title-${e(p.id)}">${byline(p)}<h2 class="post-title" id="title-${e(p.id)}"><a href="${e(C.postHash(p.id))}" data-read="${e(p.id)}">${e(p.title)}</a></h2><p class="post-dek">${e(p.dek)}</p>${visual(p)}${tags(p)}<div class="post-actions"><a class="read-button" data-read="${e(p.id)}" href="${e(C.postHash(p.id))}"><span>阅读全文</span><span aria-hidden="true">↗</span><small>约 ${Number(p.readMinutes) || 3} 分钟</small></a>${utilities(p)}</div></article>`;
+    // 图解在靠近可视范围前装载，标题、摘要与检索结果始终完整可用。
+    const figure = deferred ? `<div class="figure-space" data-figure="${e(p.id)}"></div>` : visual(p);
+    return `<article class="post" id="post-${e(p.id)}" data-post="${e(p.id)}" data-category="${e(C.categoryFor(p))}" aria-labelledby="title-${e(p.id)}">${byline(p)}<h2 class="post-title" id="title-${e(p.id)}"><a href="${e(C.postHash(p.id))}" data-read="${e(p.id)}">${headline(p)}</a></h2><p class="post-dek">${e(p.dek)}</p>${figure}${tags(p)}<div class="post-actions"><a class="read-button" data-read="${e(p.id)}" href="${e(C.postHash(p.id))}"><span>阅读全文</span><span aria-hidden="true">↗</span><small>约 ${readingMinutes(p)} 分钟</small></a>${utilities(p)}</div></article>`;
   }
   function renderFeed() {
     const visible = C.filterPosts(posts, state);
-    feed.innerHTML = visible.map(card).join('');
+    feed.innerHTML = '';
+    for (const post of visible) {
+      if (!cards.has(post.id)) {
+        const holder = document.createElement('div');
+        holder.innerHTML = card(post);
+        const row = holder.firstElementChild;
+        if (!deferred) {
+          const scene = row.querySelector('.motion-scene');
+          if (scene) reflowFigure(scene);
+        }
+        cards.set(post.id, row);
+      }
+      feed.append(cards.get(post.id));
+    }
+    for (const id of ['show-all', 'mobile-all']) {
+      const all = state.category === 'all' && !state.savedOnly;
+      document.getElementById(id).classList.toggle('active', all);
+      document.getElementById(id).setAttribute('aria-pressed', String(all));
+    }
     document.querySelectorAll('button[data-category]').forEach(el => {
       const active = el.dataset.category === state.category;
       el.classList.toggle('active', active); el.setAttribute('aria-pressed', String(active));
@@ -87,12 +202,12 @@
       const el = document.getElementById(id); el.classList.toggle('active', state.savedOnly); el.setAttribute('aria-pressed', String(state.savedOnly));
     });
     document.getElementById('bookmark-count').textContent = state.saved.size;
-    const descriptions = { all: '产业变化、通用方法与工程脑洞，放在同一条阅读流里。', industry: '中国与全球的产业趋势、模型进展与产品变化。', practice: '不分行业，把 AI 用好的方法与实践。', embedded: '嵌入式工具、工程方法与值得验证的新想法。' };
+    const descriptions = { all: '从产业动向、工具用法到工程实验', industry: '产业趋势、模型进展与产品变化', practice: '工作中能试的 AI 方法', embedded: '嵌入式工具与工程实验' };
     document.getElementById('category-description').textContent = state.savedOnly ? '你在这个浏览器里留下的剪报。' : descriptions[state.category];
     document.getElementById('search').value = state.query;
     document.getElementById('search').placeholder = state.category === 'all' ? '搜索所有栏目' : '搜索' + C.categories[state.category];
     document.getElementById('result-count').textContent = (state.savedOnly ? '我的剪报 · ' : '') + visible.length + ' 篇';
-    document.getElementById('feed-title').innerHTML = state.savedOnly ? '留住值得<br>再读的想法。' : '看见变化，<br>也找到用法。';
+    document.getElementById('intro-line').textContent = state.savedOnly ? '我的剪报，留待再读。' : '看见变化，也找到用法。';
     document.getElementById('empty-state').hidden = visible.length > 0;
     document.getElementById('empty-message').textContent = state.savedOnly ? (state.saved.size ? '当前筛选下没有剪报，试试清除筛选。' : '点击文章右下角的“剪报”，把值得再读的内容留在这里。') : '换个关键词，或看看全部现场。';
     document.getElementById('endnote').hidden = visible.length === 0;
@@ -105,12 +220,110 @@
       document.title = '文章未找到 · AI 现场';
       return;
     }
-    articleView.innerHTML = `<div class="article-toolbar"><button data-back><span aria-hidden="true">←</span> 返回信息流</button><span>${e(C.categories[C.categoryFor(p)])} <i aria-hidden="true">/</i> 约 ${Number(p.readMinutes) || 3} 分钟</span>${utilities(p)}</div><article class="article-paper" data-category="${e(C.categoryFor(p))}" aria-labelledby="article-title">${byline(p)}<h1 class="article-title" id="article-title" tabindex="-1">${e(p.title)}</h1><p class="article-dek">${e(p.dek)}</p>${visual(p)}<div class="post-detail">${detail(p)}</div>${tags(p)}</article>`;
+    articleView.innerHTML = `<div class="article-toolbar"><button data-back><span aria-hidden="true">←</span> 返回</button><span>${e(C.categories[C.categoryFor(p)])} <i aria-hidden="true">/</i> 约 ${readingMinutes(p)} 分钟</span>
+    <details class="outline"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/></svg>目录</summary><nav aria-label="本文目录"></nav></details>
+    <button id="type-size" title="正文字号" type="button" aria-label="放大正文字号" aria-pressed="${articleView.classList.contains('large-type')}">A<span>A</span></button>
+    ${utilities(p)}</div><article class="article-paper" data-category="${e(C.categoryFor(p))}" aria-labelledby="article-title">${byline(p)}<h1 class="article-title" id="article-title" tabindex="-1">${headline(p)}</h1><p class="article-dek">${e(p.dek)}</p>${opening(p)}${visual(p)}
+      <div class="figure-tools"><button type="button" id="figure-mode" aria-pressed="false" aria-controls="visual-${e(p.id)}">放大图解</button></div>
+      <div class="post-detail">${detail(p)}</div>${tags(p)}
+      <nav class="reading-links" aria-label="继续阅读">${adjacentPosts(p)}</nav>
+      <div class="reading-end"><button class="article-return" data-back>← 返回文章列表</button></div></article>`;
+    const scene = articleView.querySelector('.motion-scene');
+    // 原图仍保留动画和可读说明。窄屏放大后，只有图形区域允许横向浏览。
+    const mode = articleView.querySelector('#figure-mode');
+    if (scene) {
+      reflowFigure(scene);
+      if (scene.classList.contains('reflowed')) mode.textContent = '查看原图';
+    } else mode.hidden = true;
+    renderOutline();
     document.title = p.title + ' · AI 现场';
     observeMotion();
   }
+  // 目录从已经渲染的实际章节生成，跳转只移动焦点，不改变文章链接和返回记录。
+  function renderOutline() {
+    const headings = articleView.querySelectorAll('#article-title, .post-detail h3, .caveat strong');
+    const links = [];
+    headings.forEach((heading, i) => {
+      if (i) {
+        heading.setAttribute('id', 'section-' + i);
+        heading.setAttribute('tabindex', '-1');
+      }
+      links.push(`<button data-jump="${e(heading.id)}"><span>${String(i).padStart(2,'0')}</span>${e(i ? heading.textContent : '回到篇首')}</button>`);
+    });
+    articleView.querySelector('.outline nav').innerHTML = links.join('');
+  }
+  function closeOutline() {
+    const outline = articleView.querySelector('.outline');
+    if (outline) outline.open = false;
+  }
+
+  // 目录打开时在自己的滚动容器里标出当前小节。只滚动目录，不能改变正文位置。
+  function syncOutline() {
+    const nav = articleView.querySelector('.outline[open] nav');
+    if (!nav) return;
+    const line = Math.max(125, window.innerHeight * 0.24);
+    let current;
+    for (const button of nav.querySelectorAll('[data-jump]')) {
+      if (current && document.getElementById(button.dataset.jump).getBoundingClientRect().top > line) break;
+      current = button;
+    }
+    const previous = nav.querySelector('[aria-current]');
+    if (!current || previous === current) return;
+    previous?.removeAttribute('aria-current');
+    current.setAttribute('aria-current', 'location');
+    nav.scrollTop = current.offsetTop - (nav.clientHeight - current.offsetHeight) / 2;
+  }
+
+  // 字号改变时优先保留读者眼前的段落。长段落在窄屏上可能高过一屏，
+  // 因此记录阅读线穿过段落的比例，换行后仍落在相近的句子。
+  function resizeText() {
+    const line = window.innerHeight / 3;
+    const blocks = '.article-dek, .article-opening p, .motion-scene, .post-detail h3, .post-detail p, .post-detail li';
+    let anchor, offset, gap;
+    if (window.scrollY > 0 && articleView.getBoundingClientRect) {
+      for (const item of articleView.querySelectorAll(blocks)) {
+        const box = item.getBoundingClientRect();
+        if (box.height && box.bottom >= line) {
+          anchor = item;
+          offset = Math.max(0, (line - box.top) / box.height);
+          gap = Math.max(0, box.top - line);
+          break;
+        }
+      }
+    }
+    const large = articleView.classList.toggle('large-type');
+    if (anchor) {
+      const box = anchor.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + box.top + offset * box.height - line - gap, behavior: 'instant' });
+    }
+    return large;
+  }
+
+  // 长列表在图文和速览间切换、刷新或返回时会重新排版。除像素位置外，
+  // 在当前历史项记住屏幕中心的文章，避免因前面未加载的插图高度改变而跳篇。
+  function feedMark() {
+    if (!window.scrollY || !document.elementFromPoint) return null;
+    const row = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)?.closest('[data-post]');
+    if (!row) return null;
+    return { id: row.dataset.post, top: row.getBoundingClientRect().top, compact: feed.classList.contains('compact') };
+  }
+  function restoreFeedMark(mark, fallback) {
+    const row = mark && cards.get(mark.id);
+    if (!row || !feed.contains(row)) return fallback;
+    const compact = feed.classList.contains('compact');
+    // 尤其在刷新后，先补齐阅读位置上方观察区内的插图，再测量目标位置。
+    if (deferred && !compact) {
+      let near = row;
+      for (let i = 0; near && i < 5; i++, near = near.previousElementSibling) {
+        loadFigure(near.querySelector('[data-figure]'));
+      }
+    }
+    const box = row.getBoundingClientRect();
+    const top = compact === mark.compact ? mark.top : Math.max(mark.top, window.innerHeight / 2 - box.height / 2);
+    return window.scrollY + box.top - top;
+  }
   function snapshot(scroll = window.scrollY) {
-    return { category: state.category, region: state.region, query: state.query, savedOnly: state.savedOnly, scroll };
+    return { category: state.category, region: state.region, query: state.query, savedOnly: state.savedOnly, scroll, mark: feedMark() };
   }
   function restoreSnapshot(saved) {
     if (!saved) return;
@@ -132,11 +345,13 @@
     clearTimeout(entryTimer); articleView.classList.remove('is-entering');
     if (id) { feed.innerHTML = ''; renderArticle(id); articleView.classList.add('is-entering'); entryTimer = setTimeout(() => articleView.classList.remove('is-entering'), 220); } else { articleView.innerHTML = ''; document.title = baseTitle; renderFeed(); }
     requestAnimationFrame(() => {
+      if (currentId !== id) return;
       if (focus) {
         const target = id ? document.getElementById('article-title') : document.getElementById('main-content');
         if (target) target.focus({ preventScroll: true });
       }
-      window.scrollTo({ top: Math.max(0, Number(scroll) || 0), behavior: 'instant' });
+      const top = id ? scroll : restoreFeedMark(feedSnapshot?.mark, scroll);
+      window.scrollTo({ top: Math.max(0, Number(top) || 0), behavior: 'instant' });
       updateProgress();
     });
   }
@@ -161,13 +376,21 @@
     if (!id && currentId && !['', '#feed', '#top', '#main-content'].includes(location.hash)) return;
     const entry = history.state;
     if (entry && entry.feed) feedSnapshot = entry.feed;
-    if (!id) restoreSnapshot(feedSnapshot);
+    restoreSnapshot(feedSnapshot);
     changeView(id, id ? (entry && entry.view === 'article' ? entry.scroll : 0) : (feedSnapshot ? feedSnapshot.scroll : 0));
   }
   function resetState() { state.category = 'all'; state.region = 'all'; state.query = ''; state.savedOnly = false; }
+  // 置顶筛选栏在长列表中仍可访问。条件变化后回到结果首项，避免留在旧条目的高度。
+  function showResults() {
+    const tools = document.querySelector('.feed-tools');
+    if (tools.getBoundingClientRect?.().top <= 1) {
+      document.querySelector('.filter-line').scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }
   function filterChanged() {
     if (currentId) { currentId = null; replaceEntry({ view: 'feed' }, '#feed'); changeView(null, 0, false); }
     else renderFeed();
+    showResults();
     persistPosition();
   }
   function toast(message) {
@@ -175,6 +398,25 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('visible'), 3200);
   }
   function saveBookmarks() { try { localStorage.setItem(storageKey, JSON.stringify([...state.saved])); storageWorks = true; } catch (_) { storageWorks = false; } }
+  // 只改变收藏控件。新标签页增删剪报时，正在读的正文、展开的附录和图解都不重建。
+  function syncBookmark(id) {
+    const saved = state.saved.has(id);
+    const update = button => {
+      if (!button) return;
+      button.classList.toggle('saved', saved);
+      button.setAttribute('aria-pressed', String(saved));
+      button.setAttribute('aria-label', (saved ? '取消收藏' : '收藏') + '：' + byId.get(id).title);
+      button.querySelector('span').textContent = saved ? '已剪报' : '剪报';
+    };
+    update(cards.get(id)?.querySelector('[data-save]'));
+    if (currentId === id) update(articleView.querySelector('[data-save]'));
+  }
+  function refreshShelf() {
+    document.getElementById('bookmark-count').textContent = state.saved.size;
+    if (!state.savedOnly) return;
+    if (!currentId) renderFeed();
+    else if (byId.has(currentId)) articleView.querySelector('.reading-links').innerHTML = adjacentPosts(byId.get(currentId));
+  }
   async function copyLink(id) {
     const url = new URL(location.href); url.hash = C.postHash(id);
     try {
@@ -190,9 +432,9 @@
     const p = byId.get(id); if (!p || !p.tryThis) return;
     try {
       if (!navigator.clipboard || !window.isSecureContext) throw new Error('clipboard unavailable');
-      await navigator.clipboard.writeText(p.tryThis.prompt); toast('任务包已复制');
+      await navigator.clipboard.writeText(p.tryThis.prompt); toast('提示词已复制');
     } catch (_) {
-      const field = document.getElementById('prompt-' + id); if (field) { field.focus(); field.select(); toast('已选中任务包，请使用系统复制操作。'); }
+      const field = document.getElementById('prompt-' + id); if (field) { field.focus(); field.select(); toast('已选中提示词，请使用系统复制操作。'); }
     }
   }
   function updateProgress() {
@@ -200,10 +442,18 @@
     requestAnimationFrame(() => {
       const range = document.documentElement.scrollHeight - window.innerHeight;
       document.getElementById('reading-progress').style.width = (range > 0 ? Math.min(100, Math.max(0, window.scrollY / range * 100)) : 0) + '%';
+      document.getElementById('to-top').hidden = !!currentId || window.scrollY < window.innerHeight;
+      if (currentId) syncOutline();
       progressFrame = false;
     });
   }
+  // 文末附录默认合起，主动展开后按新的正文高度计算进度。
+  document.addEventListener('toggle', event => {
+    if (event.target.classList.contains('try-this')) updateProgress();
+    if (event.target.classList.contains('outline') && event.target.open) syncOutline();
+  }, true);
   document.addEventListener('click', event => {
+    if (currentId && !event.target.closest('.outline')) closeOutline();
     const skip = event.target.closest('.skip-link');
     if (skip) { event.preventDefault(); const target = currentId ? document.getElementById('article-title') : feed; if (target) { target.focus({ preventScroll: true }); target.scrollIntoView({ behavior: 'instant', block: 'start' }); } return; }
     const link = event.target.closest('a[data-read], a[data-home]');
@@ -214,12 +464,54 @@
     const button = event.target.closest('button');
     if (button) {
       if (button.hasAttribute('data-back')) goFeed();
+      else if (button.dataset.jump) {
+        const target = document.getElementById(button.dataset.jump);
+        closeOutline();
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'start', behavior: motionQuery.matches ? 'instant' : 'smooth' });
+      }
+      else if (button.id === 'figure-mode') {
+        const scene = articleView.querySelector('.motion-scene');
+        const zoom = scene.classList.toggle('original-size');
+        button.setAttribute('aria-pressed', String(zoom));
+        button.textContent = zoom ? '恢复排版' : scene.classList.contains('reflowed') ? '查看原图' : '放大图解';
+        const stage = scene.querySelector('.fv-stage');
+        if (zoom) {
+          stage.setAttribute('tabindex', '0');
+          stage.setAttribute('role', 'region');
+          stage.setAttribute('aria-label', '原始图解，窄屏可横向滚动');
+        } else {
+          stage.removeAttribute('tabindex');
+          stage.removeAttribute('role');
+          stage.removeAttribute('aria-label');
+        }
+        updateProgress();
+      }
+      else if (button.id === 'type-size') {
+        const large = resizeText();
+        button.setAttribute('aria-pressed', String(large));
+        try { localStorage.setItem('ai-fieldnotes-large', String(large)); } catch (_) {}
+        updateProgress();
+      }
+      else if (button.classList.contains('toggle-list')) {
+        const mark = feedMark();
+        const compact = feed.classList.toggle('compact');
+        button.setAttribute('aria-pressed', String(compact));
+        button.querySelector('span').textContent = compact ? '图文' : '速览';
+        try { localStorage.setItem('ai-fieldnotes-compact', String(compact)); } catch (_) {}
+        if (mark) window.scrollTo({ top: restoreFeedMark(mark, window.scrollY), behavior: 'instant' });
+        else showResults();
+        persistPosition();
+        updateProgress();
+      }
+      else if (button.id === 'to-top') goFeed();
       else if (button.dataset.category) { state.category = button.dataset.category; state.savedOnly = false; filterChanged(); }
       else if (button.dataset.region) { state.region = button.dataset.region; filterChanged(); }
       else if (button.dataset.save) {
         const id = button.dataset.save, saving = !state.saved.has(id); if (saving) state.saved.add(id); else state.saved.delete(id);
-        saveBookmarks(); if (currentId) renderArticle(currentId); else renderFeed();
-        document.getElementById('bookmark-count').textContent = state.saved.size;
+        saveBookmarks();
+        syncBookmark(id);
+        refreshShelf();
         const replacement = document.querySelector(`${currentId ? '#article-view' : '#feed'} [data-save="${CSS.escape(id)}"]`);
         if (replacement) replacement.focus({ preventScroll: true }); else feed.focus({ preventScroll: true });
         toast(storageWorks ? (saving ? '已放入我的剪报，仅保存在当前浏览器' : '已从我的剪报移除') : '浏览器不允许本地保存；剪报仅保留到本次页面关闭。');
@@ -227,7 +519,7 @@
       else if (button.dataset.copyPrompt) copyPrompt(button.dataset.copyPrompt);
       else if (button.dataset.tag) { resetState(); state.query = button.dataset.tag; filterChanged(); document.getElementById('search').focus(); document.querySelector('.feed-tools').scrollIntoView({ behavior: 'instant' }); }
       else if (button.id === 'shelf-button' || button.id === 'mobile-shelf') { const showSaved = !state.savedOnly; resetState(); state.savedOnly = showSaved; if (showSaved) state.category = 'all'; filterChanged(); }
-      else if (button.id === 'reset-filters' || button.id === 'show-all') { resetState(); filterChanged(); document.getElementById('search').focus(); }
+      else if (['reset-filters', 'show-all', 'mobile-all'].includes(button.id)) { resetState(); filterChanged(); }
       else if (button.id === 'try-practice') { resetState(); state.category = 'practice'; filterChanged(); document.getElementById('main-content').scrollIntoView({ behavior: motionQuery.matches ? 'instant' : 'smooth' }); }
       return;
     }
@@ -235,18 +527,38 @@
     if (window.getSelection && String(window.getSelection()).trim()) return;
     const post = event.target.closest('[data-post]'); if (post && !currentId) openPost(post.dataset.post);
   });
-  document.getElementById('search').addEventListener('input', event => { state.query = event.target.value; filterChanged(); });
+  // 输入法组词阶段保留输入框的原生候选状态，确认后只筛选一次。
+  function searchChanged(event) {
+    if (event.isComposing || state.query === event.target.value) return;
+    state.query = event.target.value;
+    filterChanged();
+  }
+  document.getElementById('search').addEventListener('input', searchChanged);
+  document.getElementById('search').addEventListener('compositionend', searchChanged);
   document.addEventListener('keydown', event => {
+    if (event.isComposing) return;
     if (event.key === '/' && !currentId && !event.ctrlKey && !event.metaKey && !event.altKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable && !document.getElementById('link-dialog').open) { event.preventDefault(); document.getElementById('search').focus(); }
+    if (event.key === 'Escape' && articleView.querySelector('.outline')?.open) {
+      closeOutline();
+      articleView.querySelector('.outline summary').focus();
+    }
     if (event.key === 'Escape' && document.activeElement.id === 'search') { state.query = ''; filterChanged(); }
   });
   window.addEventListener('popstate', showRoute);
-  window.addEventListener('hashchange', () => { if (C.idFromHash(location.hash) !== currentId || !currentId) showRoute(); });
+  // 浏览器返回时 popstate 已恢复视图，接下来的 hashchange 无需再铺一次长列表。
+  window.addEventListener('hashchange', () => { if (C.idFromHash(location.hash) !== currentId) showRoute(); });
   window.addEventListener('scroll', () => { updateProgress(); clearTimeout(positionTimer); positionTimer = setTimeout(persistPosition, 140); }, { passive: true });
   window.addEventListener('pagehide', persistPosition);
   window.addEventListener('resize', updateProgress);
   window.addEventListener('storage', event => {
-    if (event.key === storageKey) { state.saved = C.parseSaved(event.newValue, new Set(byId.keys())); if (currentId) renderArticle(currentId); else renderFeed(); }
+    if (event.key === storageKey) {
+      const previous = state.saved;
+      state.saved = C.parseSaved(event.newValue, new Set(byId.keys()));
+      for (const id of new Set([...previous, ...state.saved])) {
+        if (previous.has(id) !== state.saved.has(id)) syncBookmark(id);
+      }
+      refreshShelf();
+    }
   });
   if (motionQuery.addEventListener) motionQuery.addEventListener('change', applyMotion);
   else if (motionQuery.addListener) motionQuery.addListener(applyMotion);
@@ -256,5 +568,16 @@
   else feedSnapshot = snapshot(0);
   const initialId = C.idFromHash(location.hash);
   if (!history.state || !history.state.view) replaceEntry({ view: initialId ? 'article' : 'feed', id: initialId, feed: feedSnapshot, scroll: 0 });
+  // 偏好与剪报分开保存，读写受限时仍可在本次浏览中切换。
+  try {
+    if (localStorage.getItem('ai-fieldnotes-large') === 'true') articleView.classList.add('large-type');
+    if (localStorage.getItem('ai-fieldnotes-compact') === 'true') {
+      feed.classList.add('compact');
+      const toggle = document.querySelector('.toggle-list');
+      toggle.setAttribute('aria-pressed', 'true');
+      toggle.querySelector('span').textContent = '图文';
+    }
+  } catch (_) {}
+  drawCover();
   applyMotion(); changeView(initialId, initialId ? (history.state.scroll || 0) : feedSnapshot.scroll, false);
 })();

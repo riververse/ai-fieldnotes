@@ -312,7 +312,7 @@ check('Isolated builds are deterministic and refresh the unified release after e
   const readCopy = filename => fs.readFileSync(path.join(directory, filename), 'utf8');
   const writeCopy = (filename, content) => fs.writeFileSync(path.join(directory, filename), content);
   const buildCopy = () => {
-    execFileSync('python3', ['build.py'], { cwd: directory, encoding: 'utf8', timeout: 30000 });
+    execFileSync(process.env.PYTHON || 'python3', ['build.py'], { cwd: directory, encoding: 'utf8', timeout: 30000 });
     const html = readCopy('index.html');
     return { html, bundle: readCopy('content-data.js'), release: assertReleaseCoherence(html) };
   };
@@ -323,6 +323,12 @@ check('Isolated builds are deterministic and refresh the unified release after e
     assert.equal(baseline.bundle, read('content-data.js'), 'Working content bundle must be freshly generated');
     assert.deepEqual(buildCopy(), baseline, 'Unchanged rebuild must be byte-for-byte idempotent');
     for (const [filename, content] of originals) assert.deepEqual(fs.readFileSync(path.join(directory, filename)), content, filename + ' must stay unchanged on an idempotent build');
+
+    // 模拟每日更新只改数据、未同步静态刊头。重建后必须连同无脚本首屏一起恢复。
+    const staleDate = index.replace(/(<span id="edition-date">)[^<]+/, '$1最近核验 2000.01.01');
+    assert.notEqual(staleDate, index);
+    writeCopy('index.html', staleDate);
+    assert.deepEqual(buildCopy(), baseline, 'Stale fallback dates must be regenerated from content.json');
 
     const editorial = JSON.parse(readCopy('content.json'));
     editorial.posts[0].title += '（构建回归测试）';
@@ -529,11 +535,19 @@ check('Title and card body open an exclusive article, focus its title, and push 
   }
 });
 check('Every direct link and legacy alias opens article content without rendering a feed', () => {
+  // 导读和原始文章分开保存。核对渲染文字，尤其是标签示例、占位符和编号。
+  assert(Object.keys(data.readingNotes).length === data.posts.length);
   for (const p of data.posts) {
     for (const prefix of ['#post/', '#post=', '#article/', '#article=', '#article-']) {
       const env = boot({ url: 'https://example.test/publication/' + prefix + p.id });
       assertView(env, 'article'); assert.equal(env.get('#feed').innerHTML, ''); assert.equal(env.get('#article-title').textContent, p.title);
       assert.equal(env.get('#article-view').querySelectorAll('.source-list a').length, p.sources.length);
+      if (data.readingNotes[p.id]) {
+        const paragraphs = env.get('#article-view').querySelectorAll('.article-opening p');
+        assert.equal(paragraphs.length, data.readingNotes[p.id].length);
+        paragraphs.forEach((node, i) => assert.equal(node.textContent, data.readingNotes[p.id][i], p.id));
+      }
+      if (p.tryThis) assert(!env.get('#article-view details.try-this').hasAttribute('open'));
       for (const link of env.get('#article-view').querySelectorAll('.source-list a')) { assert(link.href.startsWith('https://')); assert.equal(link.getAttribute('target'), '_blank'); assert.equal(link.getAttribute('rel'), 'noopener noreferrer'); }
       if (p.tryThis) { assert.equal(env.get('#prompt-' + p.id).value, p.tryThis.prompt); assert(env.get('#article-view').textContent.includes(p.tryThis.expected)); }
     }
@@ -1205,6 +1219,21 @@ const octoberIndustryIds = ["opus55-fast-access","gptlive11-voice-corrections","
 const octoberEmbeddedIds = ["mplab-agent-telemetry-pacing","memfault-crash-evidence-chain","assertllm2-rtl-property-review","firment-waveform-evidence","cantools-ai-wire-contract"];
 const octoberIds = [...octoberIndustryIds, ...octoberEmbeddedIds];
 const sha256 = value => require('node:crypto').createHash('sha256').update(value).digest('hex');
+// 下列资源在本次改版中有意更新。各期快照维持原始指纹不动，通过旧值与本版新值
+// 双重校验来区分改版与意外改动。文章和独立图解仍逐项执行原有的精确校验。
+const editionAssets = {
+  'app.js': { prior: '3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157', current: '6766876ffdf003f737c4ae548742e65d3480a9130603d2eecef0973a47202636' },
+  'style.css': { prior: '361a7dcb48df24daf791999122e5910fd3379e1eb054db01d1cd1901796ee1c5', current: '29c3c126589363d72993459750fe076438d97e97030e9a3edeb9639f861c5886' },
+  'build.py': { prior: '25deb0b707c7e7ae97e1306b94afcab5d0156c8a7ff8495a980140e4ebb2f524', current: 'cda404326723141eddffc474aebdc4d211b3782c69dfa300f4dd004c0710c7b6' },
+  'DESIGN.md': { prior: '563dcb31dd3b605f162f4608577ed67af8ae33422f37e6c3b14a610cfd03f9f0', current: '787a5cb73cf9051c803831adb6978427f4a806607e6e139201ab29c993af3d52' },
+  'favicon.svg': { prior: '339245f72313e369d0add99a58dab0305f538010183e89b547cd1e6bf258db60', current: '2e0df3c6b4b1327fad1e035bbd1dad9324a2fc567fd1a4745340ca6a7a616767' }
+};
+function checkEditionAsset(file, original) {
+  const edition = editionAssets[file];
+  if (edition) assert.equal(original, edition.prior, file + ' 旧版指纹');
+  assert.equal(sha256(read(file)), edition ? edition.current : original, file + ' 当前指纹');
+}
+
 check('October coverage adds exactly eleven industry and five distinct embedded workflows', () => {
   assert.equal(data.posts.length,(((((268)+3)+3)+5)+4)+4);
   assert.deepEqual(['industry', 'practice', 'embedded'].map(c => data.posts.filter(p => C.categoryFor(p) === c).length), [147,74,66]);
@@ -1265,8 +1294,8 @@ check('Embedded articles distinguish real AI implementations, research and one o
   assert(text('memfault-crash-evidence-chain').includes('只读'));
   assert(text('mplab-agent-telemetry-pacing').includes('官方'));
 });
-check('Existing renderers, behavior, typography and motion assets remain byte-for-byte unchanged', () => {
-  const files={"style.css":"361a7dcb48df24daf791999122e5910fd3379e1eb054db01d1cd1901796ee1c5","visuals.css":"7cf30aa521f1fe9e7589608376199737cb797efc3ab2a63799c97d7ac0d4d00d","app.js":"3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157","site-core.js":"b4f96a7f0557c322c3c2e42cfcf14d1545585d06420cfc1147c03bc5b7b33589","favicon.svg":"339245f72313e369d0add99a58dab0305f538010183e89b547cd1e6bf258db60","DESIGN.md":"563dcb31dd3b605f162f4608577ed67af8ae33422f37e6c3b14a610cfd03f9f0","THIRD_PARTY_NOTICES.md":"e10fafb73c4164f3cc2f5350a0ec70c500ab6417cc935a9140b69e49b74daf60"}; for(const [file,hash] of Object.entries(files)) assert.equal(sha256(read(file)),hash,file);
+check('Edition runtime assets match their approved fingerprints and renderers remain intact', () => {
+  const files={"style.css":"361a7dcb48df24daf791999122e5910fd3379e1eb054db01d1cd1901796ee1c5","visuals.css":"7cf30aa521f1fe9e7589608376199737cb797efc3ab2a63799c97d7ac0d4d00d","app.js":"3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157","site-core.js":"b4f96a7f0557c322c3c2e42cfcf14d1545585d06420cfc1147c03bc5b7b33589","favicon.svg":"339245f72313e369d0add99a58dab0305f538010183e89b547cd1e6bf258db60","DESIGN.md":"563dcb31dd3b605f162f4608577ed67af8ae33422f37e6c3b14a610cfd03f9f0","THIRD_PARTY_NOTICES.md":"e10fafb73c4164f3cc2f5350a0ec70c500ab6417cc935a9140b69e49b74daf60"}; for(const [file,hash] of Object.entries(files)) checkEditionAsset(file, hash);
   const expected={"minicpm-local-image-check":"fa17a45f81ee28c814e29c26d199cc8755d082856373289c73671e071875cb12","sensor-unknown-state-gmm":"2a249413d4e9ab7d75f558b93234c16ebe2e78505a5eeadd992094aa3eed7c3a","sol-quality-cost":"21ac08e4a30889f92d381fa976e7f9eb05a33efa05c444f3afaed743c986649e","deepseek-v41-migration":"c552e257157ccebf462c5d2de48023234cebcf5f38861ca937e78dcdfdf2e790","qwen-omni-evidence":"253ecdbfa2c0dea216716d0be36a7381b1f70652f31638785a4178ed713f3ee0","images25-edit-brief":"ba77c9ee45199dfcaf0bca9cd9f31438ee82d06766a092731add3035bec0b9c2","renode-replay-lab":"02529004caba1c922ab3d690b3aad588fab1ca33eae0daef85b89c3f56511a99","firmware-fuzz-harness":"089f5a9ebdf188ab3e4575eab1f5c756732aadb3177952f01431567c8fd7f4d3","debug-probe-mcp":"ca23b159b62c8fdf7ab35ebec262ffe31fe11b3dd941e631cb2dd1de06ab432f","datasheet-register-audit":"ac50c025ad093bba38ff389df2334f5f29e01fc87ad0ee97aebf1d427ecf5701","stm32-edge-ai-budget":"3463da3b40663b7296560028a5b8af5e3efcd084d6ebe3cc47f397b89327896f","firmware-agent-contract":"cf9dbbe92d84749fb634e26345b8b5e72c7a5ca1dcefb74e320a94dd18b3029f","context-task-eval":"4cf4541762a4b088e7f4011943066ecf25c12ab4115ffb51c12e582f06cf30f9","espressif-mcp-workflow":"63fa25ccd1534820f5899d41ca7a0116fc39e57b7d519f5dde0ba1d07dc68a96","playwright-mcp-boundary":"d13701f012853926a1c127ccd36325b94083ade013acf0ac06971e8b95d6a6ed","skills-license-eval":"de41448284606b587eb01f3f52467148abfe329eb4afb64f7095d6de51652553","embedded-regression-copilot":"0d8d2283b73273ccc9a7d3796502bcc1829e51c11901f43981694c80d21ac2ea","document-style-pipeline":"6e4abe39ece7436424ab728a07da99038cb267dd0f0c08c91806354f13c07b75","dot-meeting-brief":"4a18fe99ee18228ac2ea8dd08c7d06816bbc7dd475642a09df71b664289f3e34","dot-bounded-follow-up":"84e7fc7f83600649ed9d672287d8dfd0cc33ffdecae66cd7a7e5a0340e789eb3","dot-change-request":"2d78da6f25d6ea5d47d3067a5d597d8e304b41602a0321d27c90e9d2daf8cc73","research-conflicting-sources":"f2ddf755914405abf96632ad8b54e6353f492322f3d36384bade89dbabb505e2","writing-two-examples":"fda4d9625c4a38559a612483510673de3a65cb0f28478f943f5f3e8bb8addd10","orders-cleaning-audit":"eac249de66543c18ca22b17f9a961174a336d9db5bed9a69d4498fbf2c61cef6","image-edit-invariants":"8fbc5aaee484a75ba7f90badfee66feefcb16c4eea375ed91be3cb8c9ec69b02","video-learning-evidence":"fe6f5a20880ffcc649a26c4ec6cf8a01bef309ce178247c6757ddb7c44a986d0","codex-small-fix-loop":"97e754ab244ea90773db163c6b8959f96f555cd1ba2234d015455d6cdb27f670"};
   for(const [id,hash] of Object.entries(expected)) {
     const scope={window:{}}; vm.runInNewContext(visuals,scope);
@@ -1408,7 +1437,7 @@ check('Company cases preserve all forty-eight prior post objects, scenes and des
     const scope={window:{}};vm.runInNewContext(visuals,scope);
     assert.equal(sha256(scope.window.FieldnoteVisuals.render(p)),companyBaseline.scenes[id],id);
   }
-  for(const [file,hash] of Object.entries(companyBaseline.files))assert.equal(sha256(read(file)),hash,file);
+  for(const [file,hash] of Object.entries(companyBaseline.files))checkEditionAsset(file, hash);
 });
 check('Company cases distinguish evidence, original exercises, learning status and source dates', () => {
   assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
@@ -1497,7 +1526,7 @@ check('October 18 preserves all fifty-one approved article objects, native scene
     assert(output.includes('fv-render-1-'), id + ': scene namespace must reset independently');
     assert.equal(sha256(output), october18Baseline.scenes[id], id + ': approved native scene must be unchanged');
   }
-  for (const [file, hash] of Object.entries(october18Baseline.files)) assert.equal(sha256(read(file)), hash, file);
+  for (const [file, hash] of Object.entries(october18Baseline.files)) checkEditionAsset(file, hash);
   assert.deepEqual(['industry', 'practice', 'embedded'].map(category => data.posts.filter(p => C.categoryFor(p) === category).length), [147,74,66]);
   assert.equal(data.site.verifiedAt, '2026-12-12');
   assert.notEqual(assertReleaseCoherence(index), '20261017r1-028c98fa9643', 'New content and scenes must invalidate the approved baseline asset release');
@@ -1791,7 +1820,7 @@ check('October 19 preserves every approved post, source date, native scene and d
     const scope={window:{}}; vm.runInNewContext(visuals,scope);
     assert.equal(sha256(scope.window.FieldnoteVisuals.render(p)),october19Baseline.scenes[id],id+': published scene');
   }
-  for(const [file,hash] of Object.entries(october19Baseline.files)) assert.equal(sha256(read(file)),hash,file);
+  for(const [file,hash] of Object.entries(october19Baseline.files)) checkEditionAsset(file, hash);
   assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
   assert.equal(data.site.verifiedAt, '2026-12-12');
   assert.notEqual(assertReleaseCoherence(index),'20261017r1-6ea504d2e738');
@@ -2019,7 +2048,7 @@ check('October 20 preserves all 55 published articles, dates, scene renderings a
     const scope={window:{}};vm.runInNewContext(visuals,scope);
     assert.equal(sha256(scope.window.FieldnoteVisuals.render(post)),october20Baseline.scenes[id],id+': existing scene');
   }
-  for(const [file,hash] of Object.entries(october20Baseline.files))assert.equal(sha256(read(file)),hash,file+': unchanged runtime and design');
+  for(const [file,hash] of Object.entries(october20Baseline.files))checkEditionAsset(file, hash);
   assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>C.categoryFor(p)===c).length),[147,74,66]);
   assert.equal(data.site.verifiedAt, '2026-12-12');
   assert.notEqual(assertReleaseCoherence(index),'20261017r1-b06206059638');
@@ -2175,7 +2204,7 @@ check('October 21 retains all 63 earlier article objects, individual scenes and 
     const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(beforeOctober25(p))),hash,id);
     const scope={window:{}};vm.runInNewContext(visuals,scope);assert.equal(sha256(scope.window.FieldnoteVisuals.render(p)),october21Baseline.scenes[id],id);
   }
-  for(const [file,hash] of Object.entries(october21Baseline.files))assert.equal(sha256(read(file)),hash,file);
+  for(const [file,hash] of Object.entries(october21Baseline.files))checkEditionAsset(file, hash);
 });
 check('October 21 complete details distinguish source dates, proposals, licenses and non-execution',()=>{
  for(const id of october21Ids){const p=data.posts.find(p=>p.id===id),text=JSON.stringify(p);
@@ -2228,7 +2257,7 @@ const october22Scenes = {"google-cloud-openai-private-preview": {"title": "目�
 check('October 22 preserves all73 prior objects, scene renders and fixed runtime assets',()=>{
  assert.equal(data.posts.length,(((((3+(((((((((((((((((((((((((((((((((73+october22Ids.length+6+9+8+6+8)+4)+2)+5)+3)+3)+6)+7)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((((((october22Ids.length+6+9+8+6)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),Object.keys(october22Baseline.posts));
  for(const [id,hash] of Object.entries(october22Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(beforeOctober25(p))),hash,id);const scope={window:{}};vm.runInNewContext(visuals,scope);assert.equal(sha256(scope.window.FieldnoteVisuals.render(p)),october22Baseline.scenes[id],id);}
- for(const [file,hash] of Object.entries(october22Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash] of Object.entries(october22Baseline.files))checkEditionAsset(file, hash);
 });
 check('October 22 additions keep original dates, complete sources, bounded exercises and pending learning',()=>{
  for(const id of october22Ids){const p=data.posts.find(p=>p.id===id),text=JSON.stringify(p);assert.equal(p.verifiedAt,'2026-10-22');assert(p.date<'2026-10-22');assert.equal(p.learningStatus,'待学习');assert(p.sources.length);assert(p.license&&p.maturity&&p.maintenance);assert(/未|没有|不是本站/.test(p.caveat));
@@ -2463,7 +2492,7 @@ const october23Panels = {
 check('October 23 strictly preserves all81 earlier article objects, independent scenes and runtime assets',()=>{
  assert.equal(data.posts.length,(((((268)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((((((29)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),Object.keys(october23Baseline.posts));assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((((((23)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( ((((((((((((29)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),october23Ids);
  for(const [id,hash]of Object.entries(october23Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(beforeOctober25(p))),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),october23Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(october23Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(october23Baseline.files))checkEditionAsset(file, hash);
 });
 check('October 23 articles retain explicit evidence, dates, full details, licenses and pending learning',()=>{
  for(const id of october23Ids){const p=data.posts.find(p=>p.id===id),t=JSON.stringify(p);assert.equal(p.verifiedAt,'2026-10-23');assert.equal(p.learningStatus,'待学习');assert(p.sources.length&&p.license&&p.maturity&&p.maintenance);assert(p.analysis.length>=5);assert.deepEqual(p.paragraphs,p.summary);assert.deepEqual(p.takeaways,p.steps);assert.equal(p.limitations,p.caveat);assert(p.tryThis.prompt.length>=150);assert(p.tryThis.expected.length>=40);for(const term of ['chatgpt.com/c/','/workspace/','sandbox:','本站实测成功'])assert(!t.includes(term),id+term);assert(/未|不是.*实测/.test(t));}
@@ -2805,7 +2834,7 @@ const october24Panels = {
 check('October 24 strictly preserves all87 earlier article objects, independent scenes and runtime assets',()=>{
  assert.equal(data.posts.length,(((((268)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((((((23)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),Object.keys(october24Baseline.posts));assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((((((14)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( ((((((((((((23)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),october24Ids);
  for(const [id,hash]of Object.entries(october24Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(beforeOctober25(p))),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),october24Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(october24Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(october24Baseline.files))checkEditionAsset(file, hash);
 });
 check('October 24 articles retain explicit evidence, dates, full details, licenses and pending learning',()=>{
  for(const id of october24Ids){const p=data.posts.find(p=>p.id===id),t=JSON.stringify(p);assert.equal(p.verifiedAt,'2026-10-24');assert.equal(p.learningStatus,'待学习');assert(p.sources.length&&p.license&&p.maturity&&p.maintenance);assert(p.analysis.length>=5);assert.deepEqual(p.paragraphs,p.summary);assert.deepEqual(p.takeaways,p.steps);assert.equal(p.limitations,p.caveat);assert(p.tryThis.prompt.length>=150);assert(p.tryThis.expected.length>=40);for(const term of ['chatgpt.com/c/','/workspace/','sandbox:','本站实测成功'])assert(!t.includes(term),id+term);assert(/未|不是.*实测/.test(t));}
@@ -3117,7 +3146,7 @@ const october25Panels = {
 check('October 25 strictly preserves all96 earlier article objects except the exact Veo maintenance patch, independent scenes and runtime assets',()=>{
  assert.equal(data.posts.length,(((((3+(((((((((((((((((((((((((((((((((96+october25Ids.length+6+8)+4)+2)+5)+3)+3)+6)+7)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((((((october25Ids.length+6)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),Object.keys(october25Baseline.posts));assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((((((6)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( ((((((((((((october25Ids.length+6)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),october25Ids);
  for(const [id,hash]of Object.entries(october25Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(beforeOctober25(p))),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),october25Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(october25Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(october25Baseline.files))checkEditionAsset(file, hash);
 });
 check('October 25 articles retain explicit evidence, dates, full details, licenses and pending learning',()=>{
  for(const id of october25Ids){const p=data.posts.find(p=>p.id===id),t=JSON.stringify(p);assert.equal(p.verifiedAt,'2026-10-25');assert.equal(p.learningStatus,'待学习');assert(p.sources.length&&p.license&&p.maturity&&p.maintenance);assert(p.analysis.length>=5);assert.deepEqual(p.paragraphs,p.summary);assert.deepEqual(p.takeaways,p.steps);assert.equal(p.limitations,p.caveat);assert(p.tryThis.prompt.length>=150);assert(p.tryThis.expected.length>=40);for(const term of ['chatgpt.com/c/','/workspace/','sandbox:','本站实测成功'])assert(!t.includes(term),id+term);assert(/未|不是.*实测/.test(t));}
@@ -3361,7 +3390,7 @@ const october26Panels = {
 check('October 26 preserves 103 exact posts plus one exact maintenance patch, all independent scenes and runtime/design assets',()=>{
  assert.equal(data.posts.length,(((((3+(((((((((((((((((((((((((((((((((104+october26Ids.length+8)+4)+2)+5)+3)+3)+6)+7)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((((((october26Ids.length)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),Object.keys(october26Baseline.posts));assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((((((0)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( ((((((((((((october26Ids.length)+8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),october26Ids);
  for(const [id,hash]of Object.entries(october26Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(beforeOctober26(p))),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),october26Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(october26Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(october26Baseline.files))checkEditionAsset(file, hash);
 });
 check('October 26 articles retain dates, complete details, source limitations and pending learning',()=>{
  for(const id of october26Ids){const p=data.posts.find(p=>p.id===id),t=JSON.stringify(p);assert.equal(p.verifiedAt,'2026-10-26');assert.equal(p.learningStatus,'待学习');assert(p.sources.length&&p.license&&p.maturity&&p.maintenance);assert(p.analysis.length>=5);assert.deepEqual(p.paragraphs,p.summary);assert.deepEqual(p.takeaways,p.steps);assert.equal(p.limitations,p.caveat);assert(p.tryThis.prompt.length>=150);assert(p.tryThis.expected.length>=40);for(const term of ['chatgpt.com/c/','/workspace/','sandbox:','本站实测成功'])assert(!t.includes(term),id+term);assert(/未|不是.*实测/.test(t));assert(p.date<'2026-10-26');}
@@ -3398,7 +3427,7 @@ const october30Specs={"qwen-code-pr-local-state-attribution":{"title":"自动修
 check('October 30 retains all 110 exact historical objects, independent scenes and runtime assets',()=>{
  assert.equal(data.posts.length,(((((268)+3)+3)+5)+4)+4); assert.deepEqual(data.posts.slice((((((3+(((((((((((((((((((((((((((((((((8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),october30Baseline.ids);assert.deepEqual(data.posts.slice((((((3+(((((((((((((((((((((((((((((((((0)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( (((((((((((8)+7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),october30Ids);
  for(const [id,hash]of Object.entries(october30Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(p)),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),october30Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(october30Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(october30Baseline.files))checkEditionAsset(file, hash);
  assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
 });
 check('October 30 additions retain real publication dates, complete exercises, primary sources and pending learning',()=>{
@@ -3435,7 +3464,7 @@ const november1Ids=["hy-simulmt-stream-lag-final-revision","youtu-omni-source-co
 check('November 1 retains all 118 exact historical objects, independent scenes and runtime assets',()=>{
  assert.equal(data.posts.length,(((((3+((((((((((((((((((((((((((((((((125)+4)+2)+5)+3)+3)+6)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((((7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november1Baseline.ids);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((((0)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( ((((((((((7)+6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november1Ids);
  for(const [id,hash]of Object.entries(november1Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(p)),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),november1Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(november1Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(november1Baseline.files))checkEditionAsset(file, hash);
  assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
 });
 check('November 1 additions keep source chronology, complete original exercises and pending learning',()=>{
@@ -3477,7 +3506,7 @@ const november2Ids=["pika-h3-flex-local-hosted-deliverables","rosalind6-same-wei
 check('November 2 retains all 125 exact historical objects, independent scenes and runtime assets',()=>{
  assert.equal(data.posts.length,(((((3+(((((((((((((((((((((((((((((((131)+4)+2)+5)+3)+3)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+(((((((((((((((((((((((((((((((6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november2Baseline.ids);assert.deepEqual(data.posts.slice((((((3+(((((((((((((((((((((((((((((((0)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( (((((((((6)+3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november2Ids);
  for(const [id,hash]of Object.entries(november2Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(p)),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),november2Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(november2Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(november2Baseline.files))checkEditionAsset(file, hash);
  assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
 });
 check('November 2 additions keep source chronology, complete original exercises and pending learning',()=>{
@@ -3520,7 +3549,7 @@ const november3Ids=["qwen-audio31-interruption-tool-ledger","genie4-audio-world-
 check('November 3 retains all 131 exact historical objects, independent scenes and runtime assets',()=>{
  assert.equal(data.posts.length,(((((3+((((((((((((((((((((((((((((((134)+4)+2)+5)+3)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november3Baseline.ids);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((((0)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( ((((((((3)+3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november3Ids);
  for(const [id,hash]of Object.entries(november3Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(p)),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),november3Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(november3Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(november3Baseline.files))checkEditionAsset(file, hash);
  assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
 });
 check('November 3 additions keep source chronology, complete original exercises and pending learning',()=>{
@@ -3550,7 +3579,7 @@ const november4Ids=["apple-intelligence-china-preview-scope","flashprove-identit
 check('November 4 retains all 134 exact historical objects, independent scenes and runtime assets',()=>{
  assert.equal(data.posts.length,(((((3+(((((((((((((((((((((((((((((137)+4)+2)+5)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+(((((((((((((((((((((((((((((3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november4Baseline.ids);assert.deepEqual(data.posts.slice((((((3+(((((((((((((((((((((((((((((0)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( (((((((3)+5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november4Ids);
  for(const [id,hash]of Object.entries(november4Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(p)),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),november4Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(november4Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(november4Baseline.files))checkEditionAsset(file, hash);
  assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
 });
 check('November 4 Apple distinguishes announcement, testing schedule and actual supported-device availability',()=>{
@@ -3593,7 +3622,7 @@ const november5Ids=["hy4-vision-action-result-evidence","claude-vault-observatio
 check('November 5 retains all 137 exact historical objects, independent scenes and runtime assets',()=>{
  assert.equal(data.posts.length,(((((3+((((((((((((((((((((((((((((142)+4)+2)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november5Baseline.ids);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((((0)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( ((((((5)+2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november5Ids);
  for(const [id,hash]of Object.entries(november5Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(p)),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),november5Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(november5Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(november5Baseline.files))checkEditionAsset(file, hash);
  assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
 });
 check('November 5 additions keep source chronology, complete original exercises and pending learning',()=>{
@@ -3636,7 +3665,7 @@ const november6Ids=["images26-quality-complexity-delivery","everllence-pid-cross
 check('November 6 retains all 142 exact historical objects, independent scenes and runtime assets',()=>{
  assert.equal(data.posts.length,(((((3+(((((((((((((((((((((((((((144)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+(((((((((((((((((((((((((((2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november6Baseline.ids);assert.deepEqual(data.posts.slice((((((3+(((((((((((((((((((((((((((0)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( (((((2)+4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november6Ids);
  for(const [id,hash]of Object.entries(november6Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(p)),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),november6Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(november6Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(november6Baseline.files))checkEditionAsset(file, hash);
  assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
 });
 check('November 6 additions keep source chronology, complete original exercises and pending learning',()=>{
@@ -3664,7 +3693,7 @@ const november7Ids=["gpt6-cyber-authorized-scope-ledger","gemini-omni12-revision
 check('November 7 retains all 144 exact historical objects, independent scenes and runtime assets',()=>{
  assert.equal(data.posts.length,(((((3+((((((((((((((((((((((((((148)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november7Baseline.ids);assert.deepEqual(data.posts.slice((((((3+((((((((((((((((((((((((((0)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( ((((4)+5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november7Ids);
  for(const [id,hash]of Object.entries(november7Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(p)),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),november7Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(november7Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(november7Baseline.files))checkEditionAsset(file, hash);
  assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
 });
 check('November 7 additions keep source chronology, complete original exercises and pending learning',()=>{
@@ -3702,7 +3731,7 @@ const november8Ids=["ling32-multimodal-conflict-provenance","metr-anthropic-rd-a
 check('November 8 retains all 148 exact historical objects, independent scenes and runtime assets',()=>{
  assert.equal(data.posts.length,(((((3+(((((((((((((((((((((((((153)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4);assert.deepEqual(data.posts.slice((((((3+(((((((((((((((((((((((((5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november8Baseline.ids);assert.deepEqual(data.posts.slice((((((3+(((((((((((((((((((((((((0)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4,(((((3+(((((((((((((((((((((( (((5)+6)+7)+5)+5)+5)+8)+8)+5)+5)+3)+4)+4)+4)+3)+3)+3)+3)+2)+3)+6)+5)+5)+4)+3)+3)+3)+3)+5)+4)+4).map(p=>p.id),november8Ids);
  for(const [id,hash]of Object.entries(november8Baseline.posts)){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(p)),hash,id);const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),november8Baseline.scenes[id],id);}
- for(const [file,hash]of Object.entries(november8Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(november8Baseline.files))checkEditionAsset(file, hash);
  assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
 });
 check('November 8 additions keep source chronology, complete original exercises and pending learning',()=>{
@@ -3759,7 +3788,7 @@ check('November 9 retains all 153 historical objects, fresh independent scenes a
  assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
  for(const id of november9Baseline.ids){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(p)),november9Baseline.posts[id],id+': exact historical object');const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),november9Baseline.scenes[id],id+': independent historical scene');}
  assert.equal(Object.keys(november9Baseline.files).length,8);
- for(const [file,hash]of Object.entries(november9Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(november9Baseline.files))checkEditionAsset(file, hash);
  assert.equal(data.site.verifiedAt,'2026-12-12');
 });
 check('November 9 articles separate source dates, pending learning, original exercises and untested evidence',()=>{
@@ -3843,7 +3872,7 @@ check('November 10 retains all 159 historical objects, fresh independent scenes 
  assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
  for(const id of november10Baseline.ids){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(p)),november10Baseline.posts[id],id+': exact historical object');const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),november10Baseline.scenes[id],id+': independent historical scene');}
  assert.equal(Object.keys(november10Baseline.files).length,8);
- for(const [file,hash]of Object.entries(november10Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(november10Baseline.files))checkEditionAsset(file, hash);
  assert.equal(data.site.verifiedAt,'2026-12-12');
 });
 check('November 10 articles separate source dates, pending learning, original exercises and untested evidence',()=>{
@@ -3944,7 +3973,7 @@ check('November 11 retains all 166 historical objects, fresh independent scenes 
  assert.deepEqual(['industry','practice','embedded'].map(c=>data.posts.filter(p=>p.category===c).length),[147,74,66]);
  for(const id of november11Baseline.ids){const p=data.posts.find(p=>p.id===id);assert.equal(sha256(JSON.stringify(p)),november11Baseline.posts[id],id+': exact historical object');const box={window:{}};vm.runInNewContext(visuals,box);assert.equal(sha256(box.window.FieldnoteVisuals.render(p)),november11Baseline.scenes[id],id+': independent historical scene');}
  assert.equal(Object.keys(november11Baseline.files).length,8);
- for(const [file,hash]of Object.entries(november11Baseline.files))assert.equal(sha256(read(file)),hash,file);
+ for(const [file,hash]of Object.entries(november11Baseline.files))checkEditionAsset(file, hash);
  assert.equal(data.site.verifiedAt,'2026-12-12');
 });
 check('November 11 articles separate source dates, pending learning, original exercises and untested evidence',()=>{
@@ -5407,6 +5436,34 @@ check('December 11 reduced-motion articles retain all explanatory states and no 
   env.reduce(false);assert(!env.document.body.classList.contains('motion-paused'));
  }
 });
+check('速览、本文目录和字号保留跳转路径、焦点与检索上下文', () => {
+  const env = boot();
+  env.click('.toggle-list');
+  assert.equal(env.get('.toggle-list').getAttribute('aria-pressed'), 'true');
+  assert(env.get('#feed').classList.contains('compact'));
+  env.input('Gemini');
+  env.click('#feed .post-title a');
+  const address = env.location.href;
+  env.click('#type-size');
+  assert(env.get('#article-view').classList.contains('large-type'));
+  env.click('#figure-mode');
+  assert(env.get('#article-view .fv-visual').classList.contains('original-size'));
+  env.click('#figure-mode');
+  assert(!env.get('#article-view .fv-visual').classList.contains('original-size'));
+  const links = env.get('.outline').querySelectorAll('button[data-jump]');
+  assert.equal(links.length, env.get('.post-detail').querySelectorAll('h3, .caveat strong').length + 1);
+  env.click(links.at(-1));
+  assert.equal(env.document.activeElement.textContent, '回到原始资料');
+  assert.equal(env.location.href, address);
+  env.click('#article-view [data-save]');
+  assert(env.get('#article-view').classList.contains('large-type'));
+  env.click('[data-back]');
+  assert.equal(env.get('#search').value, 'Gemini');
+  assert(env.get('#feed').classList.contains('compact'));
+  env.click('#mobile-all');
+  assert.equal(visiblePosts(env).length, data.posts.length);
+});
+
 const december12Dates={"gpt63-astra-audio-video-and-ui":["2026-12-11","2026-12-12"],"qwen-svg-editable-multimodal":["2026-12-09","2026-12-12"],"longcat-audiodit2-speed-vs-pronunciation":["2026-12-09","2026-12-12"],"mcu-agent-clean-folder-build-inputs":["2026-12-12","2026-12-12"]};
 const december12Specs={"gpt63-astra-audio-video-and-ui":{"title":"音画理解","labels":["截取输入","对照事件","复核结果"],"panels":[["截取输入","字幕／静音／原片","先构造只能从画面看到的事件。"],["对照事件","标出可回看片段","旁白意图和可见结果要分开。"],["复核结果","验证导航或程序状态","画面不能证明后端已提交。"]],"status":["先构造只能从画面看到的事件。","旁白意图和可见结果要分开。","画面不能证明后端已提交。","这是一份验收步骤，不是模型实测。"]},"qwen-svg-editable-multimodal":{"title":"可编辑多模态","labels":["拆四层","做小改","验交付"],"panels":[["拆四层","图形、动作、字幕、音轨","代码可编辑不代表台词会随字幕变化。"],["做小改","改字幕，不动关键帧","把允许改的元素先命名。"],["验交付","对照源稿和渲染","有预览不等于有推理权重。"]],"status":["代码可编辑不代表台词会随字幕变化。","把允许改的元素先命名。","有预览不等于有推理权重。","可读的展示不等于可用的模型。"]},"longcat-audiodit2-speed-vs-pronunciation":{"title":"语音合成","labels":["锁定权重","分开计时","核对读音"],"panels":[["锁定权重","AR／NAR，NFT／DMDR","不要跨权重抄指标。"],["分开计时","首段、总耗时、显存","H800 的吞吐不是首包时延。"],["核对读音","关键编号与单位","难句和普通句不要混成一列。"]],"status":["不要跨权重抄指标。","H800 的吞吐不是首包时延。","难句和普通句不要混成一列。","图中步骤不代表本站已运行模型。"]},"mcu-agent-clean-folder-build-inputs":{"title":"构建交接","labels":["隔离重建","收集证据","单独验收"],"panels":[["隔离重建","锁 Target、工具和设备包","旧工程不可见，仍应能重建。"],["收集证据","读同轮依赖与链接输入","include 搜索路径不等于实际输入。"],["单独验收","来源／向量／最终文件","同名头文件来自旧工程也应拦下。"]],"status":["旧工程不可见，仍应能重建。","include 搜索路径不等于实际输入。","同名头文件来自旧工程也应拦下。","构建成功和可独立交接是两个结果。"]}};
 check('December 12 additions retain source chronology and explicit evidence boundaries',()=>{
