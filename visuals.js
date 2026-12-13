@@ -1349,7 +1349,8 @@
       ]
     }
   };
-  for (const [id,spec] of Object.entries({...december12Scenes, ...readerScenes})) {
+  const december13Scenes = {"recast-image-edit-drift":{"title":"多轮图像编辑","labels":["存历史","查保留","找起点"],"panels":[["存历史","原图和每轮验收","每轮保存明确通过的版本。"],["查保留","刻度／背景／标题","最新指令通过不代表旧项没变。"],["找起点","退到最后通过版","局部回退比盲目续改更好定位。"]],"status":["每轮保存明确通过的版本。","最新指令通过不代表旧项没变。","局部回退比盲目续改更好定位。","论文评测与自己的成品验收要分开。"]},"tracemetis-review-failed-attempts":{"title":"任务追踪","labels":["还原目标","露出岔路","回查证据"],"panels":[["还原目标","对应原始行号","同一目标可以分散在几个时段。"],["露出岔路","失败／替换／阻塞","不能只留下最后一条通过。"],["回查证据","换输入 ≠ 已修复","树帮助审阅，但不裁定结果。"]],"status":["同一目标可以分散在几个时段。","不能只留下最后一条通过。","树帮助审阅，但不裁定结果。","保留原始证据，别把可读性当正确性。"]},"embedgym-heldout-timed-assertions":{"title":"固件独立验收","labels":["定义行为","独立判定","标出边界"],"panels":[["定义行为","输入持续至少 4 ms","先说输出何时允许变化。"],["独立判定","看事件，不信 OK","临界向量不跟调试示例混用。"],["标出边界","仿真断言／上板待验","虚拟运行不是芯片实测。"]],"status":["先说输出何时允许变化。","临界向量不跟调试示例混用。","虚拟运行不是芯片实测。","仿真内行为通过，仍要在目标板复核。"]}};
+  for (const [id,spec] of Object.entries({...december12Scenes, ...readerScenes, ...december13Scenes})) {
     const panel = (rows,x,w) => coveragePanel(x,24,w,110)+coverageText(x+w/2,44,rows[0],true)+rows.slice(1).map((text,i)=>coverageText(x+w/2,68+i*23,text,true)).join('');
     const body = art(panel(spec.panels[0],40,124)+coverageRoute()+panel(spec.panels[1],245,166)+panel(spec.panels[2],484,119));
     scenes[id] = n => ({kind:'evidence',body,title:spec.title,labels:spec.labels,status:spec.status[n % spec.status.length]});
