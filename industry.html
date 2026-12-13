@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN" data-edition="ai">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf8f2">
+  <title>行业前沿 · AI 现场</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../signal-learning-lab/start/industry-note.css?v=20261213.1">
+  <script src="../signal-learning-lab/start/industry-note.js?v=20261213.1" defer></script>
+</head>
+<body>
+  <header>
+    <a class="river" href="../signal-learning-lab/start/" aria-label="江河奔涌首页">
+      <svg width="26" height="22" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>
+      <span>RIVER</span>
+    </a>
+    <a class="brand" href="./">AI 现场</a>
+    <a class="back" href="../signal-learning-lab/start/#learning-now">← 近期学习动态</a>
+  </header>
+  <main>
+    <div class="mast">
+      行业前沿
+      <svg viewBox="0 0 160 40" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="103" cy="19" r="15" fill="currentColor" stroke="none"/>
+        <g stroke="var(--ink)" stroke-width=".8">
+          <path d="M0 37Q42 6 70 21T126 22T160 12L160 40H0Z" fill="var(--paper)" stroke="none"/>
+          <path class="line" pathLength="1" d="M0 37Q42 6 70 21T126 22T160 12"/>
+          <path d="M10 37Q42 12 70 24T126 25T160 16M20 37Q42 18 70 27T126 28T160 20M30 37Q42 24 70 30T126 31T160 24M40 37Q42 30 70 33T126 34T160 28"/>
+        </g>
+      </svg>
+    </div>
+    <p role="status" id="status">若正文没有出现，请返回近期学习动态后重试。</p>
+    <noscript>行业动态需要启用 JavaScript。<a href="../signal-learning-lab/start/#learning-now">返回近期学习动态</a></noscript>
+    <button id="retry" type="button" hidden>重新加载</button>
+    <article hidden>
+      <h1></h1>
+      <p class="dateline"><span id="publisher"></span><span>首发于 <time></time></span></p>
+      <section>
+        <h2>官方发布</h2>
+        <p id="summary"></p>
+      </section>
+      <section>
+        <h2>工程启发</h2>
+        <p id="impact"></p>
+      </section>
+      <footer>
+        <a id="source" rel="noreferrer">阅读官方原文 ↗</a>
+        <a href="./">回到AI 现场 →</a>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

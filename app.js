@@ -86,22 +86,73 @@
     });
   }
 
-  // 以两组贝塞尔曲线之间的插值绘制封面网格。只生成一次，不占用逐帧绘图资源。
+  // 刊头与印刷版共用三段三次曲线。前后山脊按不同相位起伏，焦点进入时
+  // 等高线随视线略微移开。静止偏好、翻到正文或标签页失焦时停止计算。
   function drawCover() {
-    const horizon = [0,343,127,280,179,140,282,199,385,258,409,320,536,232,663,144,711,100,820,151];
-    const base =    [0,362, 90,355,170,356,252,343,368,324,408,276,520,288,625,300,756,359,820,365];
-    const paths = [];
-    const line = (coords, step) => {
-      const points = coords.map((n,i) => (n + (base[i] - n) * step).toFixed(1));
-      return 'M' + points.slice(0,2).join(' ') + 'C' + points.slice(2).join(' ');
-    };
-    for (let row = 0; row <= 32; row++) paths.push('<path d="' + line(horizon, row / 32) + '"/>');
-    const point = (coords, t) => [0, 1].map(k => {
-      const i = 6 * Math.floor(t) + k, a = t % 1, b = 1 - a;
-      return (coords[i]*b**3 + 3*coords[i+2]*b*b*a + 3*coords[i+4]*b*a*a + coords[i+6]*a**3).toFixed(1);
-    }).join(' ');
-    for (let j = 0; j < 87; j++) paths.push('<path stroke-width=".7" d="M' + point(horizon, j / 29) + 'L' + point(base, j / 29) + '"/>');
-    document.getElementById('mesh-lines').innerHTML = paths.join('');
+    const mesh=document.getElementById('mesh-lines'), scene=mesh.closest('.sunset-scene');
+    if(!mesh.ownerSVGElement || !scene?.getBoundingClientRect)return;
+    const field=scene.closest('.feed-intro'), svg=mesh.ownerSVGElement;
+    const ridge=svg.querySelector('#slope'), sun=svg.querySelector('.hero-orb');
+    const far=svg.querySelector('#hinterland'), pins=mesh.nextElementSibling.querySelectorAll('circle');
+    const source=[0,343,127,280,179,140,282,199,385,258,409,320,536,232,663,144,711,100,820,151];
+    const base=[0,362,90,355,170,356,252,343,368,324,408,276,520,288,625,300,756,359,820,365];
+    const line=pts=>'M'+pts[0]+' '+pts[1]+'C'+pts.slice(2).join(' ');
+    function at(v,t){
+      const i=6*Math.floor(t), f=t%1, g=1-f;
+      const coord=k=>Math.round((v[i+k]*g**3+3*v[i+2+k]*g*g*f+3*v[i+4+k]*g*f*f+v[i+6+k]*f**3)*10)/10;
+      return coord(0)+' '+coord(1);
+    }
+    const end=Array.from({length:87},(_,i)=>at(base,i/29));
+    mesh.innerHTML='<path/><path stroke-width=".7"/>';
+    const [rows,cols]=mesh.children;
+    const clamp=n=>Math.min(1,Math.max(-1,n));
+    let time=0,last=0,x=0,y=0,goalX=0,goalY=0,frame=0,onscreen=false;
+    function paint() {
+      const theta=time*.72, tilt=x*24, a=Math.sin(theta), b=Math.sin(theta*.84-.5);
+      // 两段连接处的控制柄以节点为中心镜像，移动中山脊仍然光滑。
+      const p=source.slice(),dx=-tilt+10*a,dy=13*a-10*y,ex=14*b-tilt*.62,ey=-15*b+7*y;
+      for(const j of [4,6,8]){p[j]+=dx;p[j+1]+=dy}
+      for(const j of [10,12,14]){p[j]+=ex;p[j+1]+=ey}
+      p[3]+=9*b;p[17]+=13*a;p[19]+=6*a;
+      let main='',cross='';
+      for(let n=0;n<=32;n++)main+=line(p.map((q,k)=>Math.round((q+(base[k]-q)*n/32)*10)/10));
+      for(let j=0;j<87;j++)cross+='M'+at(p,j/29)+'L'+end[j];
+      rows.setAttribute('d',main);cols.setAttribute('d',cross);
+      ridge.setAttribute('d',line(p)+'V336H0Z');
+      pins[0].setAttribute('transform','translate('+ex+' '+ey+')');
+      pins[1].setAttribute('transform','translate('+dx+' '+dy+')');
+      far.setAttribute('transform','translate(0 '+(-4-5*a)+')');
+      sun.style.translate=(5*x)+'px '+(4*y)+'px';
+    }
+    function tick(ms){
+      frame=0;
+      if(!onscreen||document.hidden||motionQuery.matches)return;
+      if(!last||ms-last>=40){
+        time+=last?Math.min(.08,(ms-last)/1000):0;last=ms;
+        x+=(goalX-x)*.19;y+=(goalY-y)*.19;paint();
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    function resume(){
+      if(frame)cancelAnimationFrame(frame);
+      frame=last=0;
+      if(motionQuery.matches){time=x=y=0;paint()}
+      else if(onscreen&&!document.hidden)frame=requestAnimationFrame(tick);
+    }
+    field.addEventListener('pointermove',ev=>{
+      if(ev.pointerType==='touch')return;
+      const rect=scene.getBoundingClientRect();
+      goalX=clamp((ev.clientX-rect.left)*2/rect.width-1);
+      goalY=clamp((ev.clientY-rect.top)*2/rect.height-1);
+    });
+    field.addEventListener('pointerleave',()=>{goalX=goalY=0});
+    document.addEventListener('visibilitychange',resume);
+    motionQuery.addEventListener?.('change',resume);
+    paint();
+    if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{
+      onscreen=entry.isIntersecting;resume();
+    }).observe(scene);
+    else {onscreen=true;resume()}
   }
   function applyMotion() {
     document.body.classList.toggle('motion-paused', motionQuery.matches);
@@ -244,6 +295,7 @@
   }
   function renderFeed() {
     const visible = C.filterPosts(posts, state);
+    feedView.dataset.edition=state.category;
     showPicks(visible);
     renderResume(visible);
     feed.innerHTML = '';
@@ -447,11 +499,16 @@
     state.savedOnly = !!saved.savedOnly;
   }
   function replaceEntry(value, url) { try { history.replaceState(value, '', url); } catch (_) {} }
-  function persistPosition() {
+  function persistPosition(entryPoint) {
     rememberSection();
     if (currentId) replaceEntry({ ...history.state, view: 'article', id: currentId, scroll: window.scrollY, feed: feedSnapshot,
       casesOpen: !!articleView.querySelector('.case-notes details')?.open });
-    else { feedSnapshot = snapshot(); replaceEntry({ view: 'feed', feed: feedSnapshot }); }
+    else {
+      feedSnapshot = snapshot();
+      // pagehide 会传入页面事件。只写入可序列化的选读标记，保证后退时位置可恢复。
+      if (entryPoint === 'pick') feedSnapshot.entryPoint = 'pick';
+      replaceEntry({ view: 'feed', feed: feedSnapshot });
+    }
   }
   // 读者点击的文章是两种排版共有的对象。先记录可见标题的位置，
   // 等正文或原列表恢复滚动位置后再接续。文中深处返回时避免跨屏寻找标题。
@@ -466,11 +523,19 @@
     if (!box.width || box.bottom < 56 || box.top > window.innerHeight - 12) return null;
     return { x: box.left, y: box.top, bottom: box.bottom, width: box.width, type: parseFloat(getComputedStyle(title).fontSize) };
   }
+  // 同一篇文章可能同时出现在选读和下方列表。只从实际点击的版面起笔，
+  // 历史记录存入口类型而非坐标，返回或旋转屏幕后重测标题，避免飞向旧位置。
+  function pickTitle(id) {
+    if (feedSnapshot?.entryPoint !== 'pick') return null;
+    const area=document.getElementById('editors-picks');
+    return Array.from(area.querySelectorAll('a[data-read]')).find(a=>a.dataset.read===id)?.querySelector('strong');
+  }
   function followHeadline(origin, articleId, openingArticle) {
-    const title = document.getElementById(openingArticle ? 'article-title' : 'title-' + articleId);
+    const pick=openingArticle?null:pickTitle(articleId);
+    const title = pick || document.getElementById(openingArticle ? 'article-title' : 'title-' + articleId);
     const end = headingPosition(title);
     if (!end || !origin) return;
-    const host = title.closest(openingArticle ? '.article-paper' : '.post');
+    const host = pick?.closest('a') || title.closest(openingArticle ? '.article-paper' : '.post');
     if (!host) return;
     motionScroll = window.scrollY;
     const shift = 'translate(' + (origin.x - end.x) + 'px,' + (origin.y - end.y) + 'px)';
@@ -483,6 +548,13 @@
       { transformOrigin: '0 0', transform: shift + ' scale(' + scale + ')', color: 'var(--red)' },
       { transformOrigin: '0 0', transform: 'none' }
     ], { duration: 440, easing }));
+    if (pick) {
+      // 选读短题回到原栏位。其余栏位轻微错时出现，不让整行和移动标题一起消失。
+      const other=document.querySelectorAll('#editors-picks a, .feed-intro, .feed-tools, .filter-line, #feed');
+      for(const row of other)if(row!==host)paperMoves.push(row.animate([{opacity:0},{opacity:1}],
+        {duration:220,delay:170,fill:'backwards',easing}));
+      return;
+    }
     if (!openingArticle) {
       // 回到列表时，标题可能横穿刊头、栏目、篇数或相邻卡片。
       // 只让其路上的内容稍后显现，避免滑过计数字样时两行文字叠在一起。
@@ -523,7 +595,7 @@
     landing?.disconnect();
     const articleId = id || currentId;
     const linked = focus && articleId && !!id !== !!currentId;
-    const origin = linked && !section ? headingPosition(document.getElementById(id ? 'title-' + id : 'article-title')) : null;
+    const origin = linked && !section ? headingPosition(id ? pickTitle(id) || document.getElementById('title-' + id) : document.getElementById('article-title')) : null;
     currentId = id;
     feedView.hidden = !!id; articleView.hidden = !id;
     document.body.classList.toggle('article-open', !!id);
@@ -549,7 +621,7 @@
         }
       }
       if (focus) {
-        const target = id ? document.getElementById('article-title') : document.getElementById('main-content');
+        const target = id ? document.getElementById('article-title') : pickTitle(articleId)?.closest('a') || document.getElementById('main-content');
         if (target) target.focus({ preventScroll: true });
       }
       const top = id ? scroll : restoreFeedMark(feedSnapshot?.mark, scroll);
@@ -558,10 +630,10 @@
       updateProgress();
     });
   }
-  function openPost(id, section = '', fromCase = false) {
+  function openPost(id, section = '', fromCase = false, entryPoint = '') {
     clearTimeout(positionTimer);
     if (!byId.has(id) || currentId === id) return;
-    persistPosition();
+    persistPosition(entryPoint);
     history.pushState({ view: 'article', id, scroll: 0, feed: feedSnapshot, fromFeed: !currentId, fromCase }, '', C.postHash(id));
     changeView(id, 0, true, section);
   }
@@ -676,11 +748,24 @@
     }
   });
   function filterChanged() {
+    const edition=feedView.dataset.edition;
     const before = columnMark()?.getBoundingClientRect();
     if (currentId) { currentId = null; replaceEntry({ view: 'feed' }, '#feed'); changeView(null, 0, false); }
     else renderFeed();
     showResults();
     if (before) moveRule(before);
+    if(edition!==state.category&&!motionQuery.matches && feed.animate){
+      const editions=['all','industry','practice','embedded'];
+      const dir=Math.sign(editions.indexOf(state.category)-editions.indexOf(edition))||1;
+      // 揭开新一栏时，只对首屏条目排时。搜索逐字变化和长文阅读不触发整版切换。
+      settlePaper();motionScroll=scrollY;
+      const heads=[...document.querySelectorAll('#editors-picks a'), ...Array.from(feed.children).slice(0,2)];
+      heads.forEach((row,i)=>{
+        if(row.offsetWidth&&row.getBoundingClientRect().top<innerHeight)paperMoves.push(row.animate([
+          {opacity:.05,transform:'translateX('+dir*18+'px)'},{opacity:1,transform:'none'}
+        ],{duration:330,delay:i*42,easing:'cubic-bezier(.2,.78,.2,1)',fill:'backwards'}));
+      });
+    }
     persistPosition();
   }
   function toast(message) {
@@ -751,7 +836,7 @@
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return;
       event.preventDefault();
       if (link.dataset.read) {
-        openPost(link.dataset.read, link.id === 'resume-article' ? resume?.heading : '', !!link.closest('.case-notes, .lesson-note'));
+        openPost(link.dataset.read, link.id === 'resume-article' ? resume?.heading : '', !!link.closest('.case-notes, .lesson-note'), link.closest('#editors-picks') ? 'pick' : '');
       } else goFeed();
       return;
     }

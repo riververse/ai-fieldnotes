@@ -765,3 +765,27 @@ button:active, .read-button:active { background-color: var(--selected); }
 .chapter-dial circle:first-child{stroke:var(--rule)}
 .chapter-dial circle:last-child{stroke:var(--red);stroke-width:2.4;stroke-dasharray:1;stroke-dashoffset:1}
 @media(prefers-reduced-motion:no-preference){.chapter-dial circle:last-child{transition:stroke-dashoffset .42s cubic-bezier(.24,.7,.25,1)}}
+
+/* 三种栏目共享同一张山形底版。换版只改变印色与版心节奏，正文沿用原来的阅读尺。 */
+#feed-view{--edition-ink:#af351c;--edition-hue:0deg}
+#feed-view[data-edition="industry"]{--edition-ink:#a93721;--edition-hue:-9deg}
+#feed-view[data-edition="practice"]{--edition-ink:#275e67;--edition-hue:167deg}
+#feed-view[data-edition="embedded"]{--edition-ink:#704671;--edition-hue:-67deg}
+#feed-view .hero-orb{filter:hue-rotate(var(--edition-hue))}
+#feed-view :is(.overline,#editors-picks span,.section-nav .nav-link.active){color:var(--edition-ink)}
+#feed-view[data-edition="all"] #editors-picks a:nth-child(2) span{color:#275e67}
+#feed-view[data-edition="all"] #editors-picks a:nth-child(3) span{color:#704671}
+#editors-picks a{position:relative}
+#editors-picks i{display:inline-block}
+#editors-picks strong{display:block;transform-origin:left top}
+@media(prefers-reduced-motion:no-preference){
+  #feed-view .hero-orb{transition:filter .82s ease}
+  #editors-picks i{transition:transform .36s cubic-bezier(.24,.76,.23,1)}
+  #editors-picks a:is(:hover,:focus-visible) i{transform:translate(3px,-3px)}
+  #editors-picks strong{transition:color .25s}
+  #editors-picks a:is(:hover,:focus-visible) strong{color:var(--edition-ink)}
+  .feed-intro .overline{animation:edition-in .48s .05s both}
+  .feed-intro h1{animation:edition-in .75s cubic-bezier(.17,.76,.18,1) both}
+  #intro-line{animation:edition-in .62s .12s both}
+  @keyframes edition-in{from{clip-path:inset(0 0 90%);transform:translateY(13px)}to{clip-path:inset(0);transform:none}}
+}
