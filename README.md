@@ -1,5 +1,14 @@
 # AI 现场 / AI Fieldnotes
 
+## 增补一篇文章时
+
+在 `content.json` 中用同一篇文章的永久编号关联三个位置。正文放在 `posts`，情境导读放在 `readingNotes`，读者能独立看懂的第二个例子或原文细节放在 `teachingNotes`。修改旧稿时保留这些字段和原有编号。
+
+* `label` 写成读者会追问的具体疑问，`body` 解释一个此前未讲清的概念，举例说明如何观察差别或复算结论。例子要给出输入、推导和判断依据。
+* `source` 必须是本文 `sources` 中能直达相应依据的网址。中文转述需要说清研究对象、条件和限制，把作者实测与独立算例分开。
+* 只有本次确实查看过对应资料、核对过正文所述细节，才把实际核读日期以 YYYY-MM-DD 写入 `reviewed`，显示为「原文精读」。其余显示为「本站推演」。若有关键事实尚未确认，应在正文说明并暂缓发布。
+* 运行 `python3 build.py` 更新浏览器数据和本站版本标记，再运行 `node test-site.cjs`。五站的学习反馈来自相邻的首页目录，只在整站预览中检查其交互。
+
 A small, independent Chinese-language AI publication. Warm editorial typography meets a clearly spaced, social-style reading feed, covering industry changes, product and image capabilities, practical AI methods, and original workflow ideas.
 
 ## What this is

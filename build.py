@@ -24,6 +24,16 @@ for article_id, paragraphs in data.get('readingNotes', {}).items():
     assert isinstance(paragraphs, list) and paragraphs and all(
         isinstance(text, str) and text.strip() for text in paragraphs
     ), f'Invalid reading note: {article_id}'
+# 精读和例题按永久编号关联。来源用原文地址绑定，调整资料顺序后仍指向原来的依据。
+# 允许新文章先入库，站点测试在发布前会检查是否漏写了每篇的讲解。
+guides = data.get('teachingNotes', {})
+assert not set(guides).difference(seen), 'Found teaching notes without an article'
+for post in data['posts']:
+    guide = guides.get(post['id'])
+    if guide:
+        assert all(isinstance(guide.get(key), str) and guide[key].strip()
+                   for key in ('label', 'body')), f'Incomplete guide: {post["id"]}'
+        assert guide.get('source') in {item['url'] for item in post['sources']}, f'Unlinked source: {post["id"]}'
 # Escaping < protects against a future inline embedding; this is served as a separate script.
 payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
 # 保持浏览器资源使用 LF 换行，避免 Windows 与 Linux 构建出不同的版本指纹。

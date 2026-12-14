@@ -159,6 +159,41 @@
   }
   // 例子属于本站补充的讲解，按文章标识关联，单独排在资料和图解之前。
   // 未来文章还没有写例子时沿用原来的正文与时长，避免显示空节或占位文案。
+  // 只解释本文出现的术语，按第一次出现的顺序显示。读者可随时展开，不要求先读完词表。
+  // 匹配对象限正文，避免把链接地址中的 api、仓库名或不可见元数据误判成文中概念。
+  const vocabulary = [
+    [/\bMCP\b/i,'MCP','模型上下文协议','一套让应用发现和调用外部工具的通信约定。比如编辑器先列出可用的查文档工具，再提交关键词。服务连通后，还要核对返回了哪份资料。','https://modelcontextprotocol.io/docs/learn/architecture'],
+    [/\bSDKs?\b/i,'SDK','软件开发工具包','给开发者用的一组代码或工具。若一个 Python 包替你准备请求、收取结果，那几行调用的是开发包，远端接口的规则仍由服务方规定。','https://developer.mozilla.org/en-US/docs/Glossary/SDK'],
+    [/\bAPIs?\b/i,'API','应用程序编程接口','程序调用另一项能力的约定。比如给转写服务一段音频，拿回文本和时间戳。先看允许的输入格式，再查返回字段和出错时的行为。','https://developer.mozilla.org/en-US/docs/Glossary/API'],
+    [/\btokens?\b(?!\s*(?:密钥|令牌|认证|过期))|词元/i,'Token','模型处理文本的单位','谈模型容量或计费时，一个词可能被拆成几段，标点也可能占一段。比较相同任务的开销，要分开看输入量和输出量。接口认证时说的令牌另有含义。','https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them'],
+    [/智能体|\bagents?\b/i,'Agent','智能体','能够围绕目标选择操作、读取结果并决定下一步的程序。例如先运行测试，看到第 3 行格式错误，修改后再跑一次。要核对每一步实际返回的结果。'],
+    [/上下文窗口|上下文长度|上下文上限/,'上下文窗口','一次能处理的信息范围','一段长对话、文件、工具返回的长日志都会占用空间。问它首行的阈值是多少，再拿源文件核对，可以检查它能否用上前面的条件。'],
+    [/多模态|音画|音视频/,'多模态','同时涉及多种信息','例如视频里警报响了两次，画面中有两盏灯。分别给出每次响声对应的灯色，比单独说出有哪些声音和颜色多了一步时间对齐。'],
+    [/预印本|\barXiv\b/i,'预印本','作者公开的研究稿','可先读作者怎样设计实验。核对版本、数据来源、对照方法和失败案例。预印本本身不说明是否已通过同行评审。'],
+    [/基准测试|基准集|评测集|评测基准|基准成绩/,'基准测试','用约定题目和评分规则比较','同样写着通过 8 题，8 道里过 8 道与 80 道里过 8 道相差很大。还要核对是否允许重试和使用外部工具。'],
+    [/推理服务|推理引擎|模型推理/,'推理','让已有模型处理输入','给已经训练好的分类器一张图，得到各类别的分数，就是一次推理。衡量部署效果还要看等第一份结果多久，以及连续处理多少输入。'],
+    [/微调|精调|fine-tun/i,'微调','在已有模型上继续训练','例如给模型一组带答案的例子，更新部分或全部参数。用没参加训练的例子检查效果，才知道能否处理新情况。'],
+    [/向量检索|语义检索|\bRAG\b|检索增强/i,'检索增强','先查资料再组织回答','提问某个参数前，程序先找相关文档片段。回答错了，可以先看它拿到的片段里有没有正确型号与数值，再排查模型的解释。'],
+    [/\bPRs?\b|拉取请求|\bpull requests?\b/i,'PR','合并代码的提议','把一组改动交给其他人比较、讨论和检查。即使测试通过，也要继续确认是否合并、是否部署到正在使用的版本。','https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests'],
+    [/\bCLI\b|命令行/,'CLI','命令行界面','在终端输入命令来操作程序。例如运行 python --version，可以看到当前环境实际选中的 Python 版本。'],
+    [/\bJSON\b/i,'JSON','结构化文本格式','例如 {"rpm":1200} 把字段名 rpm 与数值 1200 放在一起。程序能读懂格式，还要检查单位、类型和数值范围。'],
+    [/\bPython\b/i,'Python','编程语言','用它写脚本，库则提供能重复使用的功能。例如给一组时间戳求相邻差，可以自己逐个相减，也能调用 NumPy 的 diff。'],
+    [/\bMCU\b|单片机/i,'MCU','微控制器，常称单片机','把处理器、存储和多种外设放在一块芯片上。例如由定时器安排采样，计算结果经串口发给电脑。电脑上的数据只反映这条链路的最后一步。'],
+    [/\bUART\b|串口/i,'UART','常见的异步串行收发外设','数据按字节陆续抵达。程序第一次读到 12，第二次读到 3 和换行符，如果约定按行分帧，合起来才是 123 这一行。'],
+    [/\bDMA\b/i,'DMA','直接存储器访问','由硬件在外设和内存等位置之间搬运数据。例如接收缓冲区写满半段后，处理器先处理这半段。要在它被下一轮覆盖前完成读取。'],
+    [/\bCRC\b|循环冗余校验/i,'CRC','循环冗余校验','发送方按规则从数据算出校验值，接收方重算后核对。重发一帧完整的旧数据也可能通过，因此还要核对序号或时间。']
+  ];
+  function wordNotes(p) {
+    const body=[p.title,p.dek,...(data.readingNotes?.[p.id]||[]),...(p.summary||[]),
+      data.teachingNotes?.[p.id]?.body,...(p.analysis||[]).map(x=>typeof x==='string'?x:x.heading+' '+x.text)].join(' ');
+    const matches=vocabulary.map(([pattern,...row])=>[body.search(pattern),...row])
+      .filter(([i])=>i>=0).sort((a,b)=>a[0]-b[0]);
+    if(!matches.length)return '';
+    const defs=matches.map(([,key,name,example,href])=>'<dt>'+e(key)+' · '+e(name)+'</dt><dd>'+e(example)+
+      (href?' <a target="_blank" rel="noopener noreferrer" href="'+e(href)+'">查原文 ↗</a>':'')+'</dd>').join('');
+    const lead=matches.slice(0,3).map(v=>v[1]).join('、')+(matches.length>3?' 等':'');
+    return '<details class="reading-words"><summary>文中术语　'+e(lead)+'</summary><dl>'+defs+'</dl></details>';
+  }
   function opening(p) {
     const paragraphs = data.readingNotes?.[p.id];
     if (!paragraphs?.length) return '';
@@ -168,7 +203,19 @@
   }
   function readingMinutes(p) {
     const paragraphs = data.readingNotes?.[p.id];
-    return (Number(p.readMinutes) || 3) + (paragraphs?.length ? Math.ceil(paragraphs.join('').length / 400) : 0);
+    const added = (paragraphs?.join('') || '') + (data.teachingNotes?.[p.id]?.body || '');
+    return (Number(p.readMinutes) || 3) + Math.ceil(added.length / 400);
+  }
+  // 把原始材料紧挨着讲解放置。作者报告与本站自己设计的推演使用不同标记，
+  // 读者在目录、放大字号、续读时依然通过同一个标题回到本节。
+  function teachingNote(p) {
+    const note = data.teachingNotes?.[p.id];
+    if (!note) return '';
+    const src = p.sources.find(s => s.url === note.source);
+    const url = C.safeURL(src?.url);
+    const source = url ? `<a target="_blank" rel="noopener noreferrer" href="${e(url)}">${e(src.title || src.label || new URL(url).hostname)} <span aria-hidden="true">↗</span></a>` : '';
+    return `<section class="article-section reading-lens"><span>${note.reviewed ? '原文精读' : '本站推演'}</span>
+      <h3>${e(note.label)}</h3><p>${e(note.body)}</p>${source}</section>`;
   }
   // 专题直接列出两个例子，余下的留给想对照原文的读者。旧案例也能顺路返回方法。
   function caseGuide(p) {
@@ -190,10 +237,11 @@
     return `<div class="detail-evidence"><span class="evidence-dot" aria-hidden="true"></span><span>${e(p.evidence||'来源见文末')}</span><span>核验于 ${e(p.verifiedAt||data.site.verifiedAt)}</span></div>
     ${!p.caseNotes ? caseGuide(p) : ''}
     ${summaries.length?`<section class="article-section"><h3>${official}</h3>${summaries.map(x=>`<p>${e(x)}</p>`).join('')}</section>`:''}
+    ${teachingNote(p)}
     ${analyses.map(x=>typeof x==='string'?`<p>${e(x)}</p>`:`<section class="article-section"><h3>${e(x.heading)}</h3><p>${e(x.text)}</p></section>`).join('')}
     ${steps.length?`<section class="article-section"><h3>${p.kind==='experiment'?'可以怎样验证':'应用要点'}</h3><ol>${steps.map(x=>`<li>${typeof x==='string'?e(x):`<strong>${e(x.title||x.heading||'')}</strong> ${e(x.text||x.description||'')}`}</li>`).join('')}</ol></section>`:''}
     ${p.caveat?`<aside class="caveat"><strong>${p.kind==='experiment'?'方案边界':'适用边界'}</strong><p>${e(p.caveat)}</p></aside>`:''}
-    <section class="source-list"><h3>回到原始资料</h3><ol>${(p.sources||[]).map(s=>{const url=C.safeURL(s.url);if(!url)return '';return `<li><a href="${e(url)}" target="_blank" rel="noopener noreferrer"><span>${e(s.title||s.label)}</span><span aria-label="在新标签页打开">↗</span></a><small>${e(new URL(url).hostname)}</small></li>`;}).join('')}</ol><div class="source-facts"><span>${p.date?e((p.dateLabel||'资料日期')+'：'+p.date):e(p.dateLabel||'持续更新资料')}</span><span>核验：${e(p.verifiedAt||data.site.verifiedAt)}</span></div>${p.license?`<p>许可证：${e(p.license)}</p>`:''}${p.maturity?`<p>成熟度：${e(p.maturity)}</p>`:''}${p.maintenance?`<p>维护观察：${e(p.maintenance)}</p>`:''}</section>
+    <section class="source-list"><h3>回到原始资料</h3><ol>${(p.sources||[]).map(s=>{const url=C.safeURL(s.url);if(!url)return '';return `<li><a href="${e(url)}" target="_blank" rel="noopener noreferrer"><span>${e(s.title||s.label)}</span><span aria-label="在新标签页打开">↗</span></a><small>${s.label&&s.title&&s.label!==s.title?e(s.label)+' · ':''}${e(new URL(url).hostname)}</small></li>`;}).join('')}</ol><div class="source-facts"><span>${p.date?e((p.dateLabel||'资料日期')+'：'+p.date):e(p.dateLabel||'持续更新资料')}</span><span>核验：${e(p.verifiedAt||data.site.verifiedAt)}</span></div>${p.license?`<p>许可证：${e(p.license)}</p>`:''}${p.maturity?`<p>成熟度：${e(p.maturity)}</p>`:''}${p.maintenance?`<p>维护观察：${e(p.maintenance)}</p>`:''}</section>
     ${p.caseNotes ? caseGuide(p) : ''}
     ${p.tryThis?`<details class="try-this">
       <summary>附录 · 提示词与参考思路</summary>
@@ -355,7 +403,7 @@
     articleView.innerHTML = `<div class="article-toolbar"><button data-back><span aria-hidden="true">←</span> 返回</button><span>${e(C.categories[C.categoryFor(p)])} <i aria-hidden="true">/</i> 约 ${readingMinutes(p)} 分钟</span>
     <details class="outline"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/></svg>目录</summary><nav aria-label="本文目录"></nav></details>
     <button id="type-size" title="正文字号" type="button" aria-label="放大正文字号" aria-pressed="${articleView.classList.contains('large-type')}">A<span>A</span></button>
-    ${utilities(p)}</div><article class="article-paper" data-category="${e(C.categoryFor(p))}" aria-labelledby="article-title">${byline(p)}<h1 class="article-title" id="article-title" tabindex="-1">${headline(p)}</h1><p class="article-dek">${e(p.dek)}</p>${opening(p)}${visual(p)}
+    ${utilities(p)}</div><article class="article-paper" data-category="${e(C.categoryFor(p))}" aria-labelledby="article-title">${byline(p)}<h1 class="article-title" id="article-title" tabindex="-1">${headline(p)}</h1><p class="article-dek">${e(p.dek)}</p>${opening(p)}${wordNotes(p)}${visual(p)}
       <div class="figure-tools"><button type="button" id="figure-mode" aria-pressed="false" aria-controls="visual-${e(p.id)}">放大图解</button></div>
       <div class="post-detail">${detail(p)}</div>${tags(p)}
       <nav class="reading-links" aria-label="继续阅读">${adjacentPosts(p)}</nav>

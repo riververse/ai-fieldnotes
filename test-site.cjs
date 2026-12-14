@@ -253,6 +253,18 @@ check('Requested embedded expansion and final category assignments remain presen
   assert.equal(data.posts.filter(p => C.categoryFor(p) === 'practice').length >= 3, true);
 });
 check('Content bundle remains exactly synchronized', () => { const box = { window: {} }; vm.runInNewContext(read('content-data.js'), box); assert.equal(JSON.stringify(box.window.AI_FIELDNOTES), JSON.stringify(data)); });
+check('Each explanation has its own question, reasoning and a source from this article', () => {
+  const bodies = new Set();
+  assert.equal(Object.keys(data.teachingNotes).length, data.posts.length);
+  for (const p of data.posts) {
+    const note = data.teachingNotes[p.id];
+    assert(note?.label && note.body.length >= 40, p.id);
+    assert(!bodies.has(note.body), 'Duplicate reading guide: ' + p.id);
+    bodies.add(note.body);
+    assert(p.sources.some(s => s.url === note.source), p.id);
+    if (note.reviewed) assert.match(note.reviewed, /^\d{4}-\d{2}-\d{2}$/);
+  }
+});
 check('Relative assets and renderer load order work under a publication subpath', () => {
   const publicationURL = new URL('https://example.test/publication/');
   for (const match of index.matchAll(/(?:src|href)="(\.\/[^\"]+)"/g)) {
@@ -293,6 +305,11 @@ function assertReleaseCoherence(markup) {
       const icon = node.tagName === 'LINK' && rel.includes('icon');
       const script = node.tagName === 'SCRIPT' && attribute === 'src';
       if (assetURL.origin !== publicationURL.origin || !(stylesheet || icon || script || /\.(?:css|js)$/i.test(assetURL.pathname))) continue;
+      // 五站共用的学习记录来自首页仓库，独立发版。本站资源仍需逐一核对指纹。
+      if (/^\/signal-learning-lab\/start\/study\.(css|js)$/.test(assetURL.pathname)) {
+        assert(assetURL.searchParams.get('v'), 'Missing shared study version');
+        continue;
+      }
       localAssets.push(assetURL);
       assert.deepEqual(assetURL.searchParams.getAll('v'), [release], reference + ' must have exactly one matching, nonempty release version');
     }
@@ -301,7 +318,7 @@ function assertReleaseCoherence(markup) {
   assert(localAssets.some(url => url.pathname.endsWith('.js')), 'Local script assets must be checked');
   assert(localAssets.some(url => url.pathname.endsWith('/favicon.svg')), 'Local favicon must be checked');
   const scripts = document.querySelectorAll('script[src]').map(node => new URL(node.getAttribute('src'), publicationURL)).filter(url => url.origin === publicationURL.origin);
-  assert.deepEqual(scripts.map(url => url.pathname), ['content-data.js', 'site-core.js', 'visuals.js', 'app.js'].map(filename => publicationURL.pathname + filename), 'Renderer script order must remain unchanged');
+  assert.deepEqual(scripts.map(url => url.pathname), [...['content-data.js', 'site-core.js', 'visuals.js', 'app.js'].map(filename => publicationURL.pathname + filename), '/signal-learning-lab/start/study.js'], 'Renderer must load before study controls');
   return release;
 }
 check('Local CSS, JavaScript, and favicon share one release version with HTML, metadata, and visible footer', () => {
@@ -544,6 +561,10 @@ check('Every direct link and legacy alias opens article content without renderin
       const env = boot({ url: 'https://example.test/publication/' + prefix + p.id });
       assertView(env, 'article'); assert.equal(env.get('#feed').innerHTML, ''); assert.equal(env.get('#article-title').textContent, p.title);
       assert.equal(env.get('#article-view').querySelectorAll('.source-list a').length, p.sources.length);
+      const block = env.get('#article-view .reading-lens');
+      assert.equal(block.querySelector('h3').textContent, data.teachingNotes[p.id].label);
+      assert.equal(block.querySelector('p').textContent, data.teachingNotes[p.id].body);
+      assert.equal(block.querySelector('a').href, C.safeURL(data.teachingNotes[p.id].source));
       if (data.readingNotes[p.id]) {
         const paragraphs = env.get('#article-view').querySelectorAll('.article-opening p');
         assert.equal(paragraphs.length, data.readingNotes[p.id].length);

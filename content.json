@@ -33484,5 +33484,1535 @@
       "把串口可读、解码匹配、属于当前这一轮分开记录。匹配也要有明确的来源和本轮边界。",
       "先造一个迟到的旧 BOOT，再放一个本轮的正样本。断言应该拒绝前者而接受后者；缺归属依据时保留未确认。"
     ]
+  },
+  "teachingNotes": {
+    "bailian-decision-preview-threshold-migration": {
+      "label": "两份分数排序没变，为什么复核单变多了？",
+      "body": "模拟一条把分数不低于 0.80 的记录送去人工复核的规则。三份输入原先得 0.76、0.79、0.86，迁移后得 0.78、0.81、0.88。顺序完全相同，第二条却跨过了阈值，送审量从一条变成两条。先把两次分支不同的样本单独列出来，再对照人工判断，才知道是减少了漏报，还是增加了误报。",
+      "source": "https://www.aliyun.com/notice/118907"
+    },
+    "agentic-hil-defmt-evidence-source": {
+      "label": "同一行 BOOT，怎样排除是上轮留下的？",
+      "body": "在模拟日志里给每次启动加一个递增编号。第一次故意让 BOOT 41 滞留在电脑的接收队列里，第二次复位后只读到这一行。按关键词验收会通过，但期待的编号 42 没有出现。再做一组真正收到 BOOT 42 的对照。若编号本身会随复位清零，就得另找能区分两次运行的标记。",
+      "source": "https://github.com/agentic-hil/agentic-hil/releases/tag/v0.29.0"
+    },
+    "recast-image-edit-drift": {
+      "label": "为什么训练十轮，评测却要看二十轮？",
+      "body": "论文摘要把训练和考核分开。训练序列最长十轮，每一步都能对照经过核验的参考图。到了二十轮，作者让模型连续面对自己的输出，检验误差会不会越积越大。相较基础模型，遵循指令的分数从 46.8% 升到 79.4%，同时背景差异指标 LPIPS 降低了 47.3%。后一个数字量的是背景特征的变化，不能读成“47.3% 的图片完全没变”。",
+      "source": "https://arxiv.org/abs/2612.14085v1",
+      "reviewed": "2026-12-14"
+    },
+    "tracemetis-review-failed-attempts": {
+      "label": "读者说有帮助，等于复盘准确吗？",
+      "body": "一次失败的理由可能藏在后面的重试里。TraceMetis 会随新记录调整目标之间的关系，再用程序检查调整后的结构。作者请 14 位使用者比较自己 142 场会话的整理结果，78.7% 的目标树被评为有帮助。评的是人理解这次工作的难易程度。想知道失败原因有没有写反，仍要顺着树上的链接核对原始动作。",
+      "source": "https://arxiv.org/abs/2612.05953v1",
+      "reviewed": "2026-12-14"
+    },
+    "embedgym-heldout-timed-assertions": {
+      "label": "模拟器到底替代了哪一段？",
+      "body": "作者在指令级模拟器里运行可以烧进单片机的二进制程序，把它接到 41 个外设模型、模拟电路仿真器和虚拟无线端点。智能体可以改变传感器输入、模拟按键，观察输出是否随之改变。评测另用 598 个任务和隐藏的定时输入判分。程序有机会根据模拟反馈修改，最终用来打分的题目却不直接发给它，这才分得清“会调试”和“背下示例”。",
+      "source": "https://arxiv.org/abs/2611.21845v1",
+      "reviewed": "2026-12-14"
+    },
+    "gpt63-astra-audio-video-and-ui": {
+      "label": "回看几秒视频，为什么有用？",
+      "body": "发布页的网球示例用了合成视频。模型把击球声和球的移动对应起来，估计球的三维轨迹，再绘制其他视角。声音给了接触时刻的线索，画面约束了位置。文中还说明，多帧可以一起压缩，遇到关键片段可以回看更密的画面。新增视角依然是从原片推断出来的，不能拿来充当第二台相机的独立观测。",
+      "source": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "reviewed": "2026-12-14"
+    },
+    "qwen-svg-editable-multimodal": {
+      "label": "怎样在一份文件里区分翅膀和飞行路线？",
+      "body": "仓库的蝴蝶示例把扇翅、身体姿态和整只蝴蝶的位移拆成不同的关键帧规则。关键帧规定物体在某一时刻的状态，浏览器负责算出中间画面。想让它飞慢一点又保持扇翅节奏，可以只延长位移动画。另一个有对话的示例把字幕和声音也分开保存，浏览器负责图形，声音还需要脚本解码。",
+      "source": "https://github.com/QwenLM/Qwen-SVG",
+      "reviewed": "2026-12-14"
+    },
+    "longcat-audiodit2-speed-vs-pronunciation": {
+      "label": "对照两行权重，哪个数字能回答“读得准”？",
+      "body": "仓库的两步 DMDR 结果中，AR 2.5B 与 NAR 3.5B 的普通中文字符错误率分别是 1.13% 和 1.29%，换到困难中文集则为 7.02% 和 4.72%，先后顺序反了。字符错误率把替换、删除和插入的字符数相加，再除以参考文本长度。若要朗读物料编号，还得从自己的任务里挑出易混字符单独听。",
+      "source": "https://github.com/meituan-longcat/LongCat-AudioDiT2",
+      "reviewed": "2026-12-14"
+    },
+    "agent-evidence-loop": {
+      "label": "分工不同，检查方式也得换",
+      "body": "Anthropic 在并行工作流中区分两件事。一种把不同检查交给不同调用，例如甲看页面，乙看导出文件。另一种让多次调用独立判断同一件事，再汇总结果。若大家只看页面，即使三次都赞成改名，也没有一次打开过导出的文件。表头能否兼容要靠第一种分工把这份证据补进来。",
+      "source": "https://www.anthropic.com/research/building-effective-agents",
+      "reviewed": "2026-12-14"
+    },
+    "agent-handoff-notes": {
+      "label": "接手的人第一眼看什么？",
+      "body": "Anthropic 在网页项目里列了两百多项功能，最初全标成未通过。其中一项细到“打开新对话、输入问题、回车、看到答复”。这样，新会话可以挑一个明确动作复查，后续提交记录说明代码改了什么，进度文档说明哪些工作还没收尾。只写“聊天模块完成八成”，后来者连该从哪个按钮开始都很难判断。",
+      "source": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+      "reviewed": "2026-12-14"
+    },
+    "agent-review-contract": {
+      "label": "评审出错后，怎样把损失变成下一次的检查？",
+      "body": "Spotify 的工程文章建议把预期终点写成可验证的测试，还会在任务结束后追问提示里缺了什么。他们把较长的固定说明纳入版本管理，让不同版本可以复测。同样的做法放到报名规则里，就要把“截止当天能报名”写进题目，再把这一天的输入和正确答案一起保存。下次改提示词，拿同一道题复查才知道有没有退步。",
+      "source": "https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2",
+      "reviewed": "2026-12-14"
+    },
+    "mcu-log-replay-bench": {
+      "label": "缓冲区满了，历史记录会丢哪一头？",
+      "body": "Zephyr 日志文档里的 CONFIG_LOG_MODE_OVERFLOW 控制空间不足时如何腾位置。在无法分配新消息空间时，关闭溢出模式会丢掉新消息，打开则可先释放最旧的待处理消息。假定队列只能容纳两条等长记录，甲乙都在排队时又来丙，前者会留下甲乙，后者可能留下乙丙。两次都少了一条，留下来的证据完全不同。",
+      "source": "https://docs.zephyrproject.org/latest/services/logging/index.html",
+      "reviewed": "2026-12-14"
+    },
+    "mcu-uart-fragment-pack": {
+      "label": "收到数据与交还内存是两个时刻",
+      "body": "Zephyr 异步串口接口中，接收超时可以让同一缓冲区多次报告 UART_RX_RDY，表示已有新数据可处理。UART_RX_BUF_RELEASED 才表示驱动不再使用这块缓冲区。若把第一次“有数据”当成“整行结束”，可能切断一个数字。若把它当成“整块可以重用”，还可能覆盖驱动正在写的位置。这是两类需要分开排查的错误。",
+      "source": "https://docs.zephyrproject.org/latest/doxygen/html/group__uart__async.html",
+      "reviewed": "2026-12-14"
+    },
+    "work-agent-change-brief": {
+      "label": "检索拿到片段，为什么还要恢复顺序？",
+      "body": "Uber 的检索增强生成案例在取得文档片段后，先去掉重复命中，再按片段在原文件中的位置整理上下文，随后才把问题和资料送入生成模型。这个顺序很适合读报价表。价格旁边可能还有紧随其后的适用条件。先恢复行与脚注的位置关系，才知道“只限新签”约束哪一项。检索漏掉了脚注时，重排也无法凭空找回条件。",
+      "source": "https://www.uber.com/ng/en/blog/enhanced-agentic-rag/",
+      "reviewed": "2026-12-14"
+    },
+    "mcu-agent-clean-folder-build-inputs": {
+      "label": "命令行里容易被忽略的默认值",
+      "body": "µVision 的使用手册说明，未指定 -t 时，会使用上一次的目标。工程文件相同，先前选择不同，重新构建的内容也可能不同。比如 UV4 -r Demo.uvprojx -t\"Board_A\" -o\"build.log\" 要求重建指定目标并留下日志。它能固定这一次打算构建什么。究竟读了哪份同名头文件，仍要从这次编译的依赖记录确认。",
+      "source": "https://www.keil.com/support/man/docs/uv4cl/uv4cl_commandline.htm",
+      "reviewed": "2026-12-14"
+    },
+    "gemini-transcribe-key-fields": {
+      "label": "八小时录音与八位说话人能同时承诺吗？",
+      "body": "模型卡在批量转写部分列出两个条件。最长可处理 8 小时的音频，可以给出逐词时间戳。但区分最多 8 名说话人的能力针对短于 15 分钟的录音。例如一场 40 分钟的会议，即使只有甲乙两人，也不能直接照用这个保证。实时版本又是另一条产品线，重点包括电话音频、短回答和字母数字串。",
+      "source": "https://deepmind.google/models/model-cards/gemini-transcribe-1/",
+      "reviewed": "2026-12-14"
+    },
+    "wemm-omni-sound-retrieval": {
+      "label": "“共享空间”给搜索省了哪一步？",
+      "body": "仓库说明，文字、图像、文档画面、音频和视频都可以编码为同一空间里的向量。向量是一串能用来比较相似程度的数字。建库时先把带声视频转为向量，查询时再把“轴转了一圈后传出咔声”转成向量。这样可以先挑出接近的片段，无需逐个从头播放。找到了候选片段，仍要单独定位声响究竟在哪一秒。",
+      "source": "https://github.com/Tencent/WeMM-Embedding",
+      "reviewed": "2026-12-14"
+    },
+    "anthropic-expiring-claim-and-commit": {
+      "label": "先认领就能避免重复劳动吗？",
+      "body": "研究者让多个助理同时收到任务，比较谁先认领谁负责、按名称排序等做法，还刻意让一位助理不知道约定，或者让原负责人掉线。后两种变化很重要。大家都在线时能协调好，并不能回答人员变化后谁还有交付权。下文加入的到期时间和提交核对属于本站推演，读原文时要把这层设计单独拿出来。",
+      "source": "https://www.anthropic.com/research/multi-agent-governance",
+      "reviewed": "2026-12-14"
+    },
+    "astra-mcu-timing-screen-and-bench": {
+      "label": "局部变好，整车阻力为什么反而增加？",
+      "body": "马自达案例先观察车头的气流变化。团队用 STAR-CCM+ 做更高精度的整车仿真，车头确实改善了，整车总阻力却增加了。一个局部调整会改变下游条件。把这个教训带到单片机里，省下中断里的几十条指令也可能把工作堆到队列里。最后还要量从采样到执行整条路径花了多久。后者是本站类比。",
+      "source": "https://openai.com/index/mazda-openai-automotive-design-astra/",
+      "reviewed": "2026-12-14"
+    },
+    "gemini-business-mini-identity": {
+      "label": "身份、账号与数据权限要分开读",
+      "body": "公告写到个人和团队使用的 mini 都有独立身份，并特别说明团队 mini 拥有自己的 Workspace 账号。前者解决“这次是谁做的”，后者让它在协作工具里有可识别的账号。至于它能否看到某条销售记录，还要查看数据服务的授权。看到一封由团队代理发出的邮件，只能确认一个发送渠道。",
+      "source": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/",
+      "reviewed": "2026-12-14"
+    },
+    "nano-banana3-layer-delivery": {
+      "label": "把主体挪开，原来被遮住的地方怎么办？",
+      "body": "发布页把隔离物体、拆成可编辑图层、调整颜色和创建透明背景列成不同操作。假设水杯遮住了桌面的一条细缝，把杯子单独抠出只需要决定边缘谁透明。把杯子移到画面另一侧，还要补出原位置的桌面。检查边缘有没有白边与检查细缝能不能接上，分别对应两个不同的编辑难题。",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+      "reviewed": "2026-12-14"
+    },
+    "minicpm5-active-vs-memory": {
+      "label": "模型名里的两个数字怎么读？",
+      "body": "仓库将 MiniCPM5-15B-A2.5B 归为稀疏混合专家模型。把不同专家想成不同组参数，处理一个文字片段时只选其中一部分参与计算。下一段文字可能选择别的专家，所以存储时仍需考虑全部权重。假设 150 亿参数每个占两字节，仅权重就约 300 亿字节，还没计入运行时缓存。压缩存储或分层加载会改变实际占用。",
+      "source": "https://github.com/OpenBMB/MiniCPM/#-changelog",
+      "reviewed": "2026-12-14"
+    },
+    "adk-gridsearch-release-gates": {
+      "label": "一次升级，为什么要检查两份成绩？",
+      "body": "ADK 是搭建智能体的开发套件。2.16.0 增加按参数路径遍历候选组合、用多个目标打分的功能。这个版本同时修复了评测程序识别大写及多词判定结果的问题。若配置和评分程序一起换，更高的分数可能来自识别判词的修正。先在同一版评分程序下重放旧答案，再看新配置究竟改变了什么。",
+      "source": "https://github.com/google/adk-python/releases/tag/v2.16.0",
+      "reviewed": "2026-12-14"
+    },
+    "agent-final-hex-vector-check": {
+      "label": "文件中的地址为什么不能只读四位？",
+      "body": "Intel HEX 文档把数据记录和扩展线性地址记录分开。假定 04 型记录给出高 16 位 0x0800，接下来 00 型记录从 0x0040 开始，那么数据落在 0x08000040。把 0x0040 直接当作整个地址，读出的就可能是别处的字节。校验和只检查这一行记录，不能告诉你写进去的中断入口符合预期。",
+      "source": "https://www.keil.com/support/docs/1584/default.htm",
+      "reviewed": "2026-12-14"
+    },
+    "happywan-reference-video-check": {
+      "label": "发布记录里说“更快”，该怎样比较？",
+      "body": "更新记录将 happywan-prime-us 列为加速版本，并称其能力与标准版本相同。要检查这句话的适用范围，可以先用相同首尾画面、时长和输出规格各提交一次，分别记录排队时间、生成时间和成片是否满足约束。假定一版 30 秒完成却返工两次，另一版 55 秒一次通过，单次完成时间与可交付时间的排序可能相反。",
+      "source": "https://docs.qwencloud.com/changelog/models",
+      "reviewed": "2026-12-14"
+    },
+    "anthropic-agent-starts-vs-delivery": {
+      "label": "先区分“获准使用”和“实际在用”",
+      "body": "研究把分配到工具的研究者与对照组分开观察。六个月后，在获得使用机会的一组里，前 25 名机构中有 66% 的研究者使用编码智能体，其他机构为 41%。拿到同样的使用机会，实际采用率仍不同。若只比愿意持续使用者的产出，就把主动选择这一层也一起带进了结论。",
+      "source": "https://www.anthropic.com/research/social-science-rct",
+      "reviewed": "2026-12-14"
+    },
+    "gd32-ui-gesture-release-replay": {
+      "label": "电脑窗口能先验证什么？",
+      "body": "LVGL 是可以运行在嵌入式设备上的图形库。它提供电脑模拟器，便于在窗口里试运行界面。先让按钮收到按下、离开、松开这三个事件，观察页面是否错误跳转，就能把界面逻辑从触摸芯片读数中暂时分离出来。窗口里顺序正确，实机仍需核对触摸坐标换算、刷新周期和实际收到的事件顺序。",
+      "source": "https://docs.lvgl.io/8.0/get-started/pc-simulator.html",
+      "reviewed": "2026-12-14"
+    },
+    "mflashkv-ssd-cache-tail": {
+      "label": "为什么传完一大批数据，还要看最慢的一次？",
+      "body": "仓库把固态盘访问拆成 4 KiB 的块。应用按连接组织请求，先提交第一批，再在完成阶段收齐结果。设一批有 20 个请求，19 个 1 毫秒完成，最后一个要 20 毫秒，均值仅 1.95 毫秒。若下一步必须等整批数据齐备，它最早只能在最后一个完成时继续。这个算例说明要量什么，具体耗时需要在目标设备上测。",
+      "source": "https://github.com/MiniMax-AI/MFlashKV",
+      "reviewed": "2026-12-14"
+    },
+    "cursor-shared-agent-handoff": {
+      "label": "接手一段对话，会接手谁的账号？",
+      "body": "更新说明区分了团队持有的服务账号和每位参与者各自的授权、操作归属与计费。队友能在讨论串补一句“再检查一下导出”是一种协作能力。若下一步是批准交付，仍应记录谁发起、以哪个身份执行、按哪一版结果批准。只靠对话最后一句“好了”恢复不了这三件事。",
+      "source": "https://prod.cursor.com/changelog/multiplayer-slack",
+      "reviewed": "2026-12-14"
+    },
+    "mcu-agent-timing-alternatives": {
+      "label": "为什么把同一张框图再跑一次？",
+      "body": "MathWorks 的原案例比较了三种工厂设计，用动态仿真接续静态分析。模型里控制模式由 Stateflow 表达，物理部分由 Simscape 表达。把这种分工借到本例，轮询周期属于控制规则，数据何时到达属于外部输入。即使平均到达率完全相同，刚好错过一次轮询也会延长等待。要发现这件事，模型里必须保留时间。",
+      "source": "https://blogs.mathworks.com/simulink/2026/10/30/behavioral-models-with-agentic-ai-powered-mbse/",
+      "reviewed": "2026-12-14"
+    },
+    "minimax-m4-code-demo-acceptance": {
+      "label": "百万上下文与完成一项任务隔了几步？",
+      "body": "发布文将 2.74 万亿总参数、每个词元激活 660 亿参数和百万词元上下文列在一起。词元是模型读取材料时使用的基本片段。总参数描述模型规模，激活参数涉及处理一个片段时动用的部分，上下文限制一次能容纳多少材料。要判断生成的网页有没有真正保存表单，还得刷新页面检查输入值能否恢复，这些数字回答不了这个问题。",
+      "source": "https://www.minimax.io/blog/m4",
+      "reviewed": "2026-12-14"
+    },
+    "chronos3-review-forecast-event": {
+      "label": "预报里的一句话究竟补了什么？",
+      "body": "亚马逊文章展示了奥地利用电负荷的例子。仅看时间序列，模型按普通周一预测。补充当日是复活节周一以及前两个同类假期的负荷降幅后，它预测出低谷，作者报告该例误差下降 53%。这里同时加了日期含义和过去的幅度。若要判断哪条信息起作用，可以再做一次只加节日名称的对照。",
+      "source": "https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language",
+      "reviewed": "2026-12-14"
+    },
+    "keil-linked-irq-vector-proof": {
+      "label": "为什么写了函数，处理器还会进默认入口？",
+      "body": "CMSIS 的启动文件示例用弱别名把尚未实现的中断处理函数指向 Default_Handler。弱别名允许同名的正式定义在链接时取代它。若项目里写的是另一个拼法，两个名字可以同时存在，向量表却仍指着默认函数。查证时顺着“槽位存的地址、链接后的符号、用户函数”这条线走一遍，才能知道编译器最终交给了处理器什么。",
+      "source": "https://arm-software.github.io/CMSIS_6/latest/Core/startup_c_pg.html",
+      "reviewed": "2026-12-14"
+    },
+    "molmo3-multiview-visibility": {
+      "label": "换个角度，目标还在吗？",
+      "body": "图一里红点在螺母上，图二里螺母被挡板盖住。标出挡板中心会让坐标表看起来很完整，读者却无法区分看见和推测。保留“被遮挡”，再让可见的第三视角参与定位。",
+      "source": "https://allenai.org/blog/molmo3"
+    },
+    "gemini-interactions-turn-tool-state": {
+      "label": "工具列表为何会骗人？",
+      "body": "第一轮只允许查库存，第二轮增加补货入口。模型说出补货工具名，说明它接触到了描述。把只读身份带进第二轮，实际调用仍应被拒绝。描述改变和授权改变发生在不同地方。",
+      "source": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/"
+    },
+    "keil-target-active-gpio-handoff": {
+      "label": "两个目标用同一份代码，输出为什么不同？",
+      "body": "编译目标可以各自定义宏。甲目标选择红灯引脚，乙目标选择绿灯引脚。只读源文件会同时看到两套写法，检查当前目标展开后的代码，才能确定哪一套进入了这一版固件。",
+      "source": "https://github.com/am32-firmware/AM32/blob/c8473b8ffabfcd3b5bfcf72b4bf3048e42ab263b/Keil_Projects/Am32G431.uvprojx"
+    },
+    "qwen4-open-weights-context-budget": {
+      "label": "长文到底多占多少内存？",
+      "body": "假设每个词元要保留 8 KiB 的计算缓存，写入十万个词元就接近 781 MiB。权重完全没变，缓存还在随输入增长。这个假设值只用来演算，实际每个词元的开销取决于模型结构和精度。",
+      "source": "https://github.com/QwenLM/Qwen4"
+    },
+    "ai2-dr-tulu2-evidence-availability": {
+      "label": "怎么把检索错和总结错分开？",
+      "body": "先让模型自己找一张含退货期限的表，再把正确页直接递给它。只有第二次答对，优先查是否漏掉附件。两次都答错，就要核对是否把“收货后”读成了“发货后”。",
+      "source": "https://allenai.org/blog/dr-tulu2"
+    },
+    "segger-ozone-snapshot-known-gaps": {
+      "label": "快照空了一块，能当零读吗？",
+      "body": "快照只记录了地址 0 到 31，报错描述却要查第 40 个字节。查看器里一排零也可能只是缺省显示。先画出实际采集区间，再把缺失位置标为未知，避免凭空推导出变量被清空。",
+      "source": "https://blog.segger.com/ai-assisted-development-at-segger/"
+    },
+    "gemini4-live-translate-correction-latency": {
+      "label": "哪一秒的译文可以拿去执行？",
+      "body": "说话人先说“发给甲”，停顿后补充“改成乙”。第一句译得再快也只能算暂定结果。记录原话结束、译文修正和真正发出三个时刻，才能分清听懂得慢和动作发得早。",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"
+    },
+    "seed-audio15-stem-recut-check": {
+      "label": "为什么剪掉两秒就能验收分轨？",
+      "body": "把镜头中段缩短两秒，要求背景音乐连续、关门声仍落在碰门框那一帧。若只能把整段声音一起前移，音乐也会跳。能分别移动关门声和音乐，才说明两条轨道可独立编辑。",
+      "source": "https://seed.bytedance.com/en/blog/introducing-seed-audio-1-5-audio-creation-for-professional-production"
+    },
+    "google-agent-eval-plan-versus-trace": {
+      "label": "计划里的“检查过”怎么核实？",
+      "body": "计划写着核对三份清单，执行记录却只有甲、乙两次读取。即使总结包含丙的结果，也要追问丙的数据从哪里来。补上文件版本和读取返回值，才能把计划与实际动作连起来。",
+      "source": "https://cloud.google.com/blog/topics/developers-practitioners/four-eval-engineering-lessons?hl=en"
+    },
+    "synapsio-hil-prewrite-pin-assertion": {
+      "label": "什么叫一条可测的断言？",
+      "body": "把“反应及时”改写成“按键稳定后 5 毫秒内输出变高”。输入在第 12 毫秒稳定，输出在第 18 毫秒翻转，延迟为 6 毫秒。即使日志写了成功，这条规则仍给出失败。",
+      "source": "https://betterdevices.io/case-studies/synapsio-gateway-hil-validation/"
+    },
+    "ming-image02-layer-alpha-check": {
+      "label": "透明边缘怎么查？",
+      "body": "透明度决定背景能透出多少。把同一张抠图先铺在白底，再换成黑底。只在黑底显出的白边，提示边缘颜色可能混入旧背景。还要移动主体，检查原位置是否留有影子。",
+      "source": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer"
+    },
+    "amazon-ergo-benchmark-medium": {
+      "label": "两个分数可以直接相减吗？",
+      "body": "同一道选择题，甲直接读文字，乙得先看截图辨认选项。乙错一题可能源于图中文字太小。先把两边都换成文字重测，再谈推理差距，才能区分输入形式带来的误差。",
+      "source": "https://www.aboutamazon.com/amazon-ergo"
+    },
+    "claude-projects-beta-revision-handoff": {
+      "label": "分支协作为什么要报版本号？",
+      "body": "甲依照第二版把单位改成毫秒，乙按第一版继续写秒。两人各自的检查都会通过，合并后数值却相差千倍。交接时把版本号和一个带单位的输入输出样例放在一起。",
+      "source": "https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise"
+    },
+    "granite-docling-v2-table-column-link": {
+      "label": "文字都识别对了，数值还会错吗？",
+      "body": "把“最小 8、典型空白、最大 12”挤成连续两个数，第二个就可能落到典型值列。保留空单元格和原始列号，再回看单位、脚注与表头，才能恢复这两个数各自的含义。",
+      "source": "https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models"
+    },
+    "tramuntana-rp2350-evidence-timeline": {
+      "label": "日志顺序为什么会颠倒？",
+      "body": "引脚在第 3 毫秒翻转，串口第 4 毫秒才打印“准备开始”。打印可能排过队。用两个设备都能捕获的同一边沿对时，再比较各事件的相对间隔，别拿打印到达顺序替代执行顺序。",
+      "source": "https://github.com/controlpaths/tramuntana/tree/d5e2f4b5e8e59954ec42692fd7306bf241d8b6ee"
+    },
+    "stepfun-step5-matched-task-cost": {
+      "label": "哪一个模型真的省钱？",
+      "body": "假设甲每次花 2 元，10 次有 5 次合格，每个合格结果平均花 4 元。乙每次花 3 元，10 次都合格，均摊只有 3 元。把失败重试和复查工时也记上，才接近实际交付成本。",
+      "source": "https://www.stepfun.com/step-5"
+    },
+    "capcut-london-pilot-provenance": {
+      "label": "检测到来源，能说明画面真实吗？",
+      "body": "一张真实街景加了自动生成的字幕，另一张合成街景也加了字幕。即使两份都能检出编辑痕迹，也不能仅凭这一点判定街景真假。还要找原始素材和对应的编辑记录。",
+      "source": "https://www.bytedance.com/newsroom/capcut-world-london"
+    },
+    "gemini-25-dec1-routing-contract": {
+      "label": "旧名称还能用，怎么确认服务变没变？",
+      "body": "把名称当成通讯录里的联系人。拨号成功说明能接通，号码却可能已更新。保留请求时填写的名称、响应里给出的实际型号和固定样例结果，缺少实际型号就把路由写成未确认。",
+      "source": "https://aistudio.google.com/docs/changelog#12-01-2026"
+    },
+    "claude-bedrock-agent-session-boundaries": {
+      "label": "谁能读取文件，谁又能改它？",
+      "body": "假设一套服务允许建立会话，工作区只开放读权限。会话创建成功后能读出报表，保存更改仍可能被拒绝。按建立会话、读取、写回拆开观察，才能找到限制落在哪一步。",
+      "source": "https://platform.claude.com/docs/en/release-notes/overview#december-1-2026"
+    },
+    "trace32-ai-trace-vs-hypothesis": {
+      "label": "程序停在这里，故障就发生在这里吗？",
+      "body": "暂停时看到任务一直等标志，只能说明此刻没有通过条件。要区分生产者从未置位和另一任务提前清掉，得回看标志的写入历史。一张静态截图无法给出这段先后关系。",
+      "source": "https://www.lauterbach.com/press-releases/lauterbach-redefines-embedded-development-with-trace32-ai"
+    },
+    "mistral-clipstral-media-index-evidence": {
+      "label": "搜不到一帧，是模型没懂吗？",
+      "body": "每秒只取第一个画面建索引，提示灯在第 0.4 到 0.6 秒亮起。索引里根本没有亮灯画面。先确认目标帧进入了候选库，再用相同检索语句比较排序效果。",
+      "source": "https://mistral.ai/news/mistral-multimodal-embed/"
+    },
+    "anthropic-frontier-pacing-three-clocks": {
+      "label": "两个倒计时可以从同一天算吗？",
+      "body": "从提交方案起等两周，与从评审结束起观察六周，对应两个起点。若评审发生在第十天，两段时间还会重叠。把起止事件先标在日历上，再决定哪些天真正影响总工期。",
+      "source": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2"
+    },
+    "sensenova-roborsi-27b-harness-ablation": {
+      "label": "换了模型还是换了做题条件？",
+      "body": "称固定其他因素、只拿掉一个组成部分再比较的做法为消融实验。先保持模型不变，只换执行框架。再固定新框架换模型。两项一起换只看到总差值，分不出谁贡献了多少。",
+      "source": "https://github.com/OpenSenseNova/SenseNova-RoboRSI"
+    },
+    "asana-meeting-links-audience-intersection": {
+      "label": "会议纪要人人可见，附件呢？",
+      "body": "纪要发给甲、乙、丙，报价附件仅甲乙获准查看。把报价数字复制进纪要会绕开附件自己的限制。先计算能看到原材料的读者范围，再决定共享摘要里能放哪些信息。",
+      "source": "https://asana.com/inside-asana/connect-meeting-summaries-work-graph"
+    },
+    "ti-am13x-migration-report-evidence-gates": {
+      "label": "移植报告完成到哪一步？",
+      "body": "开发板和自制板用同一颗芯片，晶振却分别为 8 和 12 MHz。即使两套工程都能编译，照搬分频配置也可能改变计时。把板号、时钟来源和实测输出频率放到同一行复查。",
+      "source": "https://www.ti.com/lit/pdf/sdaa601#page=9"
+    },
+    "claude-nov30-model-option-retirement": {
+      "label": "为什么删掉参数还报错？",
+      "body": "把服务看成“先找型号，再读选项”。型号仍在而旧选项被取消时，删除该选项可能恢复请求。型号已经下线时，必须另选目标并重新核对行为。两种错误需要不同的复测输入。",
+      "source": "https://platform.claude.com/docs/en/release-notes/overview#november-30-2026"
+    },
+    "minimax-h3-family-preview-production": {
+      "label": "预览视频通过，成片还要看什么？",
+      "body": "低分辨率预览先检查镜头有没有绕到主体背面。高分辨率成片则要再看商品标签的小字和边缘是否抖动。先后两次的检查目标不同，预览通过只能节省选镜头的返工。",
+      "source": "https://www.minimax.io/blog/minimax-h3-family"
+    },
+    "gpt62-chat-rollout-image-constraints": {
+      "label": "是没看见，还是没遵守？",
+      "body": "图片中有红、蓝两个按钮，要求只描述蓝色。先让模型列出两者的位置，再问受限制的问题。第一步能指出蓝色，第二步却连红色一起写出，说明要优先排查约束执行。",
+      "source": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+    },
+    "geisel-shared-lock-real-time-review": {
+      "label": "后台线程怎么拖慢前台？",
+      "body": "后台拿到共享锁后读取数据，前台虽有更高优先级，也得等同一把锁释放。若后台在锁内等了 6 毫秒，前台只需计算 1 毫秒也可能错过 5 毫秒期限。计时要覆盖等待阶段。",
+      "source": "https://geisel.software/blog/six-months-coding-with-ai-embedded-systems/"
+    },
+    "hunyuan-3d36-mesh-texture-budget": {
+      "label": "降低面数，文件就一定小吗？",
+      "body": "三维网格决定轮廓，贴图记录表面颜色等细节。假设一张 4096×4096 的图每像素占四字节，未压缩就需 64 MiB。模型面数减半，这张图占用仍不变。分别测几何和贴图预算更有用。",
+      "source": "https://developer.cloud.tencent.com/article/2795594"
+    },
+    "skills-mcp-static-manifest-acceptance": {
+      "label": "旧测试通过，还要检查更新清单吗？",
+      "body": "某个技能原本只有一份写作说明，新版多了辅助脚本。旧题仍能输出正确报告，却没有覆盖新增脚本。先列出新增、删去和改过的文件，再决定是否需要补测试。",
+      "source": "https://claude.com/resources/articles/skills-over-mcp-tasks-and-more"
+    },
+    "hf-qwen-harness-adapter-paired-evaluation": {
+      "label": "适配器为什么影响同一模型？",
+      "body": "工具期望“文件名”和“行号”分成两个字段，模型却输出一段文字。适配器负责在两种格式之间转换。比较新旧工具时保留模型原始输出和实际送入的参数，就能发现问题是否出在转换过程。",
+      "source": "https://huggingface.co/blog/harness-adapters-at-scale"
+    },
+    "github-pr-event-head-check-reconciliation": {
+      "label": "绿色标记到底属于哪次提交？",
+      "body": "上午提交甲通过，下午又追加乙，旧检查的完成消息这时才到。若只看分支名称，容易把甲的绿色标记贴给乙。用具体提交编号关联检查结果，乙没有记录时应显示仍待验证。",
+      "source": "https://github.blog/changelog/2026-11-18-wait-for-pull-request-events-with-github-cli/"
+    },
+    "phoenix-bench-signal-path-dual-test-gate": {
+      "label": "新用例修好了，旧路径呢？",
+      "body": "假设选择开关为零时输出甲，为一时输出乙。把输出固定成乙能修好第二条，却会破坏第一条。把两个输入设成相反电平，再分别切换选择位，才能看见究竟是哪条路径生效。",
+      "source": "https://arxiv.org/abs/2605.15226v2"
+    },
+    "tencent-hymt3-translation-invariants": {
+      "label": "流畅的一句译文怎么会让程序报错？",
+      "body": "模板原样保留 {count}，运行时会把它替换成数量。若译文把它改成 {数量}，人读得懂，程序却找不到对应字段。先比较占位符集合，再填入一个真实数字预览最终句子。",
+      "source": "https://github.com/Tencent-Hunyuan/Hy-MT3"
+    },
+    "corellium-ecu-binary-evidence-gate": {
+      "label": "同一个程序，为什么还需要实物复测？",
+      "body": "虚拟板上保存固件和一组输入，就能反复重现错误，便于比较修复前后。若问题依赖真实传感器的上电抖动，而模型给的是理想稳定电平，重放通过也无法排除现场故障。",
+      "source": "https://aws.amazon.com/blogs/industries/ai-enabled-ecu-validation-on-aws-using-corellium-atlas-virtual-ecus/"
+    },
+    "claude-artifacts-desktop-permission-check": {
+      "label": "桌面应用第一次打开，怎样判断需要什么权限？",
+      "body": "先给一段手工输入的示例数据，让它算总数。只有开始从文件导入时才涉及读文件。把计算和导入拆开验证，某项权限被拒绝时，就知道哪些功能仍应可用。",
+      "source": "https://claude.com/resources/articles/install-as-app"
+    },
+    "gemini-api-file-slicing-evidence-coverage": {
+      "label": "只上传这一页，结论为什么缺了条件？",
+      "body": "第 3 页列出最大 12，第 2 页表头写着单位是毫秒，第 4 页才有适用温度。按页截取虽然节省输入，却可能把一个参数拆成三段。把每个条件的页号也跟数值一起保留。",
+      "source": "https://blog.google/innovation-and-ai/technology/developers-tools/file-slicing-controls/"
+    },
+    "tencent-wepm-resident-memory-acceptance": {
+      "label": "记住偏好与执行决定隔了几步？",
+      "body": "假设你平时喜欢短回答，这次要求详细推导。系统可能正确取回旧偏好，却错误地让它盖过新指令。检查时分别记录检索出的材料、最终采用的条件和生成的内容。",
+      "source": "https://arxiv.org/abs/2611.27365v2"
+    },
+    "revolut-self-hosted-coding-throughput-delivery": {
+      "label": "同一张显卡，怎么知道该先优化什么？",
+      "body": "一个任务排队 40 秒、模型计算 10 秒。计算提速一倍只能把总等待缩短到 45 秒。若排队缩短到 10 秒，即使计算不变也只需 20 秒。先把各段时间拆出来再选优化目标。",
+      "source": "https://ai.engineer/nyc/2026/talks/revolut"
+    },
+    "glm54-loop-layers-time-to-result": {
+      "label": "参数重复使用，为什么还需要时间？",
+      "body": "把同一个计算模块连续执行三次，只要保存一套参数，计算却依然要跑三遍。比较不同配置时，同时记录启动等待、处理输入和生成答案所用时间，才能判断用户是否真的更早拿到结果。",
+      "source": "https://z.ai/blog/glm-5.4"
+    },
+    "openai-perplexity-comparable-measurement": {
+      "label": "困惑度低，为什么答案还是会错？",
+      "body": "困惑度描述模型预测后续文字有多意外。若测试材料里总是同一份表头，模型很容易猜到下一词。具体数值能否答对还要单独考。分词方法不同，连被预测的基本单位都会不同。",
+      "source": "https://openai.com/index/perplexity-and-intelligence/"
+    },
+    "espressif-ide-migration-build-debug-evidence": {
+      "label": "换开发环境后，怎样知道调试器连对了？",
+      "body": "旧工程和新工程都能生成文件，调试器却可能仍加载旧文件。只在新版本加入一个可辨认的常量，对照输出文件与调试窗口，确认两边看到同一值，再继续排查断点。",
+      "source": "https://developer.espressif.com/blog/2026/11/espressif-ide-v450-maintenance-mode/"
+    },
+    "qwen-audio-live-delegation-current-intent": {
+      "label": "语音助理说“办好了”，怎么核实？",
+      "body": "用户先说预约周三，随后改为周四。执行工具若返回周三的记录，语音层即使准确复述最后一句也不能宣布完成。先比较最终意图与操作回执，再决定如何播报。",
+      "source": "https://docs.bailian.console.aliyun.com/zh/model-studio/newly-released-models"
+    },
+    "gemini-mac-background-app-boundaries": {
+      "label": "后台改好了表格，算已经提交吗？",
+      "body": "界面中数字已变，可能仍停在本地草稿。刷新后再看远端记录或版本号，才能区分“填入单元格”和“完成保存”。需要批准的提交，在拿到确认前应停在预览。",
+      "source": "https://blog.google/innovation-and-ai/products/gemini-app/computer-use-mac/"
+    },
+    "openai-research-agent-sample-first": {
+      "label": "样件应该挑最容易的一条吗？",
+      "body": "一百张单据里有九十张普通票和十张退款票。只验一张普通票，发现不了退款被当成收入。先各取一张代表数据，算出净额，确认两张单据在结果里方向相反，再考虑批量。",
+      "source": "https://openai.com/index/research-acceleration-jagged-frontier/"
+    },
+    "mka-mcu-timing-figure-evidence": {
+      "label": "缺刻度的时序图还能读出什么？",
+      "body": "图里片选先变低，随后出现时钟边沿，这个先后关系可能看得清。若横轴比例缺失，两者相隔十个像素也换算不出纳秒。同一段波形放大两倍，像素距离会变，物理时间不会变。",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/multimodal-knowledge-agent-benchmark/"
+    },
+    "seedrealtime-1-api-playback-cancel": {
+      "label": "服务端停了，耳机为什么还在响？",
+      "body": "网络可能已经送来一小段声音，播放端还在排队。取消后分别记录最后一块数据抵达的时刻和扬声器真正安静的时刻。后半段延迟提示要检查本地播放队列。",
+      "source": "https://seed.bytedance.com/zh/SeedRealtime"
+    },
+    "kyutai-aura-avatar-throughput-latency": {
+      "label": "每秒出二十帧，首帧等多久？",
+      "body": "一种程序先等两秒，再连续输出画面。另一种马上给出第一帧，之后以同样速度播放。稳定阶段帧率一样，开口体验却差两秒。用输入第一段声音到首张可见画面的间隔单独衡量。",
+      "source": "https://kyutai.org/blog/2026-11-20-aura/"
+    },
+    "gpt-live-webrtc-standby-ledger": {
+      "label": "总用量为何不能倒推出每段单价？",
+      "body": "一次会话前半待机、后半交谈，账单只有合计 9 个单位。待机 2 加交谈 7 和待机 4 加交谈 5 都吻合。增加一轮纯待机对照，再核对计量规则，才能减少可能的解释。",
+      "source": "https://developers.openai.com/api/docs/changelog"
+    },
+    "stm32n6-autoiq-isp-lighting-holdout": {
+      "label": "平均一样，哪一种照明变差了？",
+      "body": "明暗各测十张。旧版分别认出八张，新版分别认出十张和六张。总数仍为十六张，暗处却多漏了两张。分环境保留没参与调参的照片，才看得到这次退步。",
+      "source": "https://blog.st.com/autoiq-ai-emmertra/"
+    },
+    "tencent-wemm-video-soundtrack-controls": {
+      "label": "模型真的在听吗？",
+      "body": "让两个片段共用画面，把提示音从第 2 秒移到第 5 秒。若答案始终说第 2 秒，可能只是顺着画面猜。再保留声音、遮住画面，检查回答是否跟着声音移动。",
+      "source": "https://arxiv.org/abs/2611.26409v1"
+    },
+    "anthropic-ipo-closing-three-money-scopes": {
+      "label": "为什么两笔金额都有道理？",
+      "body": "假设新发 80 股，老股东另售 20 股，每股 10 元。总成交额是 1000 元，公司新增的毛收入只有 800 元。原文中先找“谁在卖”和“钱归谁”，再核对是否扣过费用。",
+      "source": "https://www.anthropic.com/news/ipo-close"
+    },
+    "excel-copilot-range-change-reconciliation": {
+      "label": "怎样让一笔小订单验出公式错位？",
+      "body": "给相邻两行分别填数量 2 和 7、单价 10 和 3。结果应为 20 和 21。若第二行也引用上一行单价，就会出现 70。两行用相同单价时，这个错误很容易被掩盖。",
+      "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/release-notes"
+    },
+    "zephyr45-mcp-readonly-snapshot-freshness": {
+      "label": "序号更小，数据反而更新？",
+      "body": "第一次启动的快照编号 800，设备重启后从 1 开始。只挑最大序号会拿到旧状态。先按启动标识分组，再比较组内时间和序号，才能认出重启后的新样本。",
+      "source": "https://www.nxp.com/company/about-nxp/smarter-world-blog/BL-NXP-ZEPHYR-45-CONTRIBUTIONS"
+    },
+    "hy4-open-weights-checkpoint-role-contract": {
+      "label": "下载名称里的三个词分别管什么？",
+      "body": "底座与指令版描述训练阶段，FP8 描述部分数值的表示精度。比较两份文件时，若训练阶段和精度都变了，即使效果有差距也不能全归到低精度计算。",
+      "source": "https://x.com/TencentHunyuan/status/2123625549147070538"
+    },
+    "apple-depth-pro2-static-target-three-metrics": {
+      "label": "测得很稳，距离就对吗？",
+      "body": "把平板固定在 1 米处，连续十帧都报告 1.1 米。画面几乎不抖，却有 10 厘米系统偏差。再移到两块板交界处，观察是否出现原本不存在的中间距离。",
+      "source": "https://machinelearning.apple.com/research/depth-pro-2-monocular"
+    },
+    "runway-request-tags-credit-reconciliation": {
+      "label": "标签加起来为什么超过总账？",
+      "body": "同一笔 8 积分同时标为“片头”和“客户甲”。按两个标签分别汇总都应看到 8，算总额却只能计一次。先按请求编号去重，再按标签分组。",
+      "source": "https://docs.dev.runwayml.com/changelog/"
+    },
+    "phai-a1-long-context-vram-budget": {
+      "label": "短输入跑通后，长文为什么还会溢出？",
+      "body": "假设模型装入后显存余下 3 GiB，短文缓存占 1 GiB，换成长文后需要 4 GiB。即使参数没变化，额外状态也能挤爆显存。测试要逐档拉长输入。",
+      "source": "https://www.aseangazette.com/newswires/media-outreach/2026/11/18/phancy-launches-phai-a1-language-model-and-phai-m1-video-generation-model/131216/"
+    },
+    "genie4-api-stream-session-accounting": {
+      "label": "播放了十秒，就生成了十秒吗？",
+      "body": "若前六秒循环播放两遍，观众看了十二秒，独立画面只有六秒。再记录操作后等了多久才出现第一帧，便能把播放、生成和响应三个时间分开。",
+      "source": "https://blog.google/innovation-and-ai/technology/developers-tools/genie-4-in-gemini-api/"
+    },
+    "gemini-tool-retrieval-selection-gate": {
+      "label": "工具没起作用，应该先查哪里？",
+      "body": "查询库存时，候选列表里出现了查价工具。先看库存工具有没有被检索出来，再看模型选了谁、送了哪些参数。候选里压根没有它，改参数格式也没用。",
+      "source": "https://aistudio.google.com/docs/changelog#11-19-2026"
+    },
+    "ni-nigel-teststand-module-binding-check": {
+      "label": "同一个读数，单位一换差多少？",
+      "body": "规格用毫伏，测量模块返回伏。0.25 V 等于 250 mV，直接拿 0.25 去比较 200 mV 下限会误判。比较前还要确认探头接的是规格指定测点。",
+      "source": "https://www.ni.com/docs/en-US/bundle/teststand/page/import-specs-nigel.html"
+    },
+    "rs-mxo-scope-state-replay-check": {
+      "label": "为什么同一测量脚本在隔天失效？",
+      "body": "第一天手工设了触发电平，脚本只负责读数。第二天恢复默认设置后，同样的输入可能触发不了。先在已知初始状态重放，才能发现脚本借用了哪些残留设置。",
+      "source": "https://www.rohde-schwarz.com/us/about-us/news-press/all-news/rohde-schwarz-introduces-mxo-ai-connect-for-ai-assisted-oscilloscope-workflows_229356-1709313.html?change_c=US"
+    },
+    "gemini4-neon-midtask-revision-sync": {
+      "label": "有一个分支没收到更正怎么办？",
+      "body": "任务从含税价改为未税价。即使汇总页已改，计算分支仍可能沿用旧规则。给每份输出附上规则版本和一笔已知含税订单，合并前逐项复算。",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/"
+    },
+    "openai-chip-throughput-feature-budget": {
+      "label": "少一半时钟周期，速度就翻倍吗？",
+      "body": "旧设计用 100 周期、时钟 100 MHz，耗时 1 微秒。新设计只用 60 周期，时钟降至 50 MHz 后反而要 1.2 微秒。先把周期换算成时间。",
+      "source": "https://openai.com/index/advancing-chip-design-with-our-models/"
+    },
+    "duo-v1-causal-input-publication-clock": {
+      "label": "听见改口与播出改口隔了多远？",
+      "body": "原话第 2 秒才说“别发”，设备第 1 秒已经开始执行。回放完整录音能听懂纠正，不代表第 1 秒可以预知。逐段对齐当时可用输入与已发动作。",
+      "source": "https://github.com/inclusionAI/Duo"
+    },
+    "polyspace-justification-not-fix-review": {
+      "label": "警告消失，问题解决了吗？",
+      "body": "静态检查标出数组下标可能越界。若理由写“上游已限制”，应找到实际限制位置和所有入口。只在某个入口检查过，就无法替另一条路径提供依据。",
+      "source": "https://www.mathworks.com/help/codeprover/ug/review-polyspace-code-prover-results-using-polyspace-copilot.html"
+    },
+    "amd-ross-hls-stage-evidence": {
+      "label": "为什么仿真正确还可能赶不上时钟？",
+      "body": "高级综合会把程序变成硬件结构。功能仿真先确认结果对不对，布线后还要看信号多久能到。两次计算结果完全相同，也可能因为线路太长赶不上时钟。",
+      "source": "https://github.com/Xilinx/ross-ai-assistant/releases/tag/2026.10.1"
+    },
+    "gpt62-template-editable-acceptance": {
+      "label": "一页幻灯片要怎么试着接手？",
+      "body": "把标题改长一倍，再把图表中一项从 8 改成 12。若只能在整张图片上盖字，就没有交付可独立编辑的标题和数据。保存后重新打开再确认一次。",
+      "source": "https://openai.com/index/introducing-gpt-6-2-astra-sol/"
+    },
+    "gemini-tasks-partial-completion-ledger": {
+      "label": "任务中断了，重试从哪一步开始？",
+      "body": "三封邮件里两封有发送回执，一封只留下草稿。逐封标明已确认、待发送或状态未知。整批重跑可能重复发送，直接跳过又可能漏掉最后一封。",
+      "source": "https://blog.google/innovation-and-ai/products/gemini-app/tasks-in-gemini-free-new-features/"
+    },
+    "openpangu21-service-tool-argument-migration": {
+      "label": "接口返回成功，业务条件也对吗？",
+      "body": "旧工具接收天数，新工具接收小时。数字 7 都能通过类型检查，实际期限却从一周变成七小时。迁移时同时比较参数名称、单位和最终到期时间。",
+      "source": "https://support.huaweicloud.com/bulletin-maas/bulletin-maas-0001.html"
+    },
+    "mai-image27-reference-conflict-review": {
+      "label": "三张参考图谁说了算？",
+      "body": "甲给颜色，乙给构图，丙给人物姿势。若甲乙背景颜色相反，先写明仅采用甲的颜色。成片颜色错时就能回查对应输入，避免笼统地重做所有部分。",
+      "source": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/from-model-choice-to-your-durable-advantage-build-ai-that-keeps-improving/4573609"
+    },
+    "claude-desktop-release-channel-no-rollback": {
+      "label": "换回稳定通道，为什么界面还没变？",
+      "body": "更新通道决定下次去哪里找版本，已安装版本另有编号。把两者分别记下，等后续匹配的更新到来再核对。只改通道，不能证明当前程序已被替换。",
+      "source": "https://support.claude.com/en/articles/12138966-release-notes"
+    },
+    "doordash-profile-missing-zero-contract": {
+      "label": "空格为什么会改掉平均值？",
+      "body": "三个读数为 6、空白、12。只统计测到的两次，均值是 9。把空白补成零，分母变成三，均值就成了 6。先问缺值代表什么，再决定分母。",
+      "source": "https://careersatdoordash.com/blog/2026-summer-engineering-intern-projects-part-one/"
+    },
+    "lauterbach-multicore-dram-init-evidence": {
+      "label": "读不出内存，为什么先查启动顺序？",
+      "body": "测试程序刚开始读外部存储，初始化任务还没发出完成信号。先把时钟配置、控制器就绪、首次读取标在时间轴上。首次读取太早时，先查谁应当等待谁。",
+      "source": "https://www.lauterbach.com/press-releases/lauterbach-redefines-embedded-development-with-trace32-ai"
+    },
+    "silabs-reusable-board-bsp-contract": {
+      "label": "开发板上能跑，换板后先看哪一处？",
+      "body": "同一个串口在开发板接到排针，在自制板可能经过收发器。把芯片引脚、网络名、外接器件和使能条件写成一行，以后改板就能逐行核对。",
+      "source": "https://docs.silabs.com/simplicity-ai-sdk/1.1.0/simplicity-ai-sdk-custom-hardware/"
+    },
+    "qwen4-max-formal-multimodal-contract": {
+      "label": "多模态一起输入，如何知道模型用了什么？",
+      "body": "把屏幕写成“未完成”，旁白说“完成了”。合格回答要分别交代画面和声音的依据，再指出冲突。若两者恰好一致，就难以看出它是否只读了字幕。",
+      "source": "https://docs.bailian.console.aliyun.com/zh/model-studio/newly-released-models"
+    },
+    "hy4-flash-tokenhub-comparable-task": {
+      "label": "一样的输入上限，能找到同一个数字吗？",
+      "body": "把关键数值分别放在同一份长文的开头、中间和末尾，其他条件保持一致。三次都能提交，只证明长度允许。逐个核对数字和页码，才看得出查找效果。",
+      "source": "https://cloud.tencent.com/document/product/1823/130675"
+    },
+    "gemini-history-training-separate-controls": {
+      "label": "历史记录能说明训练用途吗？",
+      "body": "历史列表回答的是用户以后能否重新打开这段内容。资料是否允许用于训练，要单独读对应设置及其适用范围。看到记录还在，不能反推另一项设置是否生效。",
+      "source": "https://blog.google/innovation-and-ai/products/gemini-app/updated-controls/"
+    },
+    "copilot-nov16-retirement-client-policy": {
+      "label": "别人菜单里有，我这里为什么没有？",
+      "body": "把账号所属组织、编辑器入口和实际模型名称分别列出。换入口后名称出现，提示可能是入口差异。若同入口换账号才出现，再核对账号资格与管理配置。",
+      "source": "https://github.blog/changelog/2026-11-16-github-copilot-models-deprecated-on-november-16-2026/"
+    },
+    "gemini-notebook-interactive-sites-sanity-check": {
+      "label": "互动图表的第一组答案从哪来？",
+      "body": "把单价设为 4，数量设为 3，再把数量拖到零。总价应从 12 变成 0。输入零时若界面仍显示 12，可能把零当成了空输入。手算能防止图表自己证明自己。",
+      "source": "https://blog.google/innovation-and-ai/products/gemini-notebook/interactive-sites/"
+    },
+    "ibm-spyre-ai-port-bounded-adapters": {
+      "label": "硬件后端到底接在哪一层？",
+      "body": "上层要求两个向量相加，后端负责把操作变成特定芯片能执行的指令。先用很小的向量手算，再对比参考程序与新后端。错位时同时核查数据排列。",
+      "source": "https://pytorch.org/blog/integrating-sglang-into-spyre-in-under-a-week-with-ai/"
+    },
+    "arm-cmsis-assistant-target-map-evidence": {
+      "label": "为什么同一行代码会有两份内存答案？",
+      "body": "调试版保留了检查逻辑，发布版可能优化掉临时变量。先对照所选目标和最终映射文件的生成时间，确认读的是同一次构建，再问某个对象占了多少空间。",
+      "source": "https://learn.arm.com/install-guides/cmsis-developer-assistant/"
+    },
+    "seedance25-draft-final-render-ledger": {
+      "label": "样片里选定的设置哪些能留下？",
+      "body": "把样片的画幅、时长和参考图分别记下，提交成片前重新读取实际参数。若竖屏样片变成横屏成片，先查画幅是否被继承，再分析画面内容变化。",
+      "source": "https://docs.volcengine.com/docs/ark/seedance-2-5?lang=zh"
+    },
+    "chatgpt-wallet-approval-and-order": {
+      "label": "付款页面跳回后，订单算成立了吗？",
+      "body": "按钮确认只是用户同意这一步。模拟一笔付款已返回、商家订单仍待确认的记录。先查订单编号对应的状态，再决定是否需要补操作，避免把等待当成失败。",
+      "source": "https://openai.com/index/introducing-chatgpt-wallet/"
+    },
+    "deepseek-chatbot-blocks-backup-boundary": {
+      "label": "恢复一段会话，怎样检验上下文还在？",
+      "body": "第一轮说明“金额单位是万元”，第二轮只给数值 7。恢复后再问折合多少元。能还原 70000，才说明这条线上保留了用来解释数字的条件。",
+      "source": "https://api-docs.deepseek.com/zh-cn/updates/"
+    },
+    "gemini4-hydrogen-rapid-debugging": {
+      "label": "改单行更快，为什么总时间变长了？",
+      "body": "甲一次生成花 5 秒，返工三次，总计 20 秒。乙一次 12 秒就通过。把返工也算进从提出要求到通过检查的时间，再判断哪种方式更适合短任务。",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/"
+    },
+    "pan2-tabletop-continuity-denominator": {
+      "label": "杯子暂时离开镜头，怎么判断它还是原来那只？",
+      "body": "先在杯柄旁做一个可辨认的小标记，再让它离开画面几秒。回来时检查标记位置、朝向和杯中水位。仅凭杯子颜色相同，还不足以判断状态连续。",
+      "source": "https://ifm.ai/pan2/press-release/"
+    },
+    "meta-predictive-test-selection-shadow": {
+      "label": "测试越少越快，代价怎么算？",
+      "body": "把上月已知的三个错误放回历史版本。若优先执行的十项测试只抓到两个，就保留全量复测，记录漏掉的那项多久才会暴露。排序与删减要分开评价。",
+      "source": "https://engineering.fb.com/2018/11/21/developer-tools/predictive-test-selection/"
+    },
+    "qwen4-preview-expiry-migration": {
+      "label": "限时预览结束，哪些东西还拿得走？",
+      "body": "先保留输入样本、输出格式和手算答案，再挑另一个后端重放。这样即使预览入口消失，仍能判断替代服务从哪一道题开始给出不同结果。",
+      "source": "https://help.aliyun.com/en/model-studio/qwen4-max-preview"
+    },
+    "openai-control-room-stop-scope": {
+      "label": "按了停止，怎样知道任务真的停下？",
+      "body": "只看前台按钮变灰，无法判断已排队的工作还有多少。用无副作用的计数任务演示，分别记下请求停止、最后一次计数和最终确认时间，检查差值。",
+      "source": "https://openai.com/index/control-room/"
+    },
+    "claude-interactive-tools-save-review": {
+      "label": "改动在眼前，为什么还要重新打开？",
+      "body": "预览窗口可能只显示尚未保存的临时结果。把标题改成一个独特短语，保存后从原路径重新打开文件。若标题仍旧，说明这次操作还没有写到最终交付物。",
+      "source": "https://claude.com/resources/articles/interactive-connectors-full-tool"
+    },
+    "ti-ccstudio-migration-context-persistence": {
+      "label": "换一块板，哪条说明应该留下？",
+      "body": "“生成后必须核对构建结果”可以继续使用。“本次使用某型号开发板”只属于当前工作。把两条分别存放，切换目标再检查一次，避免沿用上一块板的配置。",
+      "source": "https://www.ti.com/en-us/about-ti/newsroom/news-releases/2026/2026-11-10-ti-redefines-embedded-development-with-agentic-ai-in-its-ccstudio-ecosystem-empowering-engineers-to-accelerate-innovation"
+    },
+    "alphagenome2-cell-condition-research": {
+      "label": "同一个预测值，可以放到别的环境里解释吗？",
+      "body": "把报告想成按不同环境分列的表格。引用一格结果时，同时保留它所在的列名和不确定性。若另一列没有数据，就把它标成未知，避免把一个条件下的预测当作普遍结论。",
+      "source": "https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/"
+    },
+    "minimax-h3-image-retry-billing-receipt": {
+      "label": "等待超时，能直接再点一次吗？",
+      "body": "请求送达后页面断开，后台可能仍在生成。用原任务编号检查状态。若已有成品，直接取回。若状态未知，先保留这个编号，重复提交可能制造两份结果。",
+      "source": "https://www.minimax.io/blog/minimax-h3-image"
+    },
+    "gemini4-carbon-ga-thinking-output-budget": {
+      "label": "同样长的回答，代价也一样吗？",
+      "body": "假设两个任务都输出 200 个词元，一个内部多用 300 个，另一个多用 900 个。先把服务报告的各类用量分别记下，再按适用的计费说明核算。",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/"
+    },
+    "claude-data-certified-query-sharing-access": {
+      "label": "查询模板被认可，结果人人都能看吗？",
+      "body": "同一条汇总查询面向两家门店，需要按各自授权限制范围。用两套虚构门店数据核对各自总额，避免只验查询能执行，却没发现结果跨了门店。",
+      "source": "https://claude.com/resources/articles/sheets-whiteboards-data"
+    },
+    "chatgpt-business-agent-representation-source-boundary": {
+      "label": "商家说“这是最佳选择”，比较范围有多大？",
+      "body": "先列出回答覆盖了哪家店、哪些商品和哪天的价格。若只比较本店在售的三款，最多说明三款中的选择。还缺其他商家和相同规格的对照。",
+      "source": "https://openai.com/index/introducing-businesses-chatgpt/"
+    },
+    "coop-translator-markdown-boundary-review": {
+      "label": "技术文档翻译后，示例还连得上吗？",
+      "body": "把一条安装命令和下一条输出示例配成一组。翻译后若说明文字换了位置，读者可能把错误提示当成成功结果。逐组核对代码、说明和人工修订。",
+      "source": "https://github.com/Azure/co-op-translator/releases/tag/v0.23.3"
+    },
+    "claude-fable52-preserved-thinking-contract": {
+      "label": "长任务换模型后，怎么发现漏了一条旧要求？",
+      "body": "原会话第一轮规定“结果保留两位小数”。升级后在新分支重新处理一个整数，查看是否仍显示 2.00。保留原会话，才能比较变动发生在哪里。",
+      "source": "https://www.anthropic.com/claude-fable-and-mythos-5-2"
+    },
+    "qwen-office20-collaboration-permission-map": {
+      "label": "移除了团队成员，资料还共享吗？",
+      "body": "成员名单、文档权限和已经导出的副本是三类记录。演示时让甲退出团队，再分别检查讨论页与原文档能否访问。已经另存的文件要单独盘点。",
+      "source": "https://docs.qwenwork.cn/release-notes/desktop"
+    },
+    "seedream55-rgba-edit-history-delivery": {
+      "label": "透明背景怎样避免误认成白底？",
+      "body": "把导出的图叠到深色和浅色底上。透明区域应随底色变化，白底区域仍是白色。再沿主体边缘放大检查，半透明像素可能泄露旧背景的颜色。",
+      "source": "https://seed.bytedance.com/en/blog/more-realistic-images-more-stable-editing-across-100-rounds-introducing-seedream-5-5"
+    },
+    "ernie-evolve-independent-evaluator-noise": {
+      "label": "什么样的提速值得保留？",
+      "body": "新方案比旧方案快一倍，但把空列表的返回值从零改成空值。若计时只测非空输入，就漏掉这个差异。把正确性当作入围条件，之后再比较耗时。",
+      "source": "https://ernie.baidu.com/research/posts/ernie-evolve/"
+    },
+    "kiro-bots-handoff-version-acceptance": {
+      "label": "下一位接手时，要给它哪一份文件？",
+      "body": "甲提交了演示图和可编辑源文件，乙收到的只有截图。若要继续修改一个数值，截图无法定位原始字段。交接清单至少列出可编辑文件、版次和一条复查办法。",
+      "source": "https://kiro.dev/blog/crew-bots/"
+    },
+    "flux-pcb-firmware-pinmap-bringup-delta": {
+      "label": "一根线改了，为什么软件也可能出错？",
+      "body": "把一个输入从旧引脚换到新引脚后，原理图、布线图和固件配置应指向同一信号。沿着网络名找到新焊盘，再反查代码实际初始化的引脚，才能发现遗漏。",
+      "source": "https://docs.flux.ai/reference/firmware"
+    },
+    "coderabbit-eval-version-risk-bottleneck": {
+      "label": "检出率涨了，会不会只是题更容易？",
+      "body": "旧题十道抓住六道。新增十道简单题全部抓到，总分升到八成，旧题仍是六成。将共同题和新增题分别计分，才能看出审查能力是否真的提高。",
+      "source": "https://openai.com/index/coderabbit-codex-daybreak/"
+    },
+    "longcat25-effective-parameter-contract": {
+      "label": "参数填了，服务一定用了它吗？",
+      "body": "请求里选择“详细”，返回却只有简短文本。可能是任务本身就短，也可能设置未生效。先查看响应里能核对的实际配置，再用同一题对照两种设置。",
+      "source": "https://longcat.chat/platform/docs/change-log"
+    },
+    "claude-message-threads-replay-source": {
+      "label": "只保存最后一句，为什么恢复不了对话？",
+      "body": "最后一句是“用刚刚那个数再加十”。若历史里只有结果没有单位，就分不清加十元还是十个百分点。把被引用的输入和工具返回结果一起恢复，再比较答案。",
+      "source": "https://claude.com/resources/articles/message-threads"
+    },
+    "inkling2-small-service-checkpoint-delivery": {
+      "label": "离线交付为什么要从空环境启动？",
+      "body": "联网机器可能早已缓存词表和配置。断网后在原机器跑通，仍不能证明交付包完整。用空缓存的测试环境，仅提供清单里的文件，检查能否完成最小样例。",
+      "source": "https://thinkingmachines.ai/news/inkling-2-small/"
+    },
+    "ampersand-group-turn-action-receipt": {
+      "label": "消息写好了，为什么同事没收到？",
+      "body": "生成草稿、提交发送与对方可见是三个事件。先给测试消息一个编号，分别核对内容、渠道返回和接收端记录。只看到草稿，不能把状态写成已送达。",
+      "source": "https://vercel.com/changelog/humans-and-ampersand-now-available-on-ai-gateway"
+    },
+    "meta-jittest-intent-false-positive-triage": {
+      "label": "两次输出不一致，谁错了？",
+      "body": "老版本把空白显示成零，新版本保持空白。对照测试能指出变化，却无法凭变化判断哪版正确。先找到字段定义或经确认的样例，再给这个差异定性。",
+      "source": "https://engineering.fb.com/2026/10/29/security/catching-bugs-before-they-land-jittestings-human-on-the-loop-approach-at-full-scale/"
+    },
+    "stm32-agentic-routing-readiness-gap": {
+      "label": "代码生成结束，还差哪一步？",
+      "body": "例程展示典型用法，配置工具根据选择生成初始化代码，人工复核要确认它符合当前板子。即使代码能编译，仍要核对引脚和时钟是否匹配所选目标。",
+      "source": "https://newsroom.st.com/media-center/press-item.html/stmicroelectronics-sharpens-agentic-ai-coding-with-new-stm32-tools-n4799.html"
+    },
+    "ling32-multimodal-conflict-provenance": {
+      "label": "语音和仪表显示不一致，应该信谁？",
+      "body": "旁白称温度为 30 度，屏幕显示 28 度。先分别记录时间和来源，再看更新时刻是否一致。若缺少同步信息，保留两条观察，比拼出一个平均值更可靠。",
+      "source": "https://developer.ant-ling.com/en/docs/getting-started/changelog"
+    },
+    "metr-anthropic-rd-acceleration-evidence": {
+      "label": "速度翻倍是怎么算出来的？",
+      "body": "若同一任务从十小时降到五小时，按耗时可以说快一倍。若原来一天完成一项，现在一天启动两项，测到的却只是启动量。先确认终点是否都算交付。",
+      "source": "https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/"
+    },
+    "clion-hardfault-address-origin": {
+      "label": "停在读取指令，错误最早出现在哪？",
+      "body": "一条加载指令用到了错误地址。先把它依赖的基址和偏移量拆开，再回看它们在哪一步取得。崩溃现场说明最后用了什么值，最初写错的位置可能早得多。",
+      "source": "https://blog.jetbrains.com/clion/2026/09/hard-fault-debugging/"
+    },
+    "anthropic-migration-behavior-fixtures": {
+      "label": "把旧行为留下，是否意味着旧错误也得留下？",
+      "body": "用同一组输入并排记录旧输出、新输出和已确认要求。旧版超时后返回零，新版报告超时，只有要求明确时才能判断这是修正还是退步。",
+      "source": "https://claude.com/resources/articles/ai-code-migration"
+    },
+    "astra-task-framing-behavior-parity": {
+      "label": "两段任务说明只换了用途，怎样做公平比较？",
+      "body": "把输入文件、可用工具、时间限制和验收题保持一致，只改用途说明。先比较实际产物，再读回答文字。措辞更肯定，未必意味着多完成了工作。",
+      "source": "https://alignment.openai.com/misalignment-reports/covert-underperformance-on-safety-research-tasks/"
+    },
+    "gpt6-cyber-authorized-scope-ledger": {
+      "label": "授权写到哪一步才够清楚？",
+      "body": "假设只允许整理甲文件夹的公开报告。新增乙文件夹、修改原稿或把结果外发都要分别确认。把允许的材料、动作和截止时间写开，接手者就知道何时应停止。",
+      "source": "https://openai.com/index/introducing-gpt-6-cyber/"
+    },
+    "gemini-omni12-revision-budget": {
+      "label": "片尾没变，为什么还要回看中间？",
+      "body": "第 1 秒和第 8 秒的人物衣服都正确，第 4 秒却短暂换了颜色。只抽首尾会漏掉这类变化。先查看动作最快、遮挡最多的位置，再顺序回放整段。",
+      "source": "https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/"
+    },
+    "ernie55-base-context-license-check": {
+      "label": "底座模型和在线服务相差什么？",
+      "body": "底座描述训练阶段，在线接口还包括对话格式、运行配置和输入限制。下载页标注的长度不能直接套到服务入口。先问当前接入的是哪一个，再按对应说明试读。",
+      "source": "https://ernie.baidu.com/release/ernie-5-5-flash-base/"
+    },
+    "kimi-hosted-tools-inference-dataflow": {
+      "label": "工具放在内网，哪些信息可能离开？",
+      "body": "查询只在本地执行，返回结果却可能把客户姓名一起带回模型。把合成明细换成汇总数，再比较能否完成相同回答。检查范围要包括返回内容。",
+      "source": "https://www.kimi.com/news/kimi-hosted-agents"
+    },
+    "images26-quality-complexity-delivery": {
+      "label": "画面精细与布局正确如何分开看？",
+      "body": "要求三只杯子按大小排列。先数杯子、看顺序，再放大检查边缘和反光。纹理更逼真却少了一只杯子，说明画面质量改善，构图要求仍未满足。",
+      "source": "https://openai.com/index/introducing-images-2-6/"
+    },
+    "everllence-pid-cross-page-connectivity": {
+      "label": "两页都有同一个设备名，能断定连在一起吗？",
+      "body": "从第一页出口找跨页编号，跳到第二页入口，再核对方向和版本。同名设备可能有两套。缺了编号，就只能说找到候选位置，尚未证明连通。",
+      "source": "https://aws.amazon.com/blogs/industries/how-everllence-scaled-pid-intelligence-to-improve-plant-operations/"
+    },
+    "hy4-vision-action-result-evidence": {
+      "label": "界面上的按钮按下去了，任务完成了吗？",
+      "body": "点击保存后可能跳出第二个确认框。关掉当前页重新打开，再检查记录值与更新时间。若只有点击记录，最多能说明动作已发出，无法证明数据已保存。",
+      "source": "https://www.tencent.com/tencent-launches-hy4-joining-the-ranks-of-the-worlds-leading-open-source-ai-models/"
+    },
+    "claude-vault-observation-hypothesis-ledger": {
+      "label": "图中看见某种形状，能推断用途吗？",
+      "body": "一张结构图支持描述相邻位置和形状。对它会如何发挥作用的解释属于另一层判断。读图时把能直接指出的位置圈出，再用不同颜色注明作者仍在讨论的解释。",
+      "source": "https://www.anthropic.com/research/investigating-vault-particles-with-claude"
+    },
+    "openai-hardware-manufacturing-tolerance-audit": {
+      "label": "图纸画得出来，为什么还要看制造要求？",
+      "body": "假设两条走线之间只留了 0.08 毫米，选定工艺要求至少 0.1 毫米。图形能显示出来，实际仍差 0.02 毫米。把设计尺寸逐项对照当前工艺说明再判断。",
+      "source": "https://openai.com/index/accelerating-engineering-for-the-physical-world/"
+    },
+    "nvidia-heph-test-oracle-assumptions": {
+      "label": "断言的正确答案来自哪里？",
+      "body": "若程序把 10 错算成 11，测试也从程序当前结果生成期望值，就会双双通过。先从约定手算一个有区分力的输入，再检查断言能否拒绝错误结果。",
+      "source": "https://developer.nvidia.com/blog/building-ai-agents-to-automate-software-test-case-creation/"
+    },
+    "georgia-pacific-tacit-knowledge-conditions": {
+      "label": "一句经验为什么需要一个反例？",
+      "body": "“出现波动先等几秒”可能只适用于刚上电。让有经验的人补充正常运行时是否同样适用，再找一条需要立即检查的反例。后来者才知道何时不能照做。",
+      "source": "https://aws.amazon.com/blogs/industries/bridging-the-knowledge-gap-using-generative-ai-on-aws-to-preserve-critical-expertise/"
+    },
+    "apple-intelligence-china-preview-scope": {
+      "label": "公告写了支持，为什么还要核实自己的入口？",
+      "body": "把公告日期、系统版本、设备范围和使用地区并排列出。测试版本公布的功能不能直接套到正式版本。若某项条件没写明，就留下待核对项。",
+      "source": "https://www.apple.com.cn/newsroom/2026/10/apple-intelligence-features-are-coming-to-users-in-china/"
+    },
+    "flashprove-identity-request-binding": {
+      "label": "证明服务用了某模型，还缺什么？",
+      "body": "即使有一份说明能确认模型身份，也得把它和自己发出的那次请求对应起来。记录请求标识、时间和结果版本，防止把另一轮记录错误套到当前回答上。",
+      "source": "https://www.anthropic.com/research/provable-inference"
+    },
+    "mintlify-docs-memory-release-timing": {
+      "label": "文档更新太早会发生什么？",
+      "body": "代码星期一合并，星期三才对用户开放。星期一就公布操作步骤，读者会找不到入口。把草稿准备、功能可用和说明发布分成三个时间点，按实际开放状态决定。",
+      "source": "https://www.mintlify.com/blog/harness-and-memory-architecture-behind-self-updating-docs"
+    },
+    "qwen-audio31-interruption-tool-ledger": {
+      "label": "“再等一下”发生在哪个时刻？",
+      "body": "语音工具已经准备了草稿，但还没提交。用户改口后应先更新草稿，再重新确认。若操作早已完成，就需要如实回报当前状态，不能只把播报改得好听。",
+      "source": "https://docs.qwencloud.com/changelog/models"
+    },
+    "genie4-audio-world-state-audit": {
+      "label": "声音有没有跟着操作走？",
+      "body": "第一次让小球在第 2 秒落地，第二次让它在第 4 秒落地。若碰撞声两次都固定在第 2 秒，声音可能只随时间播放。改变一个动作就能检查两者是否关联。",
+      "source": "https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/"
+    },
+    "infineon-modustoolbox-context-plan-audit": {
+      "label": "板卡名称相同，版本号为什么也得读？",
+      "body": "同名开发板改版后，指示灯可能换到另一个引脚。让计划写明板号、修订版和对应文档页，再对照初始化配置，避免拿新版资料解释旧板行为。",
+      "source": "https://www.infineon.com/technology-news/2026/inftn202610-011"
+    },
+    "pika-h3-flex-local-hosted-deliverables": {
+      "label": "一份混合音频能算分轨吗？",
+      "body": "画面里同时有背景音乐和脚步声。尝试只把脚步声推迟半秒，音乐保持原位。若交付文件只能整体移动，后续剪辑仍需要找回独立声音素材。",
+      "source": "https://pika.art/blog/pika-h3-flex"
+    },
+    "rosalind6-same-weights-trusted-access": {
+      "label": "模型相同，使用范围为什么还要分开？",
+      "body": "研究介绍中的能力描述、某个平台的访问资格和项目自己的资料使用范围，分别回答三个问题。一个入口可以打开，并不能推导出其他入口也获得许可。",
+      "source": "https://deploymentsafety.openai.com/gpt-rosalind-6"
+    },
+    "mistral-large4-weights-reasoning-contract": {
+      "label": "模型答对了，工具为什么读不出来？",
+      "body": "程序要求结果是一行整数，模型写了“答案为 42”。人能理解，严格的解析程序却可能拒绝。分别保存原始回答和解析后值，先确认差异出现在哪一层。",
+      "source": "https://mistral.ai/news/mistral-large-4-oss/"
+    },
+    "grab-palana-proxy-only-identity": {
+      "label": "为什么只给工具返回必要字段？",
+      "body": "查一笔测试订单是否到货，返回“已到货”和订单编号就够了。若接口还附上联系人和内部配置，这些字段会随结果进入下一轮。只保留完成任务需要的数据。",
+      "source": "https://engineering.grab.com/part-2-palana-architecture"
+    },
+    "grab-r8-build-configuration-parity": {
+      "label": "调试版正常，发布版怎么会出错？",
+      "body": "发布构建可能合并、改名或删除未直接引用的代码。记录失败包的版本和相应映射文件，再在同类构建上复测。换回调试版通过，不能说明发布包已经恢复。",
+      "source": "https://engineering.grab.com/r8-optimization-at-scale-with-ai-assisted-debugging"
+    },
+    "microsoft-synthetic-tenant-time-evidence": {
+      "label": "昨天的问题，今天的文件能拿来回答吗？",
+      "body": "题目问周一已知的库存，周三才补录一笔退货。用今天的总表会带入当时还不知道的事实。先把允许使用的时间截点写在题面，再挑选符合条件的记录。",
+      "source": "https://www.microsoft.com/en-us/research/blog/from-synthetic-enterprise-data-evaluations-to-real-microsoft-copilot-ai-confidence/"
+    },
+    "hy-simulmt-stream-lag-final-revision": {
+      "label": "字幕改对了，听众听到的也对吗？",
+      "body": "屏幕先显示周五，后来纠正为周四。字幕能覆盖旧字，已经播出的语音却无法收回。回听时分别标注首次发声、错误内容和纠正完成的时刻。",
+      "source": "https://github.com/Tencent-Hunyuan/Hy-SimulMT"
+    },
+    "youtu-omni-source-coordinate-contract": {
+      "label": "坐标为什么还要附上尺寸？",
+      "body": "横坐标 100 在宽 200 像素的图里位于中间，在宽 1000 像素的图里只到十分之一。保留原始尺寸和裁切范围，才能把识别位置画回原图。",
+      "source": "https://arxiv.org/abs/2610.39301"
+    },
+    "ai-training-preference-crawl-separation": {
+      "label": "表达用途偏好和实际访问有什么差别？",
+      "body": "网站可以说明希望内容如何使用，也可以配置哪些页面能够被读取。前者表达意愿，后者影响访问。查阅说明时分别记录声明覆盖的用途和观察到的访问范围。",
+      "source": "https://openai.com/index/helping-websites-express-ai-training-preferences/"
+    },
+    "gemini-sheets-cell-source-refresh-audit": {
+      "label": "同一个引用怎么会算出两个答案？",
+      "body": "表格原页同时写着含税价和未税价。两格都链接同一个网页，却对应不同字段。对照字段标题、取值时间和刷新前后的数字，才能解释差额。",
+      "source": "https://workspaceupdates.googleblog.com/2026/10/fill-with-gemini-now-provides-cell-level-citations-for-web-sources-and-supports-larger-requests.html"
+    },
+    "shopify-remote-dev-session-evidence": {
+      "label": "远程环境关闭后，还能复查什么？",
+      "body": "给一次运行保存代码版本、工具版本、启动参数和一条最小输入。退掉会话后在新环境重放，若只有聊天摘要，就很难判断差异来自代码还是配置。",
+      "source": "https://shopify.engineering/remote-dev"
+    },
+    "shopify-gisting-model-tokenizer-contract": {
+      "label": "词表换了，长度为什么也变了？",
+      "body": "同一个型号可能被一种分词器当成一块，另一种拆成多块。比较压缩前后大小时固定分词器，再检查型号和单位能否完整恢复，避免把计数差异误当成节省。",
+      "source": "https://shopify.engineering/gisting"
+    },
+    "parasoft-requirement-test-version-links": {
+      "label": "有测试链接，算覆盖需求了吗？",
+      "body": "旧规则要求小于十，新规则改为小于等于十。若原测试只测九，两个版本都通过。增加输入十，再核对测试引用的需求版次，才能验证本次变化。",
+      "source": "https://www.parasoft.com/blog/googletest-requirements-traceability/"
+    },
+    "qwen-code-pr-local-state-attribution": {
+      "label": "构建失败能直接算到这次改动上吗？",
+      "body": "在同一环境分别重跑改动前和改动后的代码。两边都在下载依赖时失败，就先记录共同问题。只有新版本独有的失败，才值得沿改动继续追查。",
+      "source": "https://github.com/QwenLM/qwen-code/releases/tag/v0.26.3"
+    },
+    "gemini4-carbon-restricted-rollout-boundary": {
+      "label": "分批开放意味着谁现在可用？",
+      "body": "把公告里的首批对象、申请条件和后续计划分三列。团队收到邀请只能证明该团队的当前资格。对未列出的账号和入口，保留未确认状态。",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/"
+    },
+    "gemini-files-inline-review-export": {
+      "label": "预览里字体正确，下载后还会一样吗？",
+      "body": "把文档里的标题加长，再导出到另一台设备重新打开。若标题变成两行，检查字体可用性和换行约束。预览与最终文件要分别留一份对照。",
+      "source": "https://workspaceupdates.googleblog.com/2026/10/create-preview-and-edit-files-directly-in-the-Gemini-app.html"
+    },
+    "openai-model-spec-intent-correctable-assumptions": {
+      "label": "判断错了，怎样让下一轮纠正？",
+      "body": "用户说“整理草稿”，助手理解成“准备发布”。把目标、允许操作和仍待确认的步骤分开呈现，读者就可以只纠正发布这一项。无需让系统猜测未说明的意图。",
+      "source": "https://openai.com/index/updated-model-spec/"
+    },
+    "uber-policy-tables-retrieval-context": {
+      "label": "政策表格拆行后，还看得出条件吗？",
+      "body": "一行写“满两年”，下一列写“可申请”。若检索只返回后半句，就丢掉了资格条件。把表头、行名、脚注随这一格一起保留，再核对申请人的实际年限。",
+      "source": "https://www.uber.com/ng/en/blog/enhanced-agentic-rag/"
+    },
+    "gpt61-terra-long-context-cost": {
+      "label": "长任务为什么可能突然贵一截？",
+      "body": "若某套假设规则按总输入长度分档，单次追加一份附件就可能跨档。分别估算原有材料、历史记录和新附件，再查分档针对整次请求还是只针对超出部分。",
+      "source": "https://openai.com/index/introducing-gpt-6-1-terra/"
+    },
+    "nordic-ppk2-power-functional-contract": {
+      "label": "平均电流降了，为什么产品反而不能用了？",
+      "body": "优化前每秒上报一次，优化后设备睡了十秒才上报。电流下降可能来自漏做工作。把每小时完成的上报次数也列出来，再比较完成一次有效上报消耗的能量。",
+      "source": "https://devzone.nordicsemi.com/nordic/nordic-blog/b/blog/posts/what-s-new-in-ai-assisted-development-better-integration-new-power-profiling-and-hardware-debugging-skills-1230946096"
+    },
+    "edenlive-state-render-license-split": {
+      "label": "画面变化和世界变化如何区分？",
+      "body": "角色把钥匙收进包里后离开房间。程序应保留钥匙归属，回到房间时画面也不能重新画出同一把钥匙。对照事件记录与随后几帧，能分出状态错和绘制错。",
+      "source": "https://github.com/VAST-AI-Research/EdenLive/tree/0b78d211bfa87b6d9b6281e9e36e55b974fe7bec"
+    },
+    "hy-memory-writer-context-boundary": {
+      "label": "记下一个偏好之后还差什么？",
+      "body": "“报告里用毫米”被正确保存，新任务却明确要求英寸。记录存在只证明保存成功。观察它何时被调出、是否适用于当前任务，以及更正后旧值能否失效。",
+      "source": "https://arxiv.org/abs/2610.22196v1"
+    },
+    "qwen-blenderworld-editable-scene-evaluation": {
+      "label": "三维场景交付后，第一步做什么？",
+      "body": "把镜头绕到物体背面，再移动一盏灯。若背面空缺或阴影仍钉在原处，正面效果图再漂亮也无法支持新镜头。要保留可以编辑的几何、材质和灯光。",
+      "source": "https://arxiv.org/abs/2610.23986"
+    },
+    "eleven-realtime-websocket-platform-boundary": {
+      "label": "换了声音模型，为什么通话还会抢话？",
+      "body": "语音生成只负责把内容变成声音。什么时候结束收听、对方插话后何时停播，还涉及识别和播放队列。回放同一段双人对话，分别记录开始说话与停播时间。",
+      "source": "https://elevenlabs.io/blog/realtime"
+    },
+    "nxp-staged-uart-context-premise": {
+      "label": "串口没有输出，第一条假设是什么？",
+      "body": "先把资料中的串口编号、板上连接和终端实际接入点对应起来。例程即使配置完全正确，发到另一个接口也看不到输出。先核物理前提，再判断生成的驱动。",
+      "source": "https://www.nxp.com/docs/en/application-note/AN14859.pdf"
+    },
+    "stripe-harbor-comment-anchor-version": {
+      "label": "评论还在，为什么位置错了？",
+      "body": "评审意见原来指向第三个按钮。重新排列后，第三位已变成另一个动作。除位置外再保存控件名称和所在版本，找不到原对象时请评审者重新定位。",
+      "source": "https://stripe.dev/blog/harbor-stripes-ai-assisted-prototyping-tool"
+    },
+    "stripe-kai-task-context-isolation": {
+      "label": "能同时读取两份表，就该一起分析吗？",
+      "body": "销售趋势只需要月份和金额。若另一张表还有客户联系方式，把它合并进来并不能回答趋势问题。先列必要字段，再判断资料是否属于这次任务允许使用的范围。",
+      "source": "https://stripe.dev/blog/meet-stripes-knowledge-ai-platform"
+    },
+    "hy-nomas-interactive-video-memory-budget": {
+      "label": "角色离开画面多久会被忘掉？",
+      "body": "做三段相同开头的短片，只改变角色离开镜头的时长。回场时核对衣服、手里物品和方位。若长间隔频繁丢掉细节，可以把关键状态另存为明确的参考信息。",
+      "source": "https://github.com/Tencent-Hunyuan/Hy-Nomas/blob/main/README.md"
+    },
+    "canva-craft-layout-editability-release": {
+      "label": "设计稿到底能不能继续改？",
+      "body": "把海报标题从四个字延长到十个字，查看文字能否重排、背景能否单独移动、导出后有无裁切。只验一张平面预览，看不出这些编辑差别。",
+      "source": "https://www.canva.com/newsroom/news/canva-craft/"
+    },
+    "openai-decisions-ga-bounded-routing": {
+      "label": "只回答是或否，为什么还要留第三种状态？",
+      "body": "判断“订单是否逾期”需要截止时间和实际交付时间。若第二项为空，答否会把“还不知道”变成“没有逾期”。设立待核对出口，才能保留缺少证据的情况。",
+      "source": "https://openai.com/index/decisions-api/"
+    },
+    "agent-skills-aaif-governance-portability": {
+      "label": "同一份技能文件，为什么两边结果不同？",
+      "body": "一份技能说明要求读取电子表格。两个应用都能识别说明文件，其中一个却没有表格读取能力。先核对格式是否能读入，再核对所需工具是否实际可用。",
+      "source": "https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation"
+    },
+    "spark-x26-4b-edge-thinking-runtime": {
+      "label": "小模型的两次运行怎样才算公平？",
+      "body": "固定输入和硬件，一次允许充分推理，另一次采用短回答配置。最终准确率和等待时长可能一起改变。先把推理配置记下来，再讨论参数规模的影响。",
+      "source": "https://github.com/XHToken/Spark-X2.6/blob/X2.6/README.md"
+    },
+    "meta-getafix-contextual-patch-contract": {
+      "label": "提前返回为什么也可能带来新问题？",
+      "body": "函数先申请了一块临时资源，后来发现输入为空。直接返回虽然避开了错误访问，清理步骤却可能被跳过。沿正常和提前退出两条路径分别核对资源释放。",
+      "source": "https://engineering.fb.com/2018/11/06/developer-tools/getafix-how-facebook-tools-learn-to-fix-bugs-automatically/"
+    },
+    "nvidia-chipnemo-private-api-attempt-budget": {
+      "label": "五次里答对一次，应该算多少分？",
+      "body": "同一道题第一轮失败、第五轮成功。按“首次完成”记为失败，按“五次内至少一次成功”记为成功。两者都能如实报告，但比较时要给双方同样的尝试次数。",
+      "source": "https://research.nvidia.com/publication/2023-10_chipnemo-domain-adapted-llms-chip-design"
+    },
+    "uber-querygpt-schema-pruning-semantic-check": {
+      "label": "查询能跑通，数值为什么翻倍？",
+      "body": "一张订单表只有一笔 100 元，明细表对应两个商品。直接连接后把订单金额求和，可能得到 200 元。先核对每行代表一笔订单还是一件商品，再决定如何汇总。",
+      "source": "https://www.uber.com/us/en/blog/query-gpt/"
+    },
+    "kimi-k31-pro-service-weights-speed": {
+      "label": "在线试了一次很快，本地也会一样吗？",
+      "body": "在线服务可能把请求分配到多张卡并提前加载模型。本地第一次运行还要读文件。把下载、启动、首个字出现和全部生成分别计时，比较同一阶段才有意义。",
+      "source": "https://www.kimi.com/en/blog/kimi-k3-1-pro"
+    },
+    "memt-memory-state-not-runtime": {
+      "label": "记忆状态只占一点空间，为什么模型仍装不下？",
+      "body": "想象权重占 8 GiB，额外状态从 1 GiB 缩到 0.1 GiB。即使这部分减少九成，合计仍超过 8 GiB。先分清报告测量的是哪块内存。",
+      "source": "https://arxiv.org/abs/2610.26825"
+    },
+    "forty-forest-types-probability-boundary": {
+      "label": "地图上两块同色区域有多像？",
+      "body": "两个格子都被标成同一类别，一个得分 0.91，另一个仅 0.42。颜色只表达哪个候选排在最前。查看其他候选得分和标注范围，才能知道哪一块更需要实地核对。",
+      "source": "https://deepmind.google/blog/beyond-tree-cover-mapping-the-worlds-forest-types/"
+    },
+    "openai-training-containment-offline-world": {
+      "label": "怎样区分行为要求与运行条件？",
+      "body": "题目写着“仅整理给定材料”，与练习环境中实际只放入这份材料，是两类证据。前者说明希望完成什么，后者限定了演示范围。阅读报告时要分别记录两者。",
+      "source": "https://openai.com/index/securing-our-frontier-model-training-environment/"
+    },
+    "flux3-klein-full-memory-license": {
+      "label": "模型文件下载成功，为什么打开图片又失败？",
+      "body": "生成图像时要同时容纳运行中的模型、输入和中间画面。把画面宽高都翻倍，像素就变成四倍。比较同一模型在不同尺寸下的峰值占用，更容易定位瓶颈。",
+      "source": "https://bfl.ai/blog/flux-3-image-klein"
+    },
+    "fev-legacy-spec-baseline-gates": {
+      "label": "旧程序这样做，需求就该这样写吗？",
+      "body": "旧程序断线后显示零，有可能是明确要求，也可能是历史遗漏。把“当前观察到零”和“经确认应提示断线”分别记下，差异再交给业务负责人判断。",
+      "source": "https://fev.io/systems-engineering-with-ai-agents/"
+    },
+    "grab-hubble-doc-review-metrics": {
+      "label": "文档覆盖率应该拆成几道题？",
+      "body": "十个字段中八个写了说明，六个经过审核，其中五个经样本核对正确。八成描述的是填写范围，不能说八成字段已经证实无误。把每一步的分母写出来。",
+      "source": "https://engineering.grab.com/hubble-data-discovery"
+    },
+    "redhat-code-docs-review-selection": {
+      "label": "改了一处参数，先更新哪篇说明？",
+      "body": "把旧参数名同时拿到入门页、命令示例和故障排查页检索。入门页需要改示例，迁移页却可能应该保留旧名解释差异。不能一键替换所有命中。",
+      "source": "https://developers.redhat.com/articles/2026/04/21/ai-powered-documentation-updates-code-diff-docs-pr-one-comment"
+    },
+    "anthropic-proof-scope-binary-contract": {
+      "label": "证明通过，为什么还要看前提？",
+      "body": "一条定理只讨论非负整数输入。实际入口却允许空值和小数。先把每个前提对应到入口检查，再核对运行代码的版本，否则范围以外的行为仍缺证据。",
+      "source": "https://www.anthropic.com/research/formal-verification"
+    },
+    "minimax-miniapp-persistent-review": {
+      "label": "任务运行一整天，怎样交给人复查？",
+      "body": "把待处理、已完成、需要判断的项目分开显示。让审核者从一条失败记录回到输入和上一版输出。只有累计进度百分比，很难决定从哪里恢复工作。",
+      "source": "https://www.minimax.io/blog/minimax-code-mini-app-1792650729"
+    },
+    "xing-intent-schema-multiple-results": {
+      "label": "一句话可以包含几个请求？",
+      "body": "“查一下余额，再把上月账单列出来”包含两个动作。结构化结果应该保留两条记录，前一条成功也不能覆盖后一条缺少月份的错误。逐项展示状态便于补充。",
+      "source": "https://huggingface.co/XingChen-AGI/Xing4.0-29B-Intent"
+    },
+    "deepinfer-engine-service-gap": {
+      "label": "运行引擎能生成文字，离多人使用还有多远？",
+      "body": "先让一个请求生成答案，再同时送入两个不同请求。检查它们的输出归属、排队时长和取消后的状态。单次能跑说明计算链路可用，多人服务还需要处理并发。",
+      "source": "https://github.com/deepseek-ai/DeepInfer"
+    },
+    "claude-api-dated-version-migration": {
+      "label": "升级接口和升级开发包有什么区别？",
+      "body": "接口决定服务接收哪些字段，开发包负责把本地调用翻译成请求。先保留原始请求样例，再观察升级前后的实际字段变化，才能定位是打包方式还是服务约定改变。",
+      "source": "https://platform.claude.com/docs/en/release-notes/overview"
+    },
+    "brex-oncall-runbook-evidence": {
+      "label": "值班记录里最有用的一句话是什么？",
+      "body": "“系统已恢复”缺少核对依据。改成“第 10 分钟重试，三项只读查询恢复，两项仍超时”，下一班就知道应继续看哪两项，也能对照记录判断是否好转。",
+      "source": "https://www.brex.com/journal/how-we-built-an-ai-oncall-engineer"
+    },
+    "zalando-search-intent-language-parity": {
+      "label": "跨语言搜索应该比较哪些结果？",
+      "body": "同一需求分别写成两种语言，都要求红色且小于 50 元。若后一组结果多了 80 元商品，先查价格限制在翻译中是否消失，再看搜索排序的变化。",
+      "source": "https://engineering.zalando.com/posts/2026/03/search-quality-assurance-with-llm-judge.html"
+    },
+    "claude-duet-preview-attention-budget": {
+      "label": "主动提醒怎样避免反复打扰？",
+      "body": "为一个模拟审批任务设计三种变化。状态未变时静默，到期前一次提醒，被批准后停止。把提醒次数与真实状态改变对齐，才能知道它是在帮忙还是重复播报。",
+      "source": "https://claude.com/resources/articles/claude-duet"
+    },
+    "google-cloud-openai-private-preview": {
+      "label": "合作公告与可调用服务之间还差什么？",
+      "body": "采购目录里出现名称，说明可以进一步核实采购路径。实际试用还需要账号资格、地区和入口。把已获得的访问条件单独列出来，避免把未来安排当成当前能力。",
+      "source": "https://cloud.google.com/blog/products/ai-machine-learning/google-cloud-brings-openai-models-to-customers"
+    },
+    "openai-monitor-alerts-boundary-incidents": {
+      "label": "生成了告警记录，值班人就知道了吗？",
+      "body": "用一条无敏感内容的演示通知检查四个时间点。何时产生、何时发送、何时送达、何时确认。记录停在发送这一步时，仍无法证明有人看见。",
+      "source": "https://alignment.openai.com/misalignment-reports/suppressing-misalignment-monitoring-alerts-and-disabling-misalignment-monitoring/"
+    },
+    "fasth3-omni-weights-runtime-license": {
+      "label": "本地运行的成本藏在哪里？",
+      "body": "十秒短片第一次生成要加载文件，第二次可直接计算。把首次等待和重复操作分开记录，再逐项核对模型、依赖组件和素材使用条件，避免只看最快一次。",
+      "source": "https://haoailab.com/blogs/fastvideo-omniref-update/"
+    },
+    "openai-12h-cache-reuse-economics": {
+      "label": "付出更高写入费，要用几次才合算？",
+      "body": "假设不缓存每次 4 元，写入一次 10 元，随后每次命中 1 元。三次总价都是 12 元，第四次起缓存更便宜。若中途过期重写，要重新计算。",
+      "source": "https://developers.openai.com/api/docs/changelog"
+    },
+    "kimi-desktop-trust-session-boundaries": {
+      "label": "换工作区后，哪条设置还在生效？",
+      "body": "在甲工作区约定文本采用两空格缩进，乙改成四空格。分别记录当前目录、加载的项目规则和会话旧指令。只换模型却不清楚规则来源，难以解释输出差异。",
+      "source": "https://www.kimi.com/code/docs/en/kimi-code-desktop/changelog.html"
+    },
+    "dropbox-judge-prompt-change-budget": {
+      "label": "改评分器时最怕什么？",
+      "body": "原本要求答案含单位，后来为了提高一致率删掉了这一条。分数变高可能只是规则放松。准备一份只缺单位的答案，确保修改前后都能发现它。",
+      "source": "https://dropbox.tech/machine-learning/optimizing-dropbox-dash-relevance-judge-with-dspy"
+    },
+    "dropbox-design-code-link-recovery": {
+      "label": "设计文档里没有代码链接，意味着没人用吗？",
+      "body": "按钮可能已经改名，原链接仍指向旧组件。先对照页面位置、交互行为和改名记录，再判断对应关系。没有显式引用，只说明还缺一条可追溯的连接。",
+      "source": "https://dropbox.tech/security/dropbox-mcp-dash-design-code-security"
+    },
+    "openai-monitorability-pair-retry-metrics": {
+      "label": "允许多试几次，成绩怎么变？",
+      "body": "十组模拟任务首次有八组通过，经过第二轮后又有一组通过。首次成绩是八成，两次内成功是九成。保留每组尝试记录，不能把第二次也当成第一次。",
+      "source": "https://alignment.openai.com/beyond-gmean-squared/"
+    },
+    "runway-claude-marketplace-procurement": {
+      "label": "统一采购能省去哪一步？",
+      "body": "原来制作团队需要分别申请服务和对账。入口统一后，仍需确认谁有权限、素材怎么导出以及费用记到哪个项目。用一笔小样从申请走到交付，找出真正减少的步骤。",
+      "source": "https://runway.com/news/company-news/runway-claude-marketplace"
+    },
+    "gemini-gdc-airgap-managed-rag-preview": {
+      "label": "把模型搬到离线环境就够了吗？",
+      "body": "资料助手还需要文档、检索索引和引用页面。若模型能回答，点击出处却依赖外部链接，读者仍无法核验。先用一份可离线打开的合成说明书做完整演练。",
+      "source": "https://cloud.google.com/blog/topics/hybrid-cloud/managed-rag-search-inside-the-sovereign-perimeter-gemini-on-gdc-enterprise-search"
+    },
+    "metr-anthropic-risk-review-scope-evidence": {
+      "label": "结论一致，证据也一样充分吗？",
+      "body": "甲观察了三次，乙检查了三百次，两者都未发现目标现象。结论措辞相似，样本范围与遗漏可能却不同。至少分别记录测了什么、覆盖多少、没测什么。",
+      "source": "https://metr.org/blog/2026-10-20-misalignment-risk-report-august-2026-review/"
+    },
+    "deepseek-harness-preview-upgrade-acceptance": {
+      "label": "切换模型之后，旧任务能照常继续吗？",
+      "body": "原会话还引用旧工具的结果编号。切换后先用一个只读样例确认新环境能否找到相同结果。若编号无法解析，先补齐历史记录再继续，避免把旧动作重复执行。",
+      "source": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.1-rc.2"
+    },
+    "seedance25-reference-timeline-repair": {
+      "label": "只修一小段镜头，为何还要看前后？",
+      "body": "只改第 3 到第 5 秒的人物动作。保留第 2.9 秒和第 5.1 秒的相邻画面，检查接缝处的姿势与运动方向。单看中间几帧，很容易漏掉跳变。",
+      "source": "https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5"
+    },
+    "seedream5pro-layered-diagram-review": {
+      "label": "图中文字看起来一样，真的能改吗？",
+      "body": "试着把 12 改成 120，保持旁边单位和箭头不动。若数字已经被画成背景的一部分，就无法像文字一样编辑。交付时保留图层和原始数字清单。",
+      "source": "https://seed.bytedance.com/en/blog/beyond-generation-it-understands-design-introducing-seedream-5-0-pro"
+    },
+    "spotify-eval-funnel-calibration": {
+      "label": "离线评测升高，读者就省时间了吗？",
+      "body": "改版后自动评分从 80 提到 90，用户却多点了两次才能找到出处。把找对答案的比例、完成耗时和误操作一起看，才能知道改善有没有落到使用过程。",
+      "source": "https://engineering.atspotify.com/2026/5/better-experiments-with-llm-evals-a-funnel-not-a-fork"
+    },
+    "aws-migration-playbook-evidence": {
+      "label": "别人的迁移手册，哪一步最值得先验证？",
+      "body": "找一项依赖最少的功能，在新环境重做并记录差异。原案例依赖的插件版本若已不同，先调整这一项，再决定后面的步骤是否还能沿用。",
+      "source": "https://aws.amazon.com/blogs/migration-and-modernization/reproducible-code-migration-at-scale-with-ai-generated-playbooks/"
+    },
+    "meta-ach-mutant-test-contract": {
+      "label": "什么叫测试抓住了错误？",
+      "body": "把“小于等于十”故意改成“小于十”。输入九时两种写法结果相同，输入十才分开。若测试一直通过，说明它没检查到这条边界。",
+      "source": "https://engineering.fb.com/2025/09/30/security/llms-are-the-key-to-mutation-testing-and-better-compliance/"
+    },
+    "minimax-m31-flash-effort-cost": {
+      "label": "低价模型做难题，成本怎样才公平？",
+      "body": "让两个方案都达到同一个验收标准，把思考档位、失败次数和实际用量放在一起。一次便宜的请求若要来回修改四次，最终可能比一次完整回答更贵。",
+      "source": "https://www.minimax.io/blog/minimax-m31f"
+    },
+    "gemini-notebook-prerender-review": {
+      "label": "讲稿为什么应该在生成视频之前审？",
+      "body": "把例题答案从 18 更正为 16。先改讲稿只改一处，成片后再改可能同时影响字幕、旁白和画面里的数字。先核对推导和来源，再制作其他形式。",
+      "source": "https://blog.google/innovation-and-ai/products/gemini-notebook/co-create-slides-videos/"
+    },
+    "pixverse-template-slots-jobs": {
+      "label": "模板里的槽位是什么？",
+      "body": "海报留一个标题位置和一张主图位置，这些可填入的地方就是槽位。先拿一行超长标题和一张竖图试填，检查裁切，再按相同规则批量处理。",
+      "source": "https://github.com/PixVerseAI/cli/releases/tag/v1.4.9"
+    },
+    "gemini-october-api-retirement-window": {
+      "label": "退役日期到了，所有功能都得一起换吗？",
+      "body": "先列出每个功能实际请求的型号，分别对应停用日期和替代入口。资料查询与视频生成可能依赖两条服务。完成其中一条迁移，无法说明另一条也可用。",
+      "source": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    "kimi-desktop-remote-review": {
+      "label": "手机里看到同一任务，怎样确认版本没落后？",
+      "body": "给桌面端最后一次修改留下独特标记，转到手机后检查标记和时间。若只看到相同标题，可能打开了旧任务。确认版本后再决定是否继续操作。",
+      "source": "https://www.kimi.com/code/docs/en/kimi-code/whats-new.html"
+    },
+    "openai-low-resource-behavior-parity": {
+      "label": "改写成另一种语言，旧行为怎么保留？",
+      "body": "挑出零、空值和负数三个输入，让新旧程序分别输出结果。即使两个程序都编译成功，空值处理也可能不同。先列出预期，再判断差异是否允许。",
+      "source": "https://openai.com/index/low-resource-programming-languages/"
+    },
+    "muse-beam-open-weight-deployment": {
+      "label": "“能下载”与“可部署”之间要检查什么？",
+      "body": "在一份交付清单上分开写模型权重、运行依赖、硬件需求和使用条件。先在目标环境验证一个小输入，再比较连续运行时的用量。文件大小只回答存储问题。",
+      "source": "https://research.meta.ai/blog/muse-spark-open"
+    },
+    "cloudflare-rule-lifecycle-review": {
+      "label": "审查规则写得很严，为什么还要看适用范围？",
+      "body": "团队规定所有公开接口都要附示例。若内部辅助函数也被标记为阻断项，就出现了误报。给规则各准备一个应触发和不应触发的例子，分别统计。",
+      "source": "https://blog.cloudflare.com/engineering-standards-enforcement/"
+    },
+    "meta-forum-state-verification": {
+      "label": "页面标题相同，怎样确认改的是目标页面？",
+      "body": "两个项目都叫“设置”，一处属于测试环境，一处属于正式环境。记录项目编号和页面路径，再重新打开测试页面核对改动。单看标题不足以区分对象。",
+      "source": "https://engineering.fb.com/2026/10/15/ml-applications/how-meta-built-forum-ai-native-engineering/"
+    },
+    "mathworks-ears-mapping-review": {
+      "label": "需求写着“短按”，测试要填多少毫秒？",
+      "body": "先找到短按与长按的分界约定。若规定不足 500 毫秒为短按，就用 499、500 和 501 毫秒分别验证。定义缺失时，应先补需求，别让工具自行选一个阈值。",
+      "source": "https://blogs.mathworks.com/deep-learning/2026/10/13/jump-into-test-authoring-straight-from-requirements-using-an-ai-agent/"
+    },
+    "deepseek-search-fetch-evidence": {
+      "label": "搜索结果里已有摘要，为什么还要打开全文？",
+      "body": "摘要只写“支持导出”，完整说明可能限定格式和套餐。记录哪一次检索找到候选、哪一次读取拿到条件，把两类调用分别计数，才能对照答案依据和用量。",
+      "source": "https://api-docs.deepseek.com/updates/"
+    },
+    "airbnb-incremental-support-notes": {
+      "label": "新笔记为什么又把旧错误带了回来？",
+      "body": "客户最初报甲编号，客服后来更正为乙。每次只压缩首份笔记，就可能丢掉人工更正。下一版记录应保留更正后的值、依据和被替代的旧值。",
+      "source": "https://aclanthology.org/2025.emnlp-industry.140/"
+    },
+    "spotify-honk-verification-rollout": {
+      "label": "测试通过了，上线时还要观察什么？",
+      "body": "先让小范围测试流量走新版本，比较同类输入的错误数和耗时。若只有新版本出现额外等待，先停下扩大范围。测试覆盖与真实运行负载不能混为一项。",
+      "source": "https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2"
+    },
+    "uber-autocover-test-acceptance": {
+      "label": "一行代码被执行过，是否代表测对了？",
+      "body": "函数规定超过 1000 时回到 1000。只调用一次并检查返回值是整数，即使错误返回 1001 也通过。把预期值明确写成 1000，才能发现这个偏差。",
+      "source": "https://homes.cs.washington.edu/~rjust/publ/auto_cover_icse_2026.pdf"
+    },
+    "scania-spec2code-contract-gap": {
+      "label": "两段固件算出相同结果，真的可以替换吗？",
+      "body": "假设两版都能算出相同转速，新版却晚一个周期更新输出。检查数值的约定仍会通过。还要把更新时间、初始化状态和异常输入下的行为逐项对应。",
+      "source": "https://arxiv.org/html/2411.13269v1"
+    },
+    "prompt-to-voice-reusable-brief": {
+      "label": "怎么描述声音，才能让别人复查？",
+      "body": "把“讲慢一点”改成“型号逐个字符读，数字和单位之间稍作停顿”。保留一段含近似型号的短句，每次都用同一句试听，记录听者是否抄对。",
+      "source": "https://developers.openai.com/api/docs/changelog"
+    },
+    "kling4-long-take-control": {
+      "label": "三十秒长镜头如何抽查连续性？",
+      "body": "除了首尾各留一帧，还要在转身、遮挡和出画前后成对取样。若杯子被柱子遮住后换到另一只手，只有把相邻时刻并排看才容易发现。",
+      "source": "https://ir.kuaishou.com/news-releases/news-release-details/kling-ai-officially-launches-next-generation-kling-40-raising"
+    },
+    "decision-switching-threshold": {
+      "label": "用量多大时选择才会翻转？",
+      "body": "方案甲固定费 100 元、每次 1 元，乙没有固定费、每次 3 元。使用 50 次时都花 150 元。先排除不满足硬性条件的方案，再用这个临界点比较。",
+      "source": "https://www.gov.uk/government/publications/the-green-book--2/the-green-book-2026"
+    },
+    "learning-short-answer-hint-retest": {
+      "label": "看过答案，怎样知道自己真的懂了？",
+      "body": "先独立算出每秒 1000 次采样的间隔，再接受一次提示。最后把频率换成每秒 250 次，能自行得到 4 毫秒并说明换算步骤，才说明方法可以迁移。",
+      "source": "https://blog.google/innovation-and-ai/products/gemini-notebook/three-tips-study-gemini-notebook/"
+    },
+    "firmware-memory-delta-audit": {
+      "label": "固件文件变小，运行时内存也跟着变小吗？",
+      "body": "一个未初始化的 1024 字节数组可能只需在启动时清零。它会占用运行时内存，却不一定在存储文件里多出同样长度。结合映射文件分别看代码和数据。",
+      "source": "https://docs.zephyrproject.org/latest/develop/optimizations/tools.html"
+    },
+    "opus55-fast-access": {
+      "label": "哪一段提速最影响交付？",
+      "body": "任务要排队 30 秒、生成 10 秒、人工核对 60 秒。即使生成时间减半，总耗时也只从 100 秒降到 95 秒。先拆时间，再判断更快的档位是否值得。",
+      "source": "https://platform.claude.com/docs/en/release-notes/overview"
+    },
+    "gptlive11-voice-corrections": {
+      "label": "同一句更正如何检查语音交互？",
+      "body": "把“周二，抱歉，改到周三”分别一口气说完和停顿后再说。对比最终确认日期与工具记录。声音流畅只影响听感，落到哪个日期要另看。",
+      "source": "https://openai.com/products/release-notes/"
+    },
+    "gemini4-argon-long-work": {
+      "label": "连续处理几份材料，先查哪一个细节？",
+      "body": "第一份清单写数量 5，第二份修订为 8，口头说明要求采用新值。看最终表格是否为 8，再检查能否指出修订依据。长输入的价值在于正确取舍。",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/"
+    },
+    "runway-kling-api-workflow": {
+      "label": "剪辑团队真正等了多长时间？",
+      "body": "从提交生成到拿到可剪辑文件，可能依次经过排队、生成、下载和格式转换。记录每一步的开始与结束。只比较模型耗时，容易漏掉交付前最慢的一段。",
+      "source": "https://docs.dev.runwayml.com/api-details/api_changelog/"
+    },
+    "glm-legal-evidence-chain": {
+      "label": "文件里的结论如何回到原文？",
+      "body": "拿两份带版本号的虚构说明，旧版写十天，新版写十五天。要求每个数字附上文件、页码与生效日期。找不到适用版本时先列出分歧，留给负责人核实。",
+      "source": "https://z.ai/blog/glm-legal"
+    },
+    "qwen-image21-api-alpha": {
+      "label": "透明通道是什么？",
+      "body": "颜色决定像素看起来是什么颜色，透明通道决定下面的背景透出多少。把同一图标放到黑白两块底上，边缘应该自然融合。若始终带白方框，就要检查文件本身。",
+      "source": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models"
+    },
+    "gpt6-intelligent-ui": {
+      "label": "一个会动的计算器，怎样判断能不能信？",
+      "body": "先拿 2 小时乘每小时 30 元，预期应为 60 元。再把小时数调回零，检查总额是否归零。让每个控件都对应一组可手算的变化。",
+      "source": "https://openai.com/index/gpt-6-for-everyone/"
+    },
+    "haiku55-subagent-budget": {
+      "label": "一个主任务拆给四个助手，会便宜多少？",
+      "body": "假设每个助手各花 1 元，主任务分派及汇总另花 2 元，总计 6 元。再加上失败重试，才能和单次完成方案比较。不要把助手单价当作整份任务成本。",
+      "source": "https://www.anthropic.com/claude-haiku-5-5"
+    },
+    "nano-banana21-continuity": {
+      "label": "连续修图时，怎样发现第一处偏移？",
+      "body": "原图杯子带三个刻度。第二版换背景，第三版改标题，最后只有两个刻度。回查每次保存的版本，找到第一次少刻度的位置，从上一个完整版本重新修改。",
+      "source": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    "embeddinggemma2-local-retrieval": {
+      "label": "本地检索需要事先做什么？",
+      "body": "先给一组材料生成可比较的数字向量，并保存向量与原文件之间的对应关系。查询时先找近邻，再打开原件确认。做最小演示前核对模型实际接受的输入类型。",
+      "source": "https://blog.google/innovation-and-ai/technology/developers-tools/embeddinggemma-2/"
+    },
+    "mistral-large4-preview": {
+      "label": "在线接口开放，是否就能离线使用？",
+      "body": "通过网络提交问题，只需要服务提供访问入口。本地运行还要拿到权重、配置、推理程序和具体使用条件。先把已具备的文件列出来，缺项时保留在线方案。",
+      "source": "https://mistral.ai/news/mistral-large-4/"
+    },
+    "mplab-agent-telemetry-pacing": {
+      "label": "为什么曲线越刷越慢？",
+      "body": "串口按每字节十位、每秒 115200 位估算，理论上每秒最多约 11520 字节。若每行 20 字节、每秒发 1000 行，就要 20000 字节。队列会逐渐积压。",
+      "source": "https://www.microchip.com/en-us/about/media-center/videos/I-l2M4v8dS4"
+    },
+    "memfault-crash-evidence-chain": {
+      "label": "同一个地址为什么会指向两行代码？",
+      "body": "固件改动后，函数在文件中的位置可能重新排列。先用构建标识匹配崩溃记录与符号文件，再还原调用位置。拿最新版去解释旧设备，可能得到看似合理的错误行号。",
+      "source": "https://memfault.com/blog/getting-started-with-the-memfault-mcp-server/"
+    },
+    "assertllm2-rtl-property-review": {
+      "label": "断言怎样防止“从未触发也通过”？",
+      "body": "规则写成“收到有效起始信号后必须应答”。若测试从未送出有效起始信号，规则就没有接受过考验。记录条件实际触发次数，再比较故意延后的应答能否被抓住。",
+      "source": "https://github.com/hkust-zhiyao/AssertLLM2/blob/f66fd20679dfff1de2f6d6e90bc4922d04e6ff62/README.md"
+    },
+    "firment-waveform-evidence": {
+      "label": "方波有了，怎么知道占空比对不对？",
+      "body": "相邻上升沿间隔 1 毫秒，高电平持续 0.25 毫秒。频率是 1 kHz，占空比是 25%。让回答引用同一段波形中的三个边沿，读者就能自行复算。",
+      "source": "https://github.com/MoRiv447/Firment/releases/tag/v1.0.0-rc2"
+    },
+    "cantools-ai-wire-contract": {
+      "label": "协议文件怎样把温度变成两个字节？",
+      "body": "cantools 是读取通信描述的 Python 工具。文档里的编码示例把字段值放进字典，再让消息对象生成原始字节。反向解码则把报文标识和字节一起交给数据库，以便选中正确的字段布局。DBC 文件规定字段如何排布。若温度等于原始值乘 0.5 再减 40，20 ℃ 对应 120。按十六位小端排列应先看到 78，再看到 00，这里用十六进制表示。",
+      "source": "https://cantools.readthedocs.io/en/stable/",
+      "reviewed": "2026-12-14"
+    },
+    "minicpm-local-image-check": {
+      "label": "小模型读出的表格怎么复查？",
+      "body": "准备一张仅两行的小表，让第一行单位为毫秒，第二行为微秒。先要求逐格复述，再换算到统一单位。若数值对、单位错，换算后的差距可能达到一千倍。",
+      "source": "https://github.com/OpenBMB/MiniCPM-V"
+    },
+    "sensor-unknown-state-gmm": {
+      "label": "未知状态为什么要单列？",
+      "body": "训练材料只有静止和匀速两类，输入却是一段拖动中的振动。若强制二选一，程序总会给出某个名字。保留“与两类都不接近”的出口，再让人复查原始波形。",
+      "source": "https://pypi.org/project/emlearn/"
+    },
+    "sol-quality-cost": {
+      "label": "人工复查的时间怎么换算成成本？",
+      "body": "假设每小时人工成本 60 元，复查 10 分钟就相当于 10 元。模型调用省下 2 元，却多花 5 分钟复查，合计反而增加 3 元。用合格结果数做分母。",
+      "source": "https://openai.com/index/introducing-gpt-6-1-sol/"
+    },
+    "deepseek-v41-migration": {
+      "label": "模型别名不变，怎么发现结果变了？",
+      "body": "挑三份固定样本，分别检查数值、格式和工具参数。保留升级前后响应中的实际版本标识。只有样本变化却拿不到版本时，先描述现象，别急着判断原因。",
+      "source": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/"
+    },
+    "qwen-omni-evidence": {
+      "label": "视频摘要中的一句话怎么验证？",
+      "body": "“第三次启动才成功”至少需要前两次失败和第三次成功三个时间区间。让读者能分别跳回对应片段。只引用最后的成功画面，无法支撑“第三次”这几个字。",
+      "source": "https://qwen.ai/blog?id=qwen3.8-omni-flash"
+    },
+    "images25-edit-brief": {
+      "label": "为什么局部编辑要额外看没改的区域？",
+      "body": "要求把红色按钮改成蓝色，同时保留序列号。先裁出按钮检查改色，再裁出序列号逐位比对。只看修改目标，容易把无关区域的变化一起验收。",
+      "source": "https://openai.com/index/introducing-chatgpt-images-2-5/"
+    },
+    "renode-replay-lab": {
+      "label": "虚拟试验台能复现哪一部分？",
+      "body": "Renode 是在电脑上模拟硬件平台的软件。文档把“等任意一行”“等指定的一行”和“检查串口保持安静”分成不同测试操作。单测开机是否有输出会让一行错误提示也算作成功。要求在规定时间出现指定应答，才能查到具体行为。给同一固件两次输入相同串口数据，观察输出是否一致。若真实故障依赖电源波动，先查模型有没有描述这项条件。",
+      "source": "https://renode.readthedocs.io/en/latest/introduction/testing.html",
+      "reviewed": "2026-12-14"
+    },
+    "firmware-fuzz-harness": {
+      "label": "为什么先把解析函数单独拿出来？",
+      "body": "让测试入口只接收一段虚构数据并返回解析状态，屏蔽串口等待和界面刷新。同一条输入重复执行时，观察结果是否稳定，便于区分解析行为和外部环境变化。",
+      "source": "https://github.com/google/oss-fuzz-gen"
+    },
+    "debug-probe-mcp": {
+      "label": "开发探针、程序文件和工具接口各负责什么？",
+      "body": "J-Link 连接调试目标，ELF 文件可以提供程序符号，工具接口负责把查询交给调试软件。先选一处已知变量，对照符号和读取时刻。静态地址本身不能说明当前数值。",
+      "source": "https://github.com/es617/dbgprobe-mcp-server"
+    },
+    "datasheet-register-audit": {
+      "label": "寄存器表里的一位为什么要看脚注？",
+      "body": "CMSIS 的外设描述规范把读取后的副作用放在 readAction 字段。例如 clear 表示读后清零，既可能标在整个寄存器上，也可能只涉及某个字段。同一个状态位可能在读取后清除。若第一次查看已经改变状态，第二次读到零并不能证明它从没置位。先核对该型号手册的访问属性，再解释两次读数差异。",
+      "source": "https://open-cmsis-pack.github.io/svd-spec/main/elem_registers.html",
+      "reviewed": "2026-12-14"
+    },
+    "stm32-edge-ai-budget": {
+      "label": "分类准确了，设备怎么还会丢帧？",
+      "body": "每 10 毫秒来一帧，推理花 8 毫秒，预处理加输出又花 4 毫秒。整条路径用时 12 毫秒，即使模型本身赶得上，连续运行仍可能积压。",
+      "source": "https://github.com/STMicroelectronics/stm32ai-modelzoo-services"
+    },
+    "firmware-agent-contract": {
+      "label": "怎样区分编译结果与运行结果？",
+      "body": "生成文件说明构建结束。让固件在已知输入下产生一个可观察输出，再用独立记录核对时间与数值。若只有构建日志，就把运行状态留为待测。",
+      "source": "https://kb.segger.com/Using_J-Link_with_Embedder"
+    },
+    "context-task-eval": {
+      "label": "一份完整任务包最少要有什么？",
+      "body": "Anthropic 的工程文章建议先观察最小任务说明会在哪里失败，再靠有代表性的不同示例补足缺失的约定。给模型看少数输入和预期输出，让它从例子理解任务，就是少样本提示。让同事只读这份说明，判断空白单元格应保留还是补零。如果两个人给出不同答案，就补一个带正确结果的输入和一条判断规则。把题目写清比增加背景材料更有效。",
+      "source": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+      "reviewed": "2026-12-14"
+    },
+    "espressif-mcp-workflow": {
+      "label": "工具查到例程后，为什么还要检查版本？",
+      "body": "ESP-IDF 是乐鑫芯片的软件开发框架。文档检索与实际编译可能使用不同版本。先核对文档标注的适用范围和本机框架版本，再解释示例能否直接使用。",
+      "source": "https://developer.espressif.com/blog/2026/04/esp-idf-tools-mcp-server/"
+    },
+    "playwright-mcp-boundary": {
+      "label": "自动点击过，为什么仍要看页面状态？",
+      "body": "微软的 Playwright MCP 项目把浏览器操作接到智能体。它可以利用无障碍结构快照里的按钮名称和角色来定位元素。结构里有一个按钮，和读者在窄屏上能看清它，是两件需要分开检查的事。模拟提交表单后，检查保存提示，再刷新确认数据仍在。仅记录点击成功，说明找到了控件，不能说明服务器已经保存。",
+      "source": "https://github.com/microsoft/playwright-mcp",
+      "reviewed": "2026-12-14"
+    },
+    "skills-license-eval": {
+      "label": "下载的技能包包含哪些不同材料？",
+      "body": "Agent Skills 规范把 SKILL.md 当成入口，scripts 目录可放可执行程序，references 可存文档。描述许可的 license 字段本身是可选项，若没填，要回到随包提供的许可文件核对。先核对各部分的来源与许可范围，再用一份虚构输入检查产出。能读懂说明和适合分发，是两个单独的问题。",
+      "source": "https://agentskills.io/specification",
+      "reviewed": "2026-12-14"
+    },
+    "embedded-regression-copilot": {
+      "label": "两份日志怎样对成一条证据？",
+      "body": "设备甲和乙都打印“第 12 次通过”。没有设备编号、运行批次和固件版本，这两行很容易被合并。先固定关联字段，再比较同一批次里的输入和结果。",
+      "source": "https://docs.zephyrproject.org/latest/develop/twister/index.html"
+    },
+    "document-style-pipeline": {
+      "label": "什么是能检查的文档风格？",
+      "body": "把“标题醒目”换成“一级标题用统一字号，正文不加粗，图注紧跟图片”。用包含两级标题和跨页图片的短文先试排，就能逐条看出哪里不一致。",
+      "source": "https://agentskills.io/specification"
+    },
+    "dot-meeting-brief": {
+      "label": "会议前最值得带走哪条信息？",
+      "body": "原消息说“报价还没定”，下一条补充“甲乙两家只差交付时间”。整理时把待决定的问题写成“交期缩短三天是否值得加价”，再附双方报价的出处。",
+      "source": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot"
+    },
+    "dot-bounded-follow-up": {
+      "label": "自动跟进何时应该静默？",
+      "body": "任务只要求在报价变化时提醒一次。连续三次读到同一个价格，只需保留首次确认。收到最终报价或过了截止时间，就应停止跟进并写明原因。",
+      "source": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot"
+    },
+    "dot-change-request": {
+      "label": "中途改数字，哪些地方要跟着改？",
+      "body": "预算上限从 100 变成 80，摘要、候选列表和总额核算都可能受影响。准备一项 90 元的方案作对照，新要求下它应从可选变成超出范围。",
+      "source": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot"
+    },
+    "research-conflicting-sources": {
+      "label": "两个出处互相矛盾，要信日期更新的那份吗？",
+      "body": "一份新公告面向乙型号，旧手册恰好描述甲型号。先对型号、地区和版本，再看修订日期。若两份都适用却仍冲突，就保留原文位置与未决问题。",
+      "source": "https://learn.chatgpt.com/docs/web-search"
+    },
+    "writing-two-examples": {
+      "label": "两份样例能教会什么？",
+      "body": "两份周报都先写完成事项，再写阻碍和下一步。这是可迁移的结构。原稿里的负责人姓名与交付日期只属于那次工作。新资料没给日期，就把它留成未定。",
+      "source": "https://developers.openai.com/api/docs/guides/prompt-engineering"
+    },
+    "orders-cleaning-audit": {
+      "label": "重复行怎样改变总额？",
+      "body": "订单甲 100 元出现两次，乙 50 元出现一次。直接相加得到 250 元。先核对甲是重复导入还是两条明细，只有确认重复后才应把总额改成 150 元。",
+      "source": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html"
+    },
+    "image-edit-invariants": {
+      "label": "改完背景，为什么还要核对产品影子？",
+      "body": "产品轮廓和商标可能都没变，原先来自左侧的影子却与新背景光源冲突。把不可修改的产品细节和需要随环境调整的阴影分开列，才能明确验收目标。",
+      "source": "https://developers.openai.com/api/docs/guides/image-generation"
+    },
+    "video-learning-evidence": {
+      "label": "怎样把一个视频片段变成自测题？",
+      "body": "记下讲师改变采样周期前后的两个时间点。先暂停，自己预测波形会怎样变，再播放核对。若结果不同，保留当时的参数与画面位置，下一次能直接回到疑点。",
+      "source": "https://ai.google.dev/gemini-api/docs/video-understanding"
+    },
+    "codex-small-fix-loop": {
+      "label": "为什么零和没填要分开？",
+      "body": "语言手册的真假值规则把 None 和各类数值的零都列入假值。None 表示缺少一个值，数字零则可能是有效的统计结果。写 if not count 会让它们走进同一个分支。若数量 0 应显示“0”，缺少数据才显示横线，就要单独判断是否为 None。再用 0、1 和 None 验证三种输出。",
+      "source": "https://docs.python.org/3/builtins/stdtypes.html#truth-value-testing",
+      "reviewed": "2026-12-14"
+    }
   }
 }
