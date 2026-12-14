@@ -297,6 +297,22 @@
       ['work-agent-change-brief', '工作', '报价变了，哪些订单该改？']
     ]
   };
+  // 三幅小版画取自刊头的太阳、轨迹和山线。无独立焦点，整块仍然只有一个阅读链接。
+  function printMark(index) {
+    const lines = (count, draw) => Array.from({length:count},(_,i)=>draw(i)).join('');
+    const ink = [
+      '<circle class="plate-sun" cx="51" cy="25" r="18" fill="currentColor" stroke="none"/>'+
+      '<path d="M0 42Q27 19 51 40T100 32V80H0Z" fill="var(--plate-ground)" stroke="none"/>'+
+      lines(11,i=>'<path d="M-4 '+(43+i*2.6)+'Q22 '+(18+i*3.9)+' 51 '+(40+i*2.3)+'T96 '+(26+i*2.5)+'"/>'),
+      '<g class="plate-orbit" transform="translate(44,36)">'+
+      lines(11,i=>'<ellipse rx="38" ry="14" transform="rotate('+(i*12-70)+')"/>')+'</g>'+
+      '<circle cx="44" cy="36" r="5" fill="currentColor"/><circle cx="72" cy="14" r="3.5" fill="var(--plate-ground)"/>',
+      '<path d="M0 36H88M44 0V72" stroke-dasharray="2 4" opacity=".6"/>'+
+      '<g class="plate-wave">'+lines(10,i=>'<path d="M-24 '+(29+i*1.5)+'q11 '+(51-i*3)+' 22 0t22 0t22 0t22 0t22 0t22 0t22 0t22 0"/>')+'</g>'+
+      '<circle cx="42" cy="36" r="4" fill="currentColor"/>'
+    ];
+    return '<svg class="pick-plate" viewBox="0 0 88 72" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1">'+ink[index]+'</svg>';
+  }
   function showPicks(visible) {
     const area = document.getElementById('editors-picks');
     const plain = state.savedOnly || state.query.trim() || feed.classList.contains('compact');
@@ -310,8 +326,8 @@
       [topics.embedded[0][0], '实验', topics.embedded[0][2]]
     ] : topics[state.category];
     area.hidden = !!plain || !picks;
-    area.innerHTML = area.hidden ? '' : picks.filter(([id]) => byId.has(id)).map(([id, label, title]) =>
-      `<a href="${e(C.postHash(id))}" data-read="${e(id)}"><span>${e(label)}</span><strong>${e(title)}</strong><i aria-hidden="true">↗</i></a>`).join('');
+    area.innerHTML = area.hidden ? '' : picks.filter(([id]) => byId.has(id)).map(([id, label, title],i) =>
+      `<a href="${e(C.postHash(id))}" data-read="${e(id)}">${printMark(i)}<span>${e(label)}<small>${readingMinutes(byId.get(id))} 分钟</small></span><strong>${e(title)}</strong><i aria-hidden="true">↗</i></a>`).join('');
   }
 
   // 续读使用小节标题定位，移动端换行、字号变化不会把定位点挤进相邻章节。
@@ -436,6 +452,12 @@
     articleView.querySelector('.outline nav').innerHTML = links.join('');
     // 每篇文章按实际小节生成刻度。读者改变字号或展开附录后，位置跟随正文重排。
     if (articleView.animate && links.length > 1) {
+      // 大屏的页边索引与工具栏共用真实标题、焦点和滚动判断，手机只保留原目录。
+      const margin=document.createElement('nav');
+      margin.className='article-margin';
+      margin.setAttribute('aria-label','页边目录');
+      margin.innerHTML='<div><strong>本篇路线</strong>'+links.join('')+'</div>';
+      articleView.querySelector('.article-paper').before(margin);
       const summary = articleView.querySelector('.outline summary');
       const dial = document.createElement('span');
       dial.className = 'chapter-dial';
@@ -481,6 +503,18 @@
     if (previous !== current) {
       previous?.removeAttribute('aria-current');
       current.setAttribute('aria-current', 'location');
+      const margin=articleView.querySelector('.article-margin');
+      if(margin) {
+        const target=margin.querySelector('[data-jump="'+current.dataset.jump+'"]');
+        margin.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        target?.setAttribute('aria-current','location');
+        const panel=margin.firstElementChild;
+        if(target&&panel.clientHeight) {
+          if(target.offsetTop<panel.scrollTop)panel.scrollTop=target.offsetTop;
+          else if(target.offsetTop+target.offsetHeight>panel.scrollTop+panel.clientHeight)
+            panel.scrollTop=target.offsetTop+target.offsetHeight-panel.clientHeight;
+        }
+      }
     }
     if (nav.parentElement?.open && (previous !== current || current.offsetTop < nav.scrollTop ||
         current.offsetTop+current.offsetHeight > nav.scrollTop+nav.clientHeight)) {

@@ -802,3 +802,76 @@ button:active, .read-button:active { background-color: var(--selected); }
   #intro-line{animation:edition-in .62s .12s both}
   @keyframes edition-in{from{clip-path:inset(0 0 90%);transform:translateY(13px)}to{clip-path:inset(0);transform:none}}
 }
+
+/* 同一版面里三枚不同的版画只作为选读入口。行高由问题长度决定，正文不截断。 */
+.article-margin {display:none}
+@media screen {
+  #editors-picks a {--plate-ink:#ac321a;--plate-ground:#f5e3d8;grid-template-columns:clamp(62px,6.3vw,90px) minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:clamp(9px,1.1vw,17px);padding-inline:clamp(12px,1.5vw,24px)}
+  #editors-picks a:nth-child(2){--plate-ink:#1f5961;--plate-ground:#deebe4}
+  #editors-picks a:nth-child(3){--plate-ink:#704671;--plate-ground:#ece3ee}
+  #editors-picks .pick-plate{grid-column:1;grid-row:1/3;align-self:center;width:100%;height:auto;aspect-ratio:88/72;fill:none;stroke:currentColor;stroke-width:1.1;background:var(--plate-ground);color:var(--plate-ink);border-radius:3px;overflow:hidden}
+  #editors-picks a span {grid-row:1;grid-column:2}
+  #feed-view #editors-picks a span {color:var(--plate-ink)}
+  #editors-picks small {font:12px/1.5 var(--sans);color:var(--muted);margin-left:.8em}
+  #editors-picks a strong {grid-column:2/-1;grid-row:2;font-size:clamp(16px,1.28vw,20px);text-wrap:pretty}
+  #editors-picks i{grid-column:3;color:var(--plate-ink)}
+  #feed-view #editors-picks a:is(:hover,:focus-visible) :is(i,strong){color:var(--plate-ink)}
+  .article-paper .article-opening,.article-paper .reading-words{max-width:min(100%,680px);margin-inline:auto}
+  .article-paper .reading-words {border:0;background:#f2eee5;border-radius:4px;margin-block:26px}
+  .reading-words summary {display:flex;align-items:center;gap:11px;padding:13px 18px;list-style:none}
+  .reading-words summary::-webkit-details-marker {display:none}
+  .reading-words summary:before{content:'';width:14px;height:17px;flex:none;border:1.5px solid;border-left:4px double;border-radius:2px}
+  .reading-words summary:after {content:'+';margin-left:auto;font-size:22px;line-height:1}
+  .reading-words[open] summary:after {transform:rotate(45deg)}
+  .reading-words dl {display:grid;grid-template-columns:27% minmax(0,1fr);margin:0;padding:0 19px 10px}
+  .reading-words :is(dt,dd) {border-top:1px solid var(--rule);padding-block:14px;margin:0;line-height:1.85}
+  .reading-words dt {font-size:15px;padding-right:13px}
+  .reading-words dd{color:var(--text)}
+  .reading-words a {font-size:14px;text-decoration:underline;text-underline-offset:4px}
+  .article-paper .post-detail .reading-lens {position:relative;padding:22px 27px 18px;background:#f5eee3;border:none;border-left:3px solid var(--red);margin:2em 0}
+  .article-paper .post-detail .reading-lens>span {display:flex;gap:12px;align-items:center}
+  .article-paper .post-detail .reading-lens>span:after{content:'';height:1px;background:#d0b8a5;flex:1}
+  .article-paper .post-detail .reading-lens h3{max-width:none;margin:10px 0}
+  .article-paper .post-detail .reading-lens a {font-size:14px;color:var(--red);text-underline-offset:4px}
+}
+/* 宽屏留一条页边栏，文章本身继续沿中轴排版。点击目录和滚动共用章节判断。 */
+@media screen and (min-width:1260px){
+  .article-view {position:relative}
+  .article-margin{position:absolute;display:block;top:104px;bottom:0;right:calc(100% + 12px);width:clamp(154px,calc((100vw - 898px)/2),208px)}
+  .article-margin>div{position:sticky;top:82px;overflow-y:auto;max-height:calc(100vh - 100px);scrollbar-width:thin;padding-right:9px;overscroll-behavior:contain}
+  .article-margin strong{display:block;font:700 16px/1.6 var(--serif);border-top:1px solid var(--ink);padding:10px 0}
+  .article-margin button{display:grid;grid-template-columns:22px 1fr;gap:5px;align-items:baseline;position:relative;min-height:40px;width:100%;text-align:left;padding:9px 4px 9px 0;font:14px/1.55 var(--sans);color:var(--muted);border-top:1px solid var(--rule-soft);overflow-wrap:anywhere}
+  .article-margin button span{font:italic 14px Georgia,serif}
+  .article-margin button:is(:hover,:focus-visible,[aria-current]){color:var(--red)}
+  .article-margin button[aria-current]{font-weight:650}
+  .article-margin button[aria-current]:before{position:absolute;content:'';left:0;top:-1px;height:2px;width:18px;background:currentColor;transform-origin:left}
+  .article-margin button:focus-visible{outline-offset:-2px}
+}
+@media screen and (min-width:701px) and (max-width:940px){
+  #editors-picks a{grid-template-columns:45px 1fr auto}
+  #editors-picks .pick-plate{grid-row:1}
+  #editors-picks a strong{grid-column:1/-1}
+  #editors-picks small{display:none}
+}
+@media screen and (max-width:700px){
+  #editors-picks:not([hidden]){grid-template-columns:1fr;padding:0}
+  #editors-picks a{grid-template-columns:57px minmax(0,1fr) auto;gap:1px 13px;align-items:center;padding:11px 0;font-size:13px}
+  #editors-picks a+a{border-left:none;border-top:1px solid var(--rule)}
+  #editors-picks a strong{grid-column:2;font-size:16px;line-height:1.45}
+  #editors-picks a i{grid-row:1/3}
+  .article-paper .post-detail .reading-lens {padding:15px 16px 9px;margin-inline:-3px}
+  .reading-words dl{display:block;padding-inline:15px}
+  .reading-words summary{padding-inline:15px}
+  .reading-words dt{padding:12px 0 4px}
+  .reading-words dd{padding:0 0 14px;border:0}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  .article-margin button[aria-current]:before{animation:field-rule .35s cubic-bezier(.22,1,.36,1)}
+  @keyframes field-rule{from{transform:scaleX(0)}}
+  .reading-words summary:after{transition:transform .25s cubic-bezier(.22,1,.36,1)}
+  .reading-words[open] dl{animation:article-arrive .25s cubic-bezier(.22,1,.36,1)}
+  .plate-orbit,.plate-sun,.plate-wave{transform-origin:center;transition:transform .75s cubic-bezier(.22,1,.36,1),rotate .8s cubic-bezier(.22,1,.36,1)}
+  #editors-picks a:is(:hover,:focus-visible) .plate-sun{transform:translate(-6px,-4px)}
+  #editors-picks a:is(:hover,:focus-visible) .plate-orbit{rotate:36deg}
+  #editors-picks a:is(:hover,:focus-visible) .plate-wave{transform:translateX(-22px)}
+}
