@@ -94,6 +94,25 @@
     const field=scene.closest('.feed-intro'), svg=mesh.ownerSVGElement;
     const ridge=svg.querySelector('#slope'), sun=svg.querySelector('.hero-orb');
     const far=svg.querySelector('#hinterland'), pins=mesh.nextElementSibling.querySelectorAll('circle');
+    // 如同套色版画，章别改变时只换日轮的网版和山线的墨色。沿用刊头原有时钟，
+    // 图形移出视口或用户偏好静止时不再申请动画帧。
+    const repeat=(size,fn)=>Array.from({length:size},(_,i)=>fn(i)).join('');
+    const cuts=repeat(96,i=>'<path transform="rotate('+i*3.75+')" d="M0 -125v-'+(i%8===0?13:i%4===0?8:4)+'"/>');
+    const petals=repeat(15,i=>'<ellipse rx="107" ry="45" transform="rotate('+i*12+')"/>');
+    const waves=repeat(23,i=>'<path d="M-125 '+(i*9-99)+' Q-55 '+(i*6-121)+' 0 '+(i*7-54)+' T125 '+(i*9-95)+'"/>');
+    const globes=repeat(10,i=>'<ellipse ry="114" rx="'+(i*10+9)+'"/>');
+    const ns='http://www.w3.org/2000/svg';
+    const ornament=(host,cls,html)=>{
+      const el=document.createElementNS(ns,'g');el.setAttribute('class',cls);
+      el.innerHTML=html;host.append(el);return el;
+    };
+    const clock=ornament(sun,'press-clock','<g transform="translate(489 153)"><g class="press-ticks">'+cuts+
+      '</g><g class="press-cut press-practice">'+petals+'</g><g class="press-cut press-industry">'+globes+
+      '</g><clipPath id="press-window"><circle r="116"/></clipPath><g clip-path="url(#press-window)"><g class="press-cut press-embedded">'+waves+'</g></g></g>');
+    const ticks=clock.querySelector('.press-ticks');
+    const stars=ornament(svg,'press-stars',repeat(4,i=>'<g><path d="M0-10 Q1-1 9 0 Q1 1 0 10 Q-1 1-9 0 Q-1-1 0-10" fill="currentColor"/><circle r="1.5" fill="#fff9e8"/></g>'));
+    const flare=ornament(svg,'press-arc','<path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" pathLength="1" stroke-dasharray=".085 .915"/><circle r="4.4" fill="#fffcf2" stroke="currentColor" stroke-width="2"/>');
+    const sparks=[[116,154],[313,65],[693,109],[585,33]];
     const source=[0,343,127,280,179,140,282,199,385,258,409,320,536,232,663,144,711,100,820,151];
     const base=[0,362,90,355,170,356,252,343,368,324,408,276,520,288,625,300,756,359,820,365];
     const line=pts=>'M'+pts[0]+' '+pts[1]+'C'+pts.slice(2).join(' ');
@@ -123,6 +142,25 @@
       pins[1].setAttribute('transform','translate('+dx+' '+dy+')');
       far.setAttribute('transform','translate(0 '+(-4-5*a)+')');
       sun.style.translate=(5*x)+'px '+(4*y)+'px';
+      ticks.setAttribute('transform','rotate('+theta*7+')');
+      // 光标和山脊采用同一条三次贝塞尔曲线，避免翻山时漂在空中。
+      const stage=(time*.107+.17)%1;
+      flare.firstElementChild.setAttribute('d',line(p));
+      flare.firstElementChild.setAttribute('stroke-dashoffset',.085-stage);
+      // 用分段曲线的参数定位光点；将弧长按最接近的 87 个山线采样点求和。
+      const coords=Array.from({length:88},(_,i)=>i===87?p.slice(-2):at(p,i/29).split(' ').map(Number));
+      let length=0;const lengths=[0];
+      for(let n=1;n<coords.length;n++){
+        length+=Math.hypot(coords[n][0]-coords[n-1][0],coords[n][1]-coords[n-1][1]);lengths.push(length);
+      }
+      let index=1;while(lengths[index]<stage*length&&index<87)index++;
+      const fraction=(stage*length-lengths[index-1])/(lengths[index]-lengths[index-1]);
+      const mark=coords[index-1].map((v,j)=>v+(coords[index][j]-v)*fraction);
+      flare.lastElementChild.setAttribute('transform','translate('+mark.join(' ')+')');
+      sparks.forEach(([cx,cy],j)=>{
+        const size=.6+.24*Math.sin(theta*2.2+j*3);
+        stars.children[j].setAttribute('transform','translate('+(cx+7*Math.cos(theta+j)+8*x)+' '+(cy+6*Math.sin(theta+j)+9*y)+') scale('+size+')');
+      });
     }
     function tick(ms){
       frame=0;
@@ -457,6 +495,13 @@
       margin.className='article-margin';
       margin.setAttribute('aria-label','页边目录');
       margin.innerHTML='<div><strong>本篇路线</strong>'+links.join('')+'</div>';
+      // 页边图沿原有阅读进度推进，不增设点击目标，隠藏目录时同样不影响正文。
+      const vignette=document.createElement('div');
+      vignette.className='route-print';vignette.setAttribute('aria-hidden','true');
+      vignette.innerHTML='<svg viewBox="0 0 190 55"><circle class="route-disc" cx="21" cy="20" r="13"/>'+
+        '<g fill="none" stroke="currentColor" stroke-width=".78">'+Array.from({length:13},(_,i)=>
+        '<path d="M-2 '+(30+i*2)+' Q37 '+(i*2.9-5)+' 86 '+(31+i*1.7)+' T194 '+(24+i*2.6)+'"/>').join('')+'</g></svg>';
+      margin.firstElementChild.prepend(vignette);
       articleView.querySelector('.article-paper').before(margin);
       const summary = articleView.querySelector('.outline summary');
       const dial = document.createElement('span');
@@ -900,7 +945,14 @@
       const range = document.documentElement.scrollHeight - window.innerHeight;
       document.getElementById('reading-progress').style.width = (range > 0 ? Math.min(100, Math.max(0, window.scrollY / range * 100)) : 0) + '%';
       document.getElementById('to-top').hidden = !!currentId || window.scrollY < window.innerHeight;
-      if (currentId) syncOutline();
+      if (currentId) {
+        syncOutline();
+        const disc=articleView.querySelector('.route-disc');
+        if(disc){
+          const t=range>0?Math.min(1,Math.max(0,window.scrollY/range)):0;
+          disc.setAttribute('transform','translate('+(t*148)+' '+(3-9*Math.sin(Math.PI*t))+')');
+        }
+      }
       progressFrame = false;
     });
   }

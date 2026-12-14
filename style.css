@@ -875,3 +875,41 @@ button:active, .read-button:active { background-color: var(--selected); }
   #editors-picks a:is(:hover,:focus-visible) .plate-orbit{rotate:36deg}
   #editors-picks a:is(:hover,:focus-visible) .plate-wave{transform:translateX(-22px)}
 }
+/* 纸面上的刻度、网纹与游标。刊头和目录保留原来排版，只在读者选中的版块上换墨。 */
+@media screen{
+  .press-ticks{fill:none;stroke:#7f382a;stroke-width:1.35;opacity:.72}
+  .press-stars,.press-arc{color:var(--edition-ink,#ae3924);pointer-events:none}
+  #feed-view .hero-orb .press-cut{fill:none;stroke:#ffefca;stroke-width:1.3;opacity:0;transform-origin:center}
+  #feed-view[data-edition=practice] .press-practice,#feed-view[data-edition=industry] .press-industry,#feed-view[data-edition=embedded] .press-embedded{opacity:.83}
+  #feed-view[data-edition=practice] #mesh-lines{stroke:#194549}
+  #feed-view[data-edition=embedded] #mesh-lines{stroke:#46334d}
+  #feed-view[data-edition=industry] #mesh-lines{stroke:#462b26}
+  #feed-view:not([data-edition=all]) .hero-orb>circle:nth-child(2){opacity:.1}
+  #feed-view .feed-intro{position:relative;isolation:isolate}
+  #feed-view .feed-intro::before{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,color-mix(in srgb,var(--edition-ink,#bc432c) 19%,transparent) .75px,transparent .9px) center/7px 7px;mask-image:radial-gradient(ellipse 40% 80% at 68% 106%,black,transparent)}
+  #editors-picks a{isolation:isolate}
+  #editors-picks a::before{content:"";position:absolute;inset:0 0 0 7px;background:linear-gradient(93deg,transparent,color-mix(in srgb,var(--plate-ground) 72%,transparent));clip-path:inset(0 100% 0 0);z-index:-1}
+  #editors-picks a:is(:hover,:focus-visible)::before{clip-path:inset(0)}
+  #editors-picks a i{align-self:center;width:24px;height:24px;line-height:22px;text-align:center;border:1px solid color-mix(in srgb,var(--plate-ink) 40%,transparent);border-radius:100%}
+  .route-print{overflow:hidden;color:#3b4a43;background:#ebe8dc;border-radius:3px;margin-bottom:14px}
+  .route-print svg{display:block;width:100%;overflow:hidden}
+  .route-disc{fill:#d94822}
+  .article-view:has(.article-paper[data-category=practice]) .route-disc{fill:#2b7775}
+  .article-view:has(.article-paper[data-category=embedded]) .route-disc{fill:#885886}
+  .reading-progress{height:3px;background:#83796313}
+  #reading-progress{position:relative}
+  #reading-progress:not([style="width: 0%;"])::after{content:"";position:absolute;right:0;top:0;width:7px;height:7px;transform:rotate(45deg);background:inherit}
+  .article-margin button[aria-current]{background:linear-gradient(90deg,#eddfd45c,transparent)}
+  .article-paper .reading-words summary:after{font-size:0;width:15px;height:15px;flex:none;background:linear-gradient(currentColor,currentColor) center/100% 1.6px no-repeat,linear-gradient(currentColor,currentColor) center/1.6px 100% no-repeat}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  .press-cut,#mesh-lines,.hero-orb>circle:nth-child(2){transition:opacity .56s,stroke .84s}
+  #editors-picks a:before{transition:clip-path .43s cubic-bezier(.22,1,.36,1)}
+  #editors-picks a .pick-plate{transition:transform .42s cubic-bezier(.24,1.36,.39,1)}
+  #editors-picks a:is(:hover,:focus-visible) .pick-plate{transform:translateY(-3px) rotate(-3deg)}
+  .reading-words[open] summary:after{transform:rotate(135deg)}
+  .article-toolbar button[aria-pressed=true] svg{animation:ink-stamp .38s cubic-bezier(.25,1.3,.38,1)}
+  @keyframes ink-stamp{from{transform:translateY(-3px) scale(.76)}60%{transform:translateY(1px) scale(1.08)}}
+  .route-print svg{animation:enter-print .53s cubic-bezier(.17,.76,.18,1) both}
+  @keyframes enter-print{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
