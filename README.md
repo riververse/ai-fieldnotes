@@ -1,5 +1,13 @@
 # AI 现场 / AI Fieldnotes
 
+## 工程选读
+
+`#workbench` 直接展开问题目录，`#workbench/mcu-log-replay-bench` 指向一个特定案例。从精选跳进全文，浏览器后退会回到先前选择。原有三个栏目、文章编号和剪报不变。
+
+在 `content.json` 的 `workbench` 数组增加一条记录。用 `id` 绑定已有文章，`label` 控制目录短标题，`question` 说明问题，`method` 写出做法，`check` 描述如何检验与哪些情况会误判，`keywords` 放易于检索的问法。入口自动读取原文的第一条资料和 `tryThis.prompt`。示例供推演，不代表站方执行过测试。
+
+用 Python 3 执行 `build.py`，保持静态页面和数据版本一致。可用 `node test-site.cjs 工程选读 "Isolated builds" "Pure filters"` 快速复测相关功能，若当前环境缺少 `python3` 命令，先将环境变量 `PYTHON` 设为 Python 3 可执行文件路径。
+
 ## 增补一篇文章时
 
 在 `content.json` 中用同一篇文章的永久编号关联三个位置。正文放在 `posts`，情境导读放在 `readingNotes`，读者能独立看懂的第二个例子或原文细节放在 `teachingNotes`。修改旧稿时保留这些字段和原有编号。

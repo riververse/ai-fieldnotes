@@ -47,9 +47,17 @@
   const categoryFor = p => sections.get(p.id) || (p.category === 'product' ? 'industry' : p.category);
   const safeURL = value => { try { const u = new URL(value); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : ''; } catch { return ''; } };
   const searchable = p => [p.title,p.dek,p.label,p.category,categories[categoryFor(p)],...(p.caseNotes||[]).map(x=>x.idea),categoryFor(p)==='industry'?p.region:'',...(p.tags||[]),...(p.summary||[]),...(p.analysis||[]).flatMap(x => typeof x === 'string' ? [x] : [x.heading,x.text]),...(p.steps||[]).map(x=>typeof x === 'string' ? x : [x.title,x.text].join(' '))].join(' ').toLocaleLowerCase();
-  const filterPosts = (posts, state) => {
+  const filterPosts = (posts, state, notes) => {
     const terms = (state.query||'').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    return posts.filter(p => (state.category === 'all' || categoryFor(p) === state.category) && (state.category !== 'industry' || state.region === 'all' || p.region === state.region) && (!state.savedOnly || state.saved.has(p.id)) && terms.every(term => searchable(p).includes(term)));
+    return posts.filter(p => {
+      if (state.category !== 'all' && categoryFor(p) !== state.category) return false;
+      if (state.category === 'industry' && state.region !== 'all' && p.region !== state.region) return false;
+      if (state.savedOnly && !state.saved.has(p.id)) return false;
+      if (!terms.length) return true;
+      // 场景别名只扩充对应文章的检索文本，不增加文章数量或改变筛选范围。
+      const text = searchable(p) + ' ' + (notes?.get(p.id) || '');
+      return terms.every(term => text.includes(term));
+    });
   };
   const dateText = p => p.dateLabel || (p.date ? String(p.date).replace(/-/g,'.') : '持续更新资料');
   const postHash = id => '#post/' + encodeURIComponent(id);

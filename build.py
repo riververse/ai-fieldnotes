@@ -34,6 +34,15 @@ for post in data['posts']:
         assert all(isinstance(guide.get(key), str) and guide[key].strip()
                    for key in ('label', 'body')), f'Incomplete guide: {post["id"]}'
         assert guide.get('source') in {item['url'] for item in post['sources']}, f'Unlinked source: {post["id"]}'
+# 工程选读只保存编辑导读，提示词和出处始终取原稿，防止两份内容失同步。
+by_id = {post['id']: post for post in data['posts']}
+chosen = set()
+for entry in data.get('workbench', []):
+    key = entry['id']
+    assert key in by_id and key not in chosen, f'Broken or repeated workbench entry: {key}'
+    chosen.add(key)
+    assert by_id[key].get('tryThis', {}).get('prompt'), f'Missing example prompt: {key}'
+    assert all(entry[field].strip() for field in ('label', 'question', 'method', 'check')), key
 # Escaping < protects against a future inline embedding; this is served as a separate script.
 payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
 # 保持浏览器资源使用 LF 换行，避免 Windows 与 Linux 构建出不同的版本指纹。

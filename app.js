@@ -309,7 +309,7 @@
   // 临时把它留作定位点，前后两篇仍来自剩下的剪报，返回列表时按真实收藏显示。
   function adjacentPosts(p) {
     const selection = state.savedOnly ? { ...state, saved: new Set([...state.saved, p.id]) } : state;
-    const list = C.filterPosts(posts, selection);
+    const list = C.filterPosts(posts, selection, workIndex);
     const i = list.indexOf(p);
     if (i < 0 || list.length < 2) return '';
     const link = (post, relation, label) => post ? `<a rel="${relation}" href="${e(C.postHash(post.id))}" data-read="${e(post.id)}">
@@ -320,6 +320,52 @@
     // 图解在靠近可视范围前装载，标题、摘要与检索结果始终完整可用。
     const figure = deferred ? `<div class="figure-space" data-figure="${e(p.id)}"></div>` : visual(p);
     return `<article class="post" id="post-${e(p.id)}" data-post="${e(p.id)}" data-category="${e(C.categoryFor(p))}" aria-labelledby="title-${e(p.id)}">${byline(p)}<h2 class="post-title" id="title-${e(p.id)}"><a href="${e(C.postHash(p.id))}" data-read="${e(p.id)}">${headline(p)}</a></h2><p class="post-dek">${e(p.dek)}</p>${figure}${tags(p)}<div class="post-actions"><a class="read-button" data-read="${e(p.id)}" href="${e(C.postHash(p.id))}"><span>阅读全文</span><span aria-hidden="true">↗</span><small>约 ${readingMinutes(p)} 分钟</small></a>${utilities(p)}</div></article>`;
+  }
+  // 按文章编号读取原有提示词，正文修订后入口自动同步。没有精选数据时保留正常阅读。
+  const workNotes = (data.workbench || []).filter(x => byId.get(x.id)?.tryThis?.prompt);
+  const workIndex = new Map(workNotes.map(x => [x.id,
+    [x.label, x.question, x.method, x.check, ...(x.keywords || [])].join(' ').toLocaleLowerCase()]));
+  const bench = document.getElementById('workbench');
+  const desk = document.getElementById('workbench-body');
+  const benchToggle = document.getElementById('workbench-toggle');
+  const workNote = document.getElementById('workbench-note');
+  const workHash = () => /^#workbench(?:\/|$)/.test(location.hash);
+  let currentNote = workNotes[0];
+  if (workNotes.length) {
+    bench.hidden = false;
+    bench.querySelector('.bench-menu').innerHTML = workNotes.map((item,i) =>
+      `<button type="button" data-work="${e(item.id)}" aria-controls="workbench-note"><span>${String(i+1).padStart(2,'0')}</span>${e(item.label)}</button>`).join('');
+  }
+  // 只重画笔记页，保留目录按钮焦点。后退和复制网址均能回到同一条案例。
+  function setWorkbench(open, item = currentNote, animate = false) {
+    if (!item) return;
+    desk.hidden = !open;
+    benchToggle.setAttribute('aria-expanded', String(open));
+    benchToggle.querySelector('.bench-toggle-text').textContent = open ? '收起' : '按问题找方法';
+    if (!open || workNote.dataset.id === item.id) return;
+    currentNote = item;
+    workNote.dataset.id = item.id;
+    desk.querySelectorAll('button[data-work]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.work === item.id)));
+    const p = byId.get(item.id);
+    const source = p.sources.find(s => C.safeURL(s.url));
+    workNote.innerHTML = `
+      <h2 aria-live="polite">${e(item.question)}</h2>
+      <p>${e(item.method)}</p>
+      <p class="bench-check"><b>如何核对</b>${e(item.check)}</p>
+      <div class="bench-refs">
+        <a href="${e(C.postHash(p.id))}" data-read="${e(p.id)}"><strong>读完整案例</strong> ↗</a>
+        ${source ? `<a href="${e(C.safeURL(source.url))}" target="_blank" rel="noopener noreferrer" title="${e(source.title)}">原始资料 ↗</a>` : ''}
+      </div>
+      <details class="bench-recipe"><summary>查看示例提示词</summary>
+        <p>供本机推演，本站未实际运行。请使用虚构数据，勿上传项目文件。</p>
+        <textarea id="work-prompt" rows="5" readonly aria-label="示例提示词">${e(p.tryThis.prompt)}</textarea>
+        <button type="button" data-copy-prompt="${e(p.id)}">复制提示词</button>
+      </details>`;
+    if (animate && !motionQuery.matches && workNote.animate) {
+      workNote.getAnimations().forEach(a=>a.cancel());
+      workNote.animate([{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],
+        {duration:270,easing:'cubic-bezier(.2,.75,.22,1)'});
+    }
   }
   // 默认先给三个易懂的问题。新闻随稿件顺序更新，方法、实验各有三个固定专题。
   // 检索、剪报、地区筛选和速览都直接让位给结果，避免另一个入口挤占视野。
@@ -396,8 +442,9 @@
     link.innerHTML = `<span>续读</span><strong>${e(post.title)}</strong><i aria-hidden="true">↗</i>`;
   }
   function renderFeed() {
-    const visible = C.filterPosts(posts, state);
+    const visible = C.filterPosts(posts, state, workIndex);
     feedView.dataset.edition=state.category;
+    setWorkbench(workHash(), workNotes.find(x => location.hash === '#workbench/'+x.id) || workNotes[0]);
     showPicks(visible);
     renderResume(visible);
     feed.innerHTML = '';
@@ -633,7 +680,7 @@
     else {
       feedSnapshot = snapshot();
       // pagehide 会传入页面事件。只写入可序列化的选读标记，保证后退时位置可恢复。
-      if (entryPoint === 'pick') feedSnapshot.entryPoint = 'pick';
+      if (entryPoint === 'pick' || entryPoint === 'workbench') feedSnapshot.entryPoint = entryPoint;
       replaceEntry({ view: 'feed', feed: feedSnapshot });
     }
   }
@@ -653,6 +700,9 @@
   // 同一篇文章可能同时出现在选读和下方列表。只从实际点击的版面起笔，
   // 历史记录存入口类型而非坐标，返回或旋转屏幕后重测标题，避免飞向旧位置。
   function pickTitle(id) {
+    if (feedSnapshot?.entryPoint === 'workbench' && workNote.dataset.id === id) {
+      return workNote.querySelector('a[data-read] strong');
+    }
     if (feedSnapshot?.entryPoint !== 'pick') return null;
     const area=document.getElementById('editors-picks');
     return Array.from(area.querySelectorAll('a[data-read]')).find(a=>a.dataset.read===id)?.querySelector('strong');
@@ -752,7 +802,8 @@
         if (target) target.focus({ preventScroll: true });
       }
       const top = id ? scroll : restoreFeedMark(feedSnapshot?.mark, scroll);
-      window.scrollTo({ top: Math.max(0, Number(top) || 0), behavior: 'instant' });
+      if (!id && !top && workHash()) bench.scrollIntoView({ block:'start', behavior:'instant' });
+      else window.scrollTo({ top: Math.max(0, Number(top) || 0), behavior: 'instant' });
       if (origin) followHeadline(origin, articleId, !!id);
       updateProgress();
     });
@@ -778,7 +829,7 @@
     rememberSection();
     const id = C.idFromHash(location.hash);
     // Local article anchors (including the skip link) must not dismiss the article.
-    if (!id && currentId && !['', '#feed', '#top', '#main-content'].includes(location.hash)) return;
+    if (!id && currentId && !workHash() && !['', '#feed', '#top', '#main-content'].includes(location.hash)) return;
     const entry = history.state;
     if (entry && entry.feed) feedSnapshot = entry.feed;
     restoreSnapshot(feedSnapshot);
@@ -930,13 +981,14 @@
       else { input.hidden = false; toast('请复制文章标题的链接，或使用支持对话框的浏览器。'); }
     }
   }
-  async function copyPrompt(id) {
+  async function copyPrompt(id, fromWorkbench) {
     const p = byId.get(id); if (!p || !p.tryThis) return;
     try {
       if (!navigator.clipboard || !window.isSecureContext) throw new Error('clipboard unavailable');
       await navigator.clipboard.writeText(p.tryThis.prompt); toast('提示词已复制');
     } catch (_) {
-      const field = document.getElementById('prompt-' + id); if (field) { field.focus(); field.select(); toast('已选中提示词，请使用系统复制操作。'); }
+      const field = document.getElementById(fromWorkbench ? 'work-prompt' : 'prompt-' + id);
+      if (field) { field.focus(); field.select(); toast('已选中提示词，请使用系统复制操作。'); }
     }
   }
   function updateProgress() {
@@ -970,12 +1022,22 @@
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return;
       event.preventDefault();
       if (link.dataset.read) {
-        openPost(link.dataset.read, link.id === 'resume-article' ? resume?.heading : '', !!link.closest('.case-notes, .lesson-note'), link.closest('#editors-picks') ? 'pick' : '');
+        const entryPoint = link.closest('#workbench') ? 'workbench' : link.closest('#editors-picks') ? 'pick' : '';
+        openPost(link.dataset.read, link.id === 'resume-article' ? resume?.heading : '', !!link.closest('.case-notes, .lesson-note'), entryPoint);
       } else goFeed();
       return;
     }
     const button = event.target.closest('button');
     if (button) {
+      if (button === benchToggle || button.dataset.work) {
+        const item = workNotes.find(x => x.id === button.dataset.work) || currentNote;
+        const open = button !== benchToggle || desk.hidden;
+        setWorkbench(open, item, true);
+        replaceEntry(history.state, open ? '#workbench/' + item.id : '#feed');
+        if (open && button === benchToggle) bench.scrollIntoView({ block:'start', behavior:motionQuery.matches?'instant':'smooth' });
+        updateProgress();
+        return;
+      }
       // 工具栏「返回」回到刚读的专题或案例，文末「返回文章列表」始终直达原列表。
       if (button.hasAttribute('data-back')) {
         if (history.state?.fromCase && button.closest('.article-toolbar')) {
@@ -1029,7 +1091,7 @@
         const title = anchor?.querySelector('.post-title');
         const start = headingPosition(title);
         const compact = feed.classList.toggle('compact');
-        showPicks(C.filterPosts(posts, state));
+        showPicks(C.filterPosts(posts, state, workIndex));
         if (state.category === 'all' && !state.savedOnly && !state.query.trim()) {
           document.getElementById('category-description').textContent = compact ? '全部栏目' : '三栏选读';
         }
@@ -1062,7 +1124,7 @@
         if (replacement) replacement.focus({ preventScroll: true }); else feed.focus({ preventScroll: true });
         toast(storageWorks ? (saving ? '已放入我的剪报，仅保存在当前浏览器' : '已从我的剪报移除') : '浏览器不允许本地保存；剪报仅保留到本次页面关闭。');
       } else if (button.dataset.copy) copyLink(button.dataset.copy);
-      else if (button.dataset.copyPrompt) copyPrompt(button.dataset.copyPrompt);
+      else if (button.dataset.copyPrompt) copyPrompt(button.dataset.copyPrompt, !!button.closest('#workbench'));
       else if (button.dataset.tag) { resetState(); state.query = button.dataset.tag; filterChanged(); document.getElementById('search').focus(); document.querySelector('.feed-tools').scrollIntoView({ behavior: 'instant' }); }
       else if (button.id === 'shelf-button' || button.id === 'mobile-shelf') { const showSaved = !state.savedOnly; resetState(); state.savedOnly = showSaved; if (showSaved) state.category = 'all'; filterChanged(); }
       else if (['reset-filters', 'show-all', 'mobile-all'].includes(button.id)) { resetState(); filterChanged(); }
@@ -1092,7 +1154,13 @@
   });
   window.addEventListener('popstate', showRoute);
   // 浏览器返回时 popstate 已恢复视图，接下来的 hashchange 无需再铺一次长列表。
-  window.addEventListener('hashchange', () => { if (C.idFromHash(location.hash) !== currentId) showRoute(); });
+  window.addEventListener('hashchange', () => {
+    if (C.idFromHash(location.hash) !== currentId) showRoute();
+    else if (!currentId) {
+      setWorkbench(workHash(), workNotes.find(x=>location.hash==='#workbench/'+x.id) || workNotes[0]);
+      if (workHash()) bench.scrollIntoView({ block:'start', behavior:'instant' });
+    }
+  });
   window.addEventListener('scroll', () => {
     if (paperMoves.length && Math.abs(window.scrollY - motionScroll) > 1) settlePaper();
     updateProgress(); clearTimeout(positionTimer); positionTimer = setTimeout(persistPosition, 140);

@@ -5673,11 +5673,41 @@ check('选读入口和搜索互斥，两个专题路由可从列表直接打开'
   }
 });
 
+check('工程选读沿用文章的提示词和出处，打开及返回能找回原来的问题', async () => {
+  const env = boot({url:'https://example.test/publication/#workbench'});
+  assert(!env.get('#workbench-body').hidden);
+  assert.equal(env.get('.bench-menu').querySelectorAll('button').length, data.workbench.length);
+  for (const item of data.workbench) {
+    const post = data.posts.find(p=>p.id===item.id);
+    env.click('[data-work="' + item.id + '"]');
+    assert.equal(env.location.hash, '#workbench/' + item.id);
+    assert.equal(env.get('#work-prompt').value, post.tryThis.prompt);
+    assert.equal(env.get('.bench-refs a[target="_blank"]').href, post.sources[0].url);
+    env.click('.bench-recipe button');
+    await env.settle();
+    assert.equal(env.clipboard.at(-1), post.tryThis.prompt);
+  }
+  const saved = env.location.hash;
+  env.click('.bench-refs a[data-read]');
+  assertView(env, 'article');
+  env.click('[data-back]');
+  assert.equal(env.location.hash, saved);
+  assert(!env.get('#workbench-body').hidden);
+  env.click('#workbench-toggle');
+  assert(env.get('#workbench-body').hidden);
+  env.input('日志少三行');
+  assert(visiblePosts(env).includes('mcu-log-replay-bench'));
+});
+
 (async () => {
   let passed = 0;
-  for (const [name, fn] of suites) {
+  // 指定名称片段时只复测对应流程，普通调用仍执行所有历史回归。
+  const filters = process.argv.slice(2);
+  const selection = filters.length ? suites.filter(([name]) => filters.some(key => name.includes(key))) : suites;
+  if (!selection.length) throw Error('没有匹配的测试');
+  for (const [name, fn] of selection) {
     try { await fn(); passed++; console.log('PASS ' + name); }
     catch (error) { console.error('FAIL ' + name); console.error(error.stack); process.exitCode = 1; }
   }
-  console.log(`\n${passed}/${suites.length} suites passed. Browser layout, animation paint, and native clipboard permission UI still need browser QA.`);
+  console.log(`\n${passed}/${selection.length} suites passed. Browser layout, animation paint, and native clipboard permission UI still need browser QA.`);
 })();
