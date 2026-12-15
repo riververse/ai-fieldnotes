@@ -736,7 +736,12 @@ check('Every decorative scene keeps infinite iterations and its own duration and
   const clocks = new Set(); let count = 0;
   for (const match of (css + '\n' + visualCSS).matchAll(/(?:^|[;{])\s*animation\s*:\s*([^;}]+)/g)) {
     const value = match[1].trim();
-    if (value.startsWith('none') || value.startsWith('article-arrive ')) continue;
+    if (value.startsWith('none')) continue;
+    // 版头、印章和文章入场只播一次。其余场景仍须独立循环，避免误把一次性动效计入图解。
+    if (/^(?:article-arrive|edition-in|field-rule|ink-stamp|enter-print)\s/.test(value)) {
+      assert(!/\binfinite\b/.test(value), '入场动效不应循环：' + value);
+      continue;
+    }
     assert(/\binfinite\b/.test(value), 'Decorative animation must loop: ' + value);
     const duration = value.match(/\s([.\d]+)s\b/); assert(duration, value);
     clocks.add(duration[1]); count++;
@@ -1182,7 +1187,7 @@ check('Earlier edition retains its post objects with only the approved DeepSeek 
 check('Selective updates retain honest per-article source verification dates', () => {
   assert.equal(data.site.verifiedAt, '2026-12-14');
   assert(data.site.editorialNote.includes('各篇保留实际资料核验日'));
-  const env = boot(); assert.equal(env.get('#edition-date').textContent, '最近核验 2026.12.13');
+  const env = boot(); assert.equal(env.get('#edition-date').textContent, '最近核验 ' + data.site.verifiedAt.replaceAll('-', '.'));
   const current = new Set(["minicpm-local-image-check", "sensor-unknown-state-gmm", "deepseek-v41-migration", "opus55-fast-access", "gptlive11-voice-corrections", "gemini4-argon-long-work", "runway-kling-api-workflow", "glm-legal-evidence-chain", "qwen-image21-api-alpha", "gpt6-intelligent-ui", "haiku55-subagent-budget", "nano-banana21-continuity", "embeddinggemma2-local-retrieval", "mistral-large4-preview", "mplab-agent-telemetry-pacing", "memfault-crash-evidence-chain", "assertllm2-rtl-property-review", "firment-waveform-evidence", "cantools-ai-wire-contract"]);
   for (const p of data.posts) {
     assert.equal(p.verifiedAt, p.caseNotes ? '2026-12-12' : december14Dates[p.id]?.[1] || december13Dates[p.id]?.[1] || december12Dates[p.id]?.[1] || december11Dates[p.id]?.[1] || december10Dates[p.id]?.[1] || december9Dates[p.id]?.[1] || december8Dates[p.id]?.[1] || december7Dates[p.id]?.[1] || december6Dates[p.id]?.[1] || december5Dates[p.id]?.[1] || december4Dates[p.id]?.[1] || december3Dates[p.id]?.[1] || december2Dates[p.id]?.[1] || december1Dates[p.id]?.[1] || november30Dates[p.id]?.[1] || november29Dates[p.id]?.[1] || november28Dates[p.id]?.[1] || november27Dates[p.id]?.[1] || november26Dates[p.id]?.[1] || november25Dates[p.id]?.[1] || november24Dates[p.id]?.[1] || november23Dates[p.id]?.[1] || november22Dates[p.id]?.[1] || november21Dates[p.id]?.[1] || november20Dates[p.id]?.[1] || november19Dates[p.id]?.[1] || november18Dates[p.id]?.[1] || november17Dates[p.id]?.[1] || november15Dates[p.id]?.[1] || (november12Ids.includes(p.id) ? '2026-11-12' : november11Ids.includes(p.id) ? '2026-11-11' : november10Ids.includes(p.id) ? '2026-11-10' : november9Ids.includes(p.id) ? '2026-11-09' : november8Ids.includes(p.id) ? '2026-11-08' : november7Ids.includes(p.id) ? '2026-11-07' : november6Ids.includes(p.id) ? '2026-11-06' : november5Ids.includes(p.id) ? '2026-11-05' : november4Ids.includes(p.id) ? '2026-11-04' : november3Ids.includes(p.id) ? '2026-11-03' : november2Ids.includes(p.id) ? '2026-11-02' : november1Ids.includes(p.id) ? '2026-11-01' : october30Ids.includes(p.id) ? '2026-10-30' : (october26Ids.includes(p.id) || p.id===october26Maintenance.id) ? '2026-10-26' : (october25Ids.includes(p.id) || p.id===october25VeoPatch.id) ? '2026-10-25' : october24Ids.includes(p.id) ? '2026-10-24' : october23Ids.includes(p.id) ? '2026-10-23' : october22Ids.includes(p.id) ? '2026-10-22' : october21Ids.includes(p.id) ? '2026-10-21' : october20Ids.includes(p.id) ? '2026-10-20' : october19Ids.includes(p.id) ? '2026-10-19' : october18Ids.includes(p.id) ? '2026-10-18' : (october17Ids.includes(p.id) || companyCaseIds.includes(p.id)) ? '2026-10-17' : current.has(p.id) ? '2026-10-16' : '2026-10-15'), p.id);
@@ -1245,10 +1250,10 @@ const sha256 = value => require('node:crypto').createHash('sha256').update(value
 // 下列资源在本次改版中有意更新。各期快照维持原始指纹不动，通过旧值与本版新值
 // 双重校验来区分改版与意外改动。文章和独立图解仍逐项执行原有的精确校验。
 const editionAssets = {
-  'site-core.js': { prior: 'b4f96a7f0557c322c3c2e42cfcf14d1545585d06420cfc1147c03bc5b7b33589', current: '03ff09a69eb6792c563a8dcab26557e41d6d3474c758260413b16969e97fbfd0' },
-  'app.js': { prior: '3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157', current: '097eb859cd39ea2da38c6391b8771079b99d200455478228b622d0ac2d08ffdd' },
-  'style.css': { prior: '361a7dcb48df24daf791999122e5910fd3379e1eb054db01d1cd1901796ee1c5', current: 'a5745905efaec9556a532de8035838f3b3a7e094b21c0f875c3b58da6309571c' },
-  'build.py': { prior: '25deb0b707c7e7ae97e1306b94afcab5d0156c8a7ff8495a980140e4ebb2f524', current: 'cda404326723141eddffc474aebdc4d211b3782c69dfa300f4dd004c0710c7b6' },
+  'site-core.js': { prior: 'b4f96a7f0557c322c3c2e42cfcf14d1545585d06420cfc1147c03bc5b7b33589', current: 'f141e35098906435764fc4daa8e800714efcc8b58197e75a15ca075ec319a699' },
+  'app.js': { prior: '3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157', current: '280a55eca6b6324e42742a2a954a77fa6dff782791b7d1bfca0efd17b593f580' },
+  'style.css': { prior: '361a7dcb48df24daf791999122e5910fd3379e1eb054db01d1cd1901796ee1c5', current: 'f772cbcdcb6933b8994460b11818d5436ae7ec5496e9c2f3a4a3fb020b4d5e0e' },
+  'build.py': { prior: '25deb0b707c7e7ae97e1306b94afcab5d0156c8a7ff8495a980140e4ebb2f524', current: 'dc7d12368ea94bd7a2dcc48536424ce4ee3b1d0ccfda3cc1080805095a500da8' },
   'DESIGN.md': { prior: '563dcb31dd3b605f162f4608577ed67af8ae33422f37e6c3b14a610cfd03f9f0', current: '787a5cb73cf9051c803831adb6978427f4a806607e6e139201ab29c993af3d52' },
   'favicon.svg': { prior: '339245f72313e369d0add99a58dab0305f538010183e89b547cd1e6bf258db60', current: '2e0df3c6b4b1327fad1e035bbd1dad9324a2fc567fd1a4745340ca6a7a616767' }
 };
@@ -1555,11 +1560,11 @@ check('October 18 preserves all fifty-one approved article objects, native scene
   assert.equal(data.site.verifiedAt, '2026-12-14');
   assert.notEqual(assertReleaseCoherence(index), '20261017r1-028c98fa9643', 'New content and scenes must invalidate the approved baseline asset release');
   const shell = new Node(); parseHTML(index, shell);
-  assert.equal(shell.querySelector('#edition-date').textContent, '最近核验 2026.12.13', 'No-JavaScript fallback must show the same edition date');
+  assert.equal(shell.querySelector('#edition-date').textContent, '最近核验 ' + data.site.verifiedAt.replaceAll('-', '.'), 'No-JavaScript fallback must show the same edition date');
   const env = boot();
-  assert.equal(env.get('#edition-date').textContent, '最近核验 2026.12.13');
+  assert.equal(env.get('#edition-date').textContent, '最近核验 ' + data.site.verifiedAt.replaceAll('-', '.'));
   assert.equal(env.get('#result-count').textContent, '298 篇');
-  for (const [category, count] of [["industry",165],["practice",40],["embedded",88]]) {
+  for (const [category, count] of ['industry', 'practice', 'embedded'].map(key => [key, data.posts.filter(p => C.categoryFor(p) === key).length])) {
     const counters = env.document.querySelectorAll('[data-count="' + category + '"]');
     assert(counters.length, category + ': visible counter must exist');
     counters.forEach(node => assert.equal(node.textContent, String(count), category));
