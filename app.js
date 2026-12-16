@@ -9,7 +9,12 @@
     return;
   }
   const e = C.escapeHTML;
-  const posts = data.posts;
+  // 只替换编辑逐篇写过的首段。卡片、正文共用同一段导语，避免按缩写误配，
+  // 同时保留发布时的原文、来源和编号，历史收藏与深链接不受影响。
+  const posts = data.posts.map(post => {
+    const entry = data.entryNotes?.[post.id];
+    return typeof entry === 'string' && entry.trim() ? {...post, dek: entry} : post;
+  });
   const byId = new Map(posts.map(p => [p.id, p]));
   // 每条提炼同时连接专题和原案例。新稿没有专题时照常独立阅读。
   const lessonByCase = new Map();
@@ -325,6 +330,12 @@
   const workNotes = (data.workbench || []).filter(x => byId.get(x.id)?.tryThis?.prompt);
   const workIndex = new Map(workNotes.map(x => [x.id,
     [x.label, x.question, x.method, x.check, ...(x.keywords || [])].join(' ').toLocaleLowerCase()]));
+  // 读者仍然能用旧导语里的术语，或示例里具体的文件名检索到同一篇文章。
+  for (const post of data.posts) {
+    if (!data.entryNotes?.[post.id]) continue;
+    workIndex.set(post.id, [workIndex.get(post.id) || '', post.dek,
+      ...(data.readingNotes?.[post.id] || [])].join(' ').toLocaleLowerCase());
+  }
   const bench = document.getElementById('workbench');
   const desk = document.getElementById('workbench-body');
   const benchToggle = document.getElementById('workbench-toggle');

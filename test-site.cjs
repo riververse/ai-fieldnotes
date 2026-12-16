@@ -553,6 +553,18 @@ check('Title and card body open an exclusive article, focus its title, and push 
     assert.equal(env.get('#feed').innerHTML, '', 'Inactive feed must be removed to prevent duplicate visual IDs');
   }
 });
+check('Editorial introductions follow the selected article and preserve legacy search', () => {
+  const env = boot();
+  for (const [id, text] of Object.entries(data.entryNotes)) {
+    const post = data.posts.find(p => p.id === id);
+    assert(post && text.trim().length > 15, id);
+    assert.equal(env.get('#post-' + id).querySelector('.post-dek').textContent, text, id);
+  }
+  for (const keyword of ['defmt', 'board.h', '配置文件，为什么']) {
+    env.input(keyword);
+    assert(visiblePosts(env).includes(keyword === 'defmt' ? 'agentic-hil-defmt-evidence-source' : 'mcu-agent-clean-folder-build-inputs'));
+  }
+});
 check('Every direct link and legacy alias opens article content without rendering a feed', () => {
   // 导读和原始文章分开保存。核对渲染文字，尤其是标签示例、占位符和编号。
   assert(Object.keys(data.readingNotes).length === data.posts.length);
@@ -561,6 +573,7 @@ check('Every direct link and legacy alias opens article content without renderin
       const env = boot({ url: 'https://example.test/publication/' + prefix + p.id });
       assertView(env, 'article'); assert.equal(env.get('#feed').innerHTML, ''); assert.equal(env.get('#article-title').textContent, p.title);
       assert.equal(env.get('#article-view').querySelectorAll('.source-list a').length, p.sources.length);
+      assert.equal(env.get('#article-view .article-dek').textContent, data.entryNotes[p.id] || p.dek);
       const block = env.get('#article-view .reading-lens');
       assert.equal(block.querySelector('h3').textContent, data.teachingNotes[p.id].label);
       assert.equal(block.querySelector('p').textContent, data.teachingNotes[p.id].body);
@@ -1251,7 +1264,7 @@ const sha256 = value => require('node:crypto').createHash('sha256').update(value
 // 双重校验来区分改版与意外改动。文章和独立图解仍逐项执行原有的精确校验。
 const editionAssets = {
   'site-core.js': { prior: 'b4f96a7f0557c322c3c2e42cfcf14d1545585d06420cfc1147c03bc5b7b33589', current: 'f141e35098906435764fc4daa8e800714efcc8b58197e75a15ca075ec319a699' },
-  'app.js': { prior: '3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157', current: '280a55eca6b6324e42742a2a954a77fa6dff782791b7d1bfca0efd17b593f580' },
+  'app.js': { prior: '3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157', current: '3f44041d3303977783d6c04d6366b957133a0bb55f1c8170c74bc82cb058b9e3' },
   'style.css': { prior: '361a7dcb48df24daf791999122e5910fd3379e1eb054db01d1cd1901796ee1c5', current: 'f772cbcdcb6933b8994460b11818d5436ae7ec5496e9c2f3a4a3fb020b4d5e0e' },
   'build.py': { prior: '25deb0b707c7e7ae97e1306b94afcab5d0156c8a7ff8495a980140e4ebb2f524', current: 'dc7d12368ea94bd7a2dcc48536424ce4ee3b1d0ccfda3cc1080805095a500da8' },
   'DESIGN.md': { prior: '563dcb31dd3b605f162f4608577ed67af8ae33422f37e6c3b14a610cfd03f9f0', current: '787a5cb73cf9051c803831adb6978427f4a806607e6e139201ab29c993af3d52' },
