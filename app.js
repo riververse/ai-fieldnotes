@@ -62,6 +62,61 @@
     }
   }
 
+  // 按稿件编号绑定编辑示意，用同一组虚构输入贯穿开篇图例与正文。
+  // 后续加入的新文章只依据每栏的实际原文选插图，不推测数值或测试结论。
+  const storyboards = {
+    'bailian-decision-preview-threshold-migration': ['ticket scale split', '0.81 ≥ 0.8|0.77 < 0.8|两条队列', '同一张工单，旧分数 0.81 触发升级。换成 0.77，工单就留在普通队列。图中数字是虚构例子。'],
+    'agentic-hil-defmt-evidence-source': ['board wire log', '第 7 轮|复位后 1 ms|第 8 轮', '第 8 轮复位后才读到 BOOT。给消息加上轮次再看，发出它的是第 7 轮。这里的轮次是示例里额外加的标记。'],
+    'recast-image-edit-drift': ['ticks lost ticks', '加刻度|换底色|找回刻度', '看图下沿的短线。第二张换对了背景，却丢了第一张的刻度。回到有刻度的版本重新改，就知道该从哪里验。'],
+    'tracemetis-review-failed-attempts': ['log split search', '原始日志|换了输入|查原例', '输入甲失败，换成乙却通过了。沿着分支往回读，只有看到甲重新跑过，才知道最初的错误有没有修好。'],
+    'embedgym-heldout-timed-assertions': ['clock early wave', '满 4 ms|过早动作|边沿对齐', '虚线标出输入持续满 4 毫秒的时刻。看第二张图，下方的输出提前跳高了。即使程序打印了 OK，这一次也该判失败。'],
+    'gpt63-astra-audio-video-and-ui': ['sound click search', '说要保存|按钮变灰|查结果', '“点这里保存”是声音里的指令，按钮变灰是画面里的变化。要确认真的存好，还得重新打开记录核对内容。'],
+    'qwen-svg-editable-multimodal': ['film edit sound', '字幕 7:00|字幕 7:30|旁白 7:00', '把活动改到七点半，先看字幕有没有挤出画面，再听一遍旁白。改对一行字，声音可能还停留在七点。'],
+    'longcat-audiodit2-speed-vs-pronunciation': ['log clock sound', '重新出发|计时|背包很重', '把两句话放进同一份试读稿。前一个“重”读 chóng，后一个读 zhòng。交片前还要算进听错、重做和复核的时间。'],
+    'agent-evidence-loop': ['sheet edit sheet', 'customer|客户 → 买方|customer', '同一个词有两个读者。人看到的是页面标题，仓库程序读的是文件第一行。改标题后，拿旧程序再导入一次。'],
+    'agent-handoff-notes': ['sheet edit search', '空白填零|撤销填零|核对两家', '甲店没报，乙店报了 0 元。把两格都写成 0，钱数没变，已报门店却从一家变成了两家。'],
+    'agent-review-contract': ['ticket clock ticket', '12 月 9 日|12 月 10 日|12 月 11 日', '只测前一天和后一天，两种写法会给出相同答案。把报名时间放到截止日当天，才看得出程序有没有把这一天算进去。'],
+    'mcu-log-replay-bench': ['board wire log', '尝试 1000|有效 1000|保存 997', '看例子里的乙组。板上 1000 次都取到了数，电脑却只存下 997 行。现在该沿着打印和传输这条路查。'],
+    'mcu-uart-fragment-pack': ['wire wire log', 'P=1|2↵P=|8↵', '把三次收到的字符从左到右连起来。↵ 表示换行。第一行的数字是 12，第二行才是 8。'],
+    'work-agent-change-brief': ['sheet search ticket', '北区|仅限新签|12 元 → 10 元', '同是北区的两张百件订单，一张续签，一张新签。先读脚注，再算差额，就能避免把两张都减掉 200 元。']
+  };
+
+  // 所有插图以 120 × 70 的版心绘制。内层线条只承担动效，正文始终保留判断依据。
+  const sketches = {
+    ticket: '<path class="slip" d="M18 12H102V28a7 7 0 0 0 0 14V58H18V42a7 7 0 0 0 0-14Z"/><path d="M79 13V57" stroke-dasharray="3 4"/><path d="M32 26H65M32 43H53"/><path class="ink" d="M32 34H65"/>',
+    scale: '<path d="M10 55H110M18 48V55M60 48V55M102 48V55"/><path d="M71 10V56" stroke-dasharray="3 3"/><path class="teal" d="M18 22H79"/><path class="ink" d="M18 37H46"/><circle class="dot" cx="46" cy="37" r="4"/>',
+    split: '<path d="M14 35H40Q52 35 52 24T64 13H104"/><path class="ink" d="M14 35H40Q52 35 52 46T64 57H104"/><circle class="slip" cx="14" cy="35" r="6"/><circle class="slip" cx="104" cy="13" r="6"/><circle class="dot" cx="104" cy="57" r="6"/>',
+    board: '<rect class="card" x="14" y="9" width="92" height="52" rx="6"/><path d="M22 17H98M22 53H98" stroke-dasharray="1 6" stroke-width="3"/><rect class="slip" x="42" y="22" width="30" height="26" rx="3"/><path d="M20 35H42M72 29H88V40H102"/><path class="ink" d="M57 35H83L92 44H113"/>',
+    wire: '<rect class="slip" x="6" y="19" width="21" height="32" rx="3"/><path d="M12 28H20M12 35H20M12 42H20M27 35H93"/><rect class="slip" x="93" y="14" width="22" height="42" rx="3"/><path class="ink" d="M29 35H92" stroke-dasharray="4 6"/><rect class="parcel" x="41" y="27" width="17" height="16" rx="3"/>',
+    log: '<rect class="slip" x="13" y="8" width="94" height="55" rx="4"/><path d="M14 19H106M21 13H24M28 13H31M24 29H54M62 29H80M24 49H37M43 49H90"/><path class="ink" d="M24 39H94"/>',
+    ticks: '<rect class="slip" x="17" y="7" width="86" height="55" rx="2"/><path class="teal" d="M23 42L43 28L62 37L95 17"/><path class="ink" d="M24 53H96"/><path d="M26 47V52M37 47V52M48 47V52M59 47V52M70 47V52M81 47V52M92 47V52"/>',
+    lost: '<rect class="card" x="17" y="7" width="86" height="55" rx="2"/><path d="M23 42L43 28L62 37L95 17"/><path class="ink" d="M24 53H96"/>',
+    search: '<rect class="slip" x="24" y="6" width="55" height="57" rx="3"/><path d="M34 18H68M34 28H54M34 38H65M34 48H50"/><g class="lens"><circle class="card" cx="75" cy="34" r="18"/><path d="M87 48L103 62" stroke-width="5"/><path class="ink" d="M65 34H85"/></g>',
+    clock: '<circle class="slip" cx="59" cy="35" r="28"/><path d="M59 8V12M86 35H82M59 58V62M32 35H36M59 35L47 28"/><path class="hand ink" d="M59 35L72 19"/><circle class="dot" cx="59" cy="35" r="3"/>',
+    early: '<path d="M7 28H21V12H104M78 5V64" stroke-dasharray="3 3"/><path class="ink" d="M7 58H54V42H104"/>',
+    wave: '<path d="M7 28H21V12H104M78 5V64" stroke-dasharray="3 3"/><path class="teal" d="M7 58H78V42H104"/>',
+    sound: '<path d="M10 35H110" opacity=".3"/><path class="ink" d="M8 35H21L27 23L35 53L42 8L50 61L58 19L68 45L74 26L82 40L90 31L96 35H110"/>',
+    click: '<rect class="slip" x="14" y="8" width="92" height="54" rx="4"/><path d="M15 18H105M24 13H28"/><rect class="card" x="34" y="28" width="52" height="21" rx="4"/><path class="ink" d="M43 38H66"/><path class="pointer" d="M70 40L76 61L82 54L91 52Z"/>',
+    film: '<rect class="slip" x="10" y="8" width="100" height="54" rx="2"/><path stroke-dasharray="4 8" stroke-width="4" d="M16 14H106M16 56H106"/><path d="M17 23H102M17 46H102"/><path class="ink" d="M17 33H50M59 33H100"/><path class="parcel" d="M42 18V51"/>',
+    edit: '<rect class="slip" x="15" y="10" width="88" height="51" rx="3"/><path d="M25 23H62M25 34H48"/><path class="ink" d="M25 48H58"/><path class="pointer" d="M59 48L63 36L91 8L100 17L72 45Z"/>',
+    sheet: '<rect class="slip" x="14" y="8" width="92" height="54" rx="2"/><path class="card" d="M14 22H106V8H14Z"/><path d="M15 36H105M15 49H105M39 9V62M79 9V62"/><path class="ink" d="M46 29H72"/>'
+  };
+  function chooseSketch(text, index) {
+    const matches = [
+      [/音轨|配音|语音|音频|录音|声道|听写/, 'sound'], [/视频|字幕|剪辑|片段/, 'film'],
+      [/图像|图片|画面|绘图|像素/, 'ticks'], [/单片机|板卡|芯片|硬件|固件|MCU/, 'board'],
+      [/数据帧|串口|传输|收发|连接|发送/, 'wire'], [/日志|终端|运行记录/, 'log'],
+      [/耗时|计时|时延|等待|超时|延迟/, 'clock'], [/表格|清单|报表|字段|数据集|单元格/, 'sheet'],
+      [/分支|路径|路由|流程/, 'split'], [/改写|编辑|改动|修改|草稿/, 'edit'],
+      [/对比|比较|打分|阈值|指标|分数/, 'scale'], [/查|审|验|确认|对照|回看/, 'search']
+    ];
+    return matches.find(([rule]) => rule.test(text))?.[1] || ['ticket', 'sheet', 'search'][index];
+  }
+  function stepSketch(kind, label) {
+    return '<div class="step-plate"><svg aria-hidden="true" focusable="false" viewBox="0 0 120 70">' +
+      sketches[kind] + '</svg>' + (label ? '<b>' + e(label) + '</b>' : '') + '</div>';
+  }
+
   // 三列流程图中的 SVG 字号随画幅等比缩小。提取其原文并依照原列顺序排版，
   // 手机改用纵向步骤。其它插图有独立的含义和几何结构，继续使用原画。
   function reflowFigure(scene) {
@@ -71,11 +126,28 @@
     if (columns.some(col => !col.length) || columns.flat().length !== lines.length) return;
     const plate = document.createElement('ol');
     plate.className = 'figure-steps';
-    plate.innerHTML = columns.map(col => '<li>' + col.map((text, i) => {
+    const story = storyboards[scene.id.replace(/^visual-/, '')];
+    const icons = story?.[0].split(' ');
+    const clues = story?.[1].split('|');
+    plate.innerHTML = columns.map((col, index) => '<li>' +
+      stepSketch(icons?.[index] || chooseSketch(col.map(node => node.textContent).join(' '), index), clues?.[index]) +
+      col.map((text, i) => {
       const tag = i ? 'span' : 'strong';
       return '<' + tag + '>' + e(text.textContent) + '</' + tag + '>';
     }).join('') + '</li>').join('');
     scene.querySelector('.fv-stage').append(plate);
+    if (story) {
+      const key = document.createElement('p');
+      key.className = 'figure-key';
+      key.textContent = story[2];
+      scene.querySelector('.fv-stage').append(key);
+    }
+    // 部分原图的前三条轮播图注已逐字出现在三栏内。只在完全相同的情况下
+    // 精简屏幕上的重复内容，查看原图及打印时仍提供完整图注。
+    const notes = Array.from(scene.querySelectorAll('.fv-note-list li'));
+    if (notes.length === 4 && columns.every((col, i) => col.some(t => t.textContent === notes[i].textContent))) {
+      scene.classList.add('notes-in-steps');
+    }
     scene.classList.add('reflowed');
   }
 
@@ -515,9 +587,9 @@
     articleView.innerHTML = `<div class="article-toolbar"><button data-back><span aria-hidden="true">←</span> 返回</button><span>${e(C.categories[C.categoryFor(p)])} <i aria-hidden="true">/</i> 约 ${readingMinutes(p)} 分钟</span>
     <details class="outline"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/></svg>目录</summary><nav aria-label="本文目录"></nav></details>
     <button id="type-size" title="正文字号" type="button" aria-label="放大正文字号" aria-pressed="${articleView.classList.contains('large-type')}">A<span>A</span></button>
-    ${utilities(p)}</div><article class="article-paper" data-category="${e(C.categoryFor(p))}" aria-labelledby="article-title">${byline(p)}<h1 class="article-title" id="article-title" tabindex="-1">${headline(p)}</h1><p class="article-dek">${e(p.dek)}</p>${opening(p)}${wordNotes(p)}${visual(p)}
-      <div class="figure-tools"><button type="button" id="figure-mode" aria-pressed="false" aria-controls="visual-${e(p.id)}">放大图解</button></div>
-      <div class="post-detail">${detail(p)}</div>${tags(p)}
+    ${utilities(p)}</div><article class="article-paper" data-category="${e(C.categoryFor(p))}" aria-labelledby="article-title">${byline(p)}<h1 class="article-title" id="article-title" tabindex="-1">${headline(p)}</h1><p class="article-dek">${e(p.dek)}</p>${visual(p)}
+      <div class="figure-tools"><button type="button" id="figure-replay" hidden aria-controls="visual-${e(p.id)}">重播图解</button><button type="button" id="figure-mode" aria-pressed="false" aria-controls="visual-${e(p.id)}">放大图解</button></div>
+      ${opening(p)}${wordNotes(p)}<div class="post-detail">${detail(p)}</div>${tags(p)}
       <nav class="reading-links" aria-label="继续阅读">${adjacentPosts(p)}</nav>
       <div class="reading-end"><button class="article-return" data-back>← 返回文章列表</button></div></article>`;
     const scene = articleView.querySelector('.motion-scene');
@@ -529,6 +601,7 @@
     if (scene) {
       reflowFigure(scene);
       if (scene.classList.contains('reflowed')) mode.textContent = '查看原图';
+      if (scene.getAnimations && scene.classList.contains('reflowed')) articleView.querySelector('#figure-replay').hidden = false;
     } else mode.hidden = true;
     renderOutline();
     document.title = p.title + ' · AI 现场';
@@ -763,7 +836,7 @@
       });
     }
     // 标题先行。题签、导读与插图依次回到原来的位置，不给正文添加持久的遮罩。
-    const layers = openingArticle ? ['.post-header', '.article-dek', '.article-opening', '.motion-scene', '.post-detail']
+    const layers = openingArticle ? ['.post-header', '.article-dek', '.motion-scene', '.article-opening', '.post-detail']
       : ['.post-header', '.post-dek', '.figure-space, .motion-scene', '.post-tags', '.post-actions'];
     layers.forEach((selector, i) => {
       const node = host.querySelector(selector);
@@ -1061,6 +1134,11 @@
         const target = document.getElementById(button.dataset.jump);
         closeOutline();
         jumpToHeading(target);
+      }
+      else if (button.id === 'figure-replay') {
+        // 在同一位置回看三步演示，保留读者选中的文字、原图和阅读进度。
+        const panel = articleView.querySelector('.figure-steps');
+        panel.getAnimations({subtree:true}).forEach(animation => { animation.currentTime = 0; });
       }
       else if (button.id === 'figure-mode') {
         const scene = articleView.querySelector('.motion-scene');

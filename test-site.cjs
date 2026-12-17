@@ -565,6 +565,26 @@ check('Editorial introductions follow the selected article and preserve legacy s
     assert(visiblePosts(env).includes(keyword === 'defmt' ? 'agentic-hil-defmt-evidence-source' : 'mcu-agent-clean-folder-build-inputs'));
   }
 });
+check('开篇图解按原文给出情境，原画和导读仍可回看', () => {
+  for (const [id, clue] of Object.entries({
+    'agentic-hil-defmt-evidence-source': '第 7 轮',
+    'bailian-decision-preview-threshold-migration': '0.77',
+    'agent-review-contract': '截止日',
+    'mcu-log-replay-bench': '997',
+    'mcu-uart-fragment-pack': '换行'
+  })) {
+    const env = boot({url: 'https://example.test/publication/#post/' + id});
+    const article = env.get('.article-paper');
+    const visual = env.get('#visual-' + id);
+    assert.equal(visual.querySelectorAll('.step-plate svg').length, 3, id);
+    assert(visual.querySelector('.figure-key').textContent.includes(clue), id);
+    assert(article.children.indexOf(visual) < article.children.indexOf(env.get('.article-opening')), id);
+    env.click('#figure-mode');
+    assert(visual.classList.contains('original-size') && visual.querySelector('.fv-art'), id);
+    env.click('#figure-mode');
+    assert(!visual.classList.contains('original-size'), id);
+  }
+});
 check('Every direct link and legacy alias opens article content without rendering a feed', () => {
   // 导读和原始文章分开保存。核对渲染文字，尤其是标签示例、占位符和编号。
   assert(Object.keys(data.readingNotes).length === data.posts.length);
@@ -1264,8 +1284,8 @@ const sha256 = value => require('node:crypto').createHash('sha256').update(value
 // 双重校验来区分改版与意外改动。文章和独立图解仍逐项执行原有的精确校验。
 const editionAssets = {
   'site-core.js': { prior: 'b4f96a7f0557c322c3c2e42cfcf14d1545585d06420cfc1147c03bc5b7b33589', current: 'f141e35098906435764fc4daa8e800714efcc8b58197e75a15ca075ec319a699' },
-  'app.js': { prior: '3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157', current: '3f44041d3303977783d6c04d6366b957133a0bb55f1c8170c74bc82cb058b9e3' },
-  'style.css': { prior: '361a7dcb48df24daf791999122e5910fd3379e1eb054db01d1cd1901796ee1c5', current: 'f772cbcdcb6933b8994460b11818d5436ae7ec5496e9c2f3a4a3fb020b4d5e0e' },
+  'app.js': { prior: '3f11837199a84b29e606682c4b88a17632fea212e8cabad2eab2570564305157', current: '8787aca33edced2e568f7b65f4bcb8402b1b4b72fe4992035fdbb8546bb9df41' },
+  'style.css': { prior: '361a7dcb48df24daf791999122e5910fd3379e1eb054db01d1cd1901796ee1c5', current: 'f8049dc0cdf65fc202f31feec74b8478871a71a6fa981d6251c93ebe6c83bb2e' },
   'build.py': { prior: '25deb0b707c7e7ae97e1306b94afcab5d0156c8a7ff8495a980140e4ebb2f524', current: 'dc7d12368ea94bd7a2dcc48536424ce4ee3b1d0ccfda3cc1080805095a500da8' },
   'DESIGN.md': { prior: '563dcb31dd3b605f162f4608577ed67af8ae33422f37e6c3b14a610cfd03f9f0', current: '787a5cb73cf9051c803831adb6978427f4a806607e6e139201ab29c993af3d52' },
   'favicon.svg': { prior: '339245f72313e369d0add99a58dab0305f538010183e89b547cd1e6bf258db60', current: '2e0df3c6b4b1327fad1e035bbd1dad9324a2fc567fd1a4745340ca6a7a616767' }
