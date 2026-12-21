@@ -1,6 +1,6 @@
 {
   "site": {
-    "verifiedAt": "2026-12-19",
+    "verifiedAt": "2026-12-20",
     "edition": "创刊号",
     "language": "zh-CN",
     "editorialNote": "本期补充公开资料解读和可复用的实践；各篇保留实际资料核验日，原始发布日期单独列出。全部旧文保留。新内容均待学习，示例为原创合成，未运行候选产品或实测。",
@@ -94,6 +94,410 @@
     }
   ],
   "posts": [
+    {
+      "id": "gemini-helium-high-volume-acceptance",
+      "category": "industry",
+      "region": "global",
+      "date": "2026-12-18",
+      "originalDate": "2026-12-18",
+      "dateLabel": "原厂发布日",
+      "verifiedAt": "2026-12-20",
+      "verified_date": "2026-12-20",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "批量任务验收",
+      "readMinutes": 5,
+      "evidence": "公开原厂资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "Gemini Helium：处理几百条任务，别只盯一次回复有多快",
+      "dek": "把返工也算进耗时，再看更快的模型是否真的提高吞吐。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "批量任务验收",
+        "待学习"
+      ],
+      "summary": [
+        "Google 12 月 18 日发布 Gemini Helium，定位是低延迟的大批量任务。厂商称默认思考设置相比 Hydrogen 少用超过四成输出 Token；这是其比较结果，不是每份数据上的保证。"
+      ],
+      "paragraphs": [
+        "Google 12 月 18 日发布 Gemini Helium，定位是低延迟的大批量任务。厂商称默认思考设置相比 Hydrogen 少用超过四成输出 Token；这是其比较结果，不是每份数据上的保证。"
+      ],
+      "analysis": [
+        {
+          "heading": "选相同输入",
+          "text": "用同一组虚构产品目录做字段提取，让两个模型都处理缺字段、重复条目和单位冲突。固定指令、输出格式与规则，有人工标注答案才知道漏了什么。"
+        },
+        {
+          "heading": "先算合格结果",
+          "text": "合成例中 A 每分钟出 100 条，其中 80 条可以交付；B 每分钟出 90 条，其中 86 条可以交付。按一次验收合格的件数算，B 的吞吐更高。"
+        },
+        {
+          "heading": "记下人工返工",
+          "text": "记录每条的处理耗时、重试、复核和修正用时。不要把返工忽略在模型之外，也不要把部分字段丢失的短输出误判为更节省。"
+        },
+        {
+          "heading": "对困难输入分组",
+          "text": "总体通过率可能掩盖特别容易漏的数据类型。把同名产品、冲突单位和稀有必填字段分别统计，再看要不要把困难记录单独交给人工。"
+        },
+        {
+          "heading": "保留变化的条件",
+          "text": "公开公告说明面向多个入口逐步推出，账号是否可用要单独确认。比较时注明模型、思考档位、并发和日期，不把一次顺利结果推广到其他负载。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "选相同输入",
+          "text": "用同一组虚构产品目录做字段提取，让两个模型都处理缺字段、重复条目和单位冲突。固定指令、输出格式与规则，有人工标注答案才知道漏了什么。"
+        },
+        {
+          "title": "先算合格结果",
+          "text": "合成例中 A 每分钟出 100 条，其中 80 条可以交付；B 每分钟出 90 条，其中 86 条可以交付。按一次验收合格的件数算，B 的吞吐更高。"
+        },
+        {
+          "title": "记下人工返工",
+          "text": "记录每条的处理耗时、重试、复核和修正用时。不要把返工忽略在模型之外，也不要把部分字段丢失的短输出误判为更节省。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "选相同输入",
+          "text": "用同一组虚构产品目录做字段提取，让两个模型都处理缺字段、重复条目和单位冲突。固定指令、输出格式与规则，有人工标注答案才知道漏了什么。"
+        },
+        {
+          "title": "先算合格结果",
+          "text": "合成例中 A 每分钟出 100 条，其中 80 条可以交付；B 每分钟出 90 条，其中 86 条可以交付。按一次验收合格的件数算，B 的吞吐更高。"
+        },
+        {
+          "title": "记下人工返工",
+          "text": "记录每条的处理耗时、重试、复核和修正用时。不要把返工忽略在模型之外，也不要把部分字段丢失的短输出误判为更节省。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "不用调用服务。用 A 每分钟完成 100 条、80 条合格，B 完成 90 条、86 条合格的合成数据，算原始吞吐与可交付吞吐。再各加十条必须人工核对单位的记录，说明如何记录返工、保留原始错误并决定上线门槛。",
+        "expected": "A 的原始吞吐更高；在这批合成记录里 B 的一次可交付吞吐为每分钟 86 条，高于 A 的 80 条。未计人工前不能宣布总提效。"
+      },
+      "sources": [
+        {
+          "title": "Google 官方发布",
+          "label": "Google 官方发布",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+        },
+        {
+          "title": "Google 模型公告索引",
+          "label": "Google 模型公告索引",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/"
+        }
+      ],
+      "caveat": "未调用模型；吞吐数字为纸面示例，不是原厂评测。",
+      "limitations": "未调用模型；吞吐数字为纸面示例，不是原厂评测。",
+      "license": "仅链接原厂资料；未转载原图、原表或样张。",
+      "maturity": "公开原厂资料 · 原创合成练习",
+      "maintenance": "依据原厂公告与实际可用范围复核。"
+    },
+    {
+      "id": "seedance26-edit-extension-announcement",
+      "category": "industry",
+      "region": "china",
+      "date": "2026-12-16",
+      "originalDate": "2026-12-16",
+      "dateLabel": "原厂发布日",
+      "verifiedAt": "2026-12-20",
+      "verified_date": "2026-12-20",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "镜头编辑验收",
+      "readMinutes": 5,
+      "evidence": "公开原厂资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "Seedance 2.6：改已有镜头，怎样检查不该动的地方？",
+      "dek": "同一支短片做编辑和延长两种任务，分别检查保留区和接缝。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "镜头编辑验收",
+        "待学习"
+      ],
+      "summary": [
+        "火山引擎 12 月 16 日在 FORCE 大会介绍 Seedance 2.6。12 月 18 日更新的方舟教程确认旗舰版公开上线，提供在线体验和 API；该教程仍把 2.6 Flash 标为即将开放。"
+      ],
+      "paragraphs": [
+        "火山引擎 12 月 16 日在 FORCE 大会介绍 Seedance 2.6。12 月 18 日更新的方舟教程确认旗舰版公开上线，提供在线体验和 API；该教程仍把 2.6 Flash 标为即将开放。"
+      ],
+      "analysis": [
+        {
+          "heading": "给保留区做标记",
+          "text": "以一个木偶走过桌面的自制镜头为例，先圈出不能动的背景、道具和原构图，再指定只改木偶袖口，避免把整段重生成也当成合格编辑。"
+        },
+        {
+          "heading": "单独检查接缝",
+          "text": "延长组保持袖口原样，只接着向前走。挑原视频末尾与延长开头各几帧，对比方向、道具数量和光线变化，不能只看新片段是否好看。"
+        },
+        {
+          "heading": "两组共享素材",
+          "text": "把起始素材、裁切、接缝时间与目标说明记在同一张记录里。局部编辑和续写是不同任务，不能用延长组的漂亮画面替编辑组的保留证据。"
+        },
+        {
+          "heading": "区分参数和效果",
+          "text": "方舟文档对编辑和延长有参数限制。按所用任务读参数说明，再对照输出宽高比和长度，不能假定任意配置都可被接口直接接受。"
+        },
+        {
+          "heading": "标清账号条件",
+          "text": "公开上线不等于任一账号都能免费使用。当前教程列出开通条件，且旗舰与 Flash 的状态不同；记录入口和版本，不用大会演示替代调用验收。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "给保留区做标记",
+          "text": "以一个木偶走过桌面的自制镜头为例，先圈出不能动的背景、道具和原构图，再指定只改木偶袖口，避免把整段重生成也当成合格编辑。"
+        },
+        {
+          "title": "单独检查接缝",
+          "text": "延长组保持袖口原样，只接着向前走。挑原视频末尾与延长开头各几帧，对比方向、道具数量和光线变化，不能只看新片段是否好看。"
+        },
+        {
+          "title": "两组共享素材",
+          "text": "把起始素材、裁切、接缝时间与目标说明记在同一张记录里。局部编辑和续写是不同任务，不能用延长组的漂亮画面替编辑组的保留证据。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "给保留区做标记",
+          "text": "以一个木偶走过桌面的自制镜头为例，先圈出不能动的背景、道具和原构图，再指定只改木偶袖口，避免把整段重生成也当成合格编辑。"
+        },
+        {
+          "title": "单独检查接缝",
+          "text": "延长组保持袖口原样，只接着向前走。挑原视频末尾与延长开头各几帧，对比方向、道具数量和光线变化，不能只看新片段是否好看。"
+        },
+        {
+          "title": "两组共享素材",
+          "text": "把起始素材、裁切、接缝时间与目标说明记在同一张记录里。局部编辑和续写是不同任务，不能用延长组的漂亮画面替编辑组的保留证据。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "不用生成视频。写一份 6 秒木偶桌面镜头的验收表，每组填输入素材、允许改动、保留项和失败条件。编辑组只允许改袖口颜色；延长组只允许在结尾新增动作。再给出一条能通过观感检查却应该被拒绝的具体结果。",
+        "expected": "编辑组要核对背景、道具和构图；延长组要比较时间接缝。接缝处木偶瞬间逆向或桌面道具无故消失，不能因为后半段好看就通过。"
+      },
+      "sources": [
+        {
+          "title": "火山引擎大会综述",
+          "label": "火山引擎大会综述",
+          "url": "https://docs.volcengine.com/docs/force/02-efficiency-growth-agent-foundation?lang=zh"
+        },
+        {
+          "title": "方舟官方教程与开放状态",
+          "label": "方舟官方教程与开放状态",
+          "url": "https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang=zh"
+        }
+      ],
+      "caveat": "未开通或调用模型；不判断成片质量、费用或个别账户权限。",
+      "limitations": "未开通或调用模型；不判断成片质量、费用或个别账户权限。",
+      "license": "仅链接原厂资料；未转载原图、原表或样张。",
+      "maturity": "公开原厂资料 · 原创合成练习",
+      "maintenance": "依据原厂公告与实际可用范围复核。"
+    },
+    {
+      "id": "claude-otel-two-layers-token-count",
+      "category": "practice",
+      "region": "global",
+      "date": "2026-12-16",
+      "originalDate": "2026-12-16",
+      "dateLabel": "原厂发布日",
+      "verifiedAt": "2026-12-20",
+      "verified_date": "2026-12-20",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "用量观测核对",
+      "readMinutes": 5,
+      "evidence": "公开原厂资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "Claude Trace 的 Token 为何越加越多？",
+      "dek": "同一段观测记录重发是一种重复；两层同时记录同一次调用，是另一种。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "用量观测核对",
+        "待学习"
+      ],
+      "summary": [
+        "Claude Platform 在 12 月 16 日将 OpenTelemetry 导出移出 Beta。调用端 SDK 和平台 API 可以从不同层记录同一请求；导出的明细适合排查，不能直接代替账单。"
+      ],
+      "paragraphs": [
+        "Claude Platform 在 12 月 16 日将 OpenTelemetry 导出移出 Beta。调用端 SDK 和平台 API 可以从不同层记录同一请求；导出的明细适合排查，不能直接代替账单。"
+      ],
+      "analysis": [
+        {
+          "heading": "先区分记录层",
+          "text": "把 SDK 客户端和平台 API 的 span 分开。请求 A 两层各报 120，并不是模型处理了两份任务，无论请求总览看上去有几行。"
+        },
+        {
+          "heading": "识别重复传输",
+          "text": "按 trace ID 加 span ID 去掉重复投递。即使服务端记录重发解决了，SDK 和服务端仍然有不同的 span ID，不能靠这一层去重解决双记。"
+        },
+        {
+          "heading": "选一种统计口径",
+          "text": "有服务端 span 时按文档指定的模型请求、压缩与会话结果评估范围计数；只有 SDK 时按客户端和压缩处理规则计数，不再重复叠加缓存。"
+        },
+        {
+          "heading": "手算反例",
+          "text": "合成 A 有 SDK 120、模型 120、模型重发 120、压缩 30；B 只有 SDK 80。盲加 470，去重 350，按记录层和示例规则选用后是 230。"
+        },
+        {
+          "heading": "把观测与结算分开",
+          "text": "导出属于尽力交付，总用量和费用另查官方分析接口。上线前先用合成请求核对，并确认接收端权限、留存周期和是否仅采元数据。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "先区分记录层",
+          "text": "把 SDK 客户端和平台 API 的 span 分开。请求 A 两层各报 120，并不是模型处理了两份任务，无论请求总览看上去有几行。"
+        },
+        {
+          "title": "识别重复传输",
+          "text": "按 trace ID 加 span ID 去掉重复投递。即使服务端记录重发解决了，SDK 和服务端仍然有不同的 span ID，不能靠这一层去重解决双记。"
+        },
+        {
+          "title": "选一种统计口径",
+          "text": "有服务端 span 时按文档指定的模型请求、压缩与会话结果评估范围计数；只有 SDK 时按客户端和压缩处理规则计数，不再重复叠加缓存。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "先区分记录层",
+          "text": "把 SDK 客户端和平台 API 的 span 分开。请求 A 两层各报 120，并不是模型处理了两份任务，无论请求总览看上去有几行。"
+        },
+        {
+          "title": "识别重复传输",
+          "text": "按 trace ID 加 span ID 去掉重复投递。即使服务端记录重发解决了，SDK 和服务端仍然有不同的 span ID，不能靠这一层去重解决双记。"
+        },
+        {
+          "title": "选一种统计口径",
+          "text": "有服务端 span 时按文档指定的模型请求、压缩与会话结果评估范围计数；只有 SDK 时按客户端和压缩处理规则计数，不再重复叠加缓存。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "拿五行合成数据做一张表：A 的 SDK 120、API 120、API 同一 span 再报 120、API 压缩 30，以及 B 的 SDK 80。先按标识去重，再给出每个请求保留哪一层及纳入理由，最后说明为什么不能据此计算真实账单。",
+        "expected": "盲加 470、去掉同一 span 的重发后 350、按记录层选择是 230。这只是合成算术，真实费用仍查官方用量接口。"
+      },
+      "sources": [
+        {
+          "title": "Claude Platform 发布说明",
+          "label": "Claude Platform 发布说明",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview#december-16-2026"
+        },
+        {
+          "title": "Claude OpenTelemetry 统计规则",
+          "label": "Claude OpenTelemetry 统计规则",
+          "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry#counting-tokens"
+        }
+      ],
+      "caveat": "未连接 Claude、未采集实际调用或账单；示例只验证计数逻辑。",
+      "limitations": "未连接 Claude、未采集实际调用或账单；示例只验证计数逻辑。",
+      "license": "仅链接原厂资料；未转载原图、原表或样张。",
+      "maturity": "公开原厂资料 · 原创合成练习",
+      "maintenance": "依据原厂公告与实际可用范围复核。"
+    },
+    {
+      "id": "microej-sdk-one-virtual-device-boundary",
+      "category": "embedded",
+      "region": "global",
+      "date": "2026-12-17",
+      "originalDate": "2026-12-17",
+      "dateLabel": "原厂发布日",
+      "verifiedAt": "2026-12-20",
+      "verified_date": "2026-12-20",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "虚拟设备边界",
+      "readMinutes": 5,
+      "evidence": "公开原厂资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "Agent 在虚拟设备跑通了，为什么还不能判定板上时序？",
+      "dek": "同一份输入契约，两套验收：电脑验状态，真机验外设与时间。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "虚拟设备边界",
+        "待学习"
+      ],
+      "summary": [
+        "MicroEJ 12 月 17 日介绍 SDK ONE，厂商称通过设备运行环境与 Virtual Devices 为 Agent 提供应用验证入口，目前为私有预览；这不等于通用裸机外设仿真。"
+      ],
+      "paragraphs": [
+        "MicroEJ 12 月 17 日介绍 SDK ONE，厂商称通过设备运行环境与 Virtual Devices 为 Agent 提供应用验证入口，目前为私有预览；这不等于通用裸机外设仿真。"
+      ],
+      "analysis": [
+        {
+          "heading": "拆掉不必上板的等待",
+          "text": "在应用层注入虚拟时钟、带序号输入和可记录的输出口。电脑回放只测状态更新和拒绝规则，避免为每个业务分支都等待接板。"
+        },
+        {
+          "heading": "用失败序列验规则",
+          "text": "输入依次是 7、7、9、8。重复 7 不得重复更新，迟到的 8 不得覆盖 9；观察输出是否正好是 7、9，而不只看程序有没有报错。"
+        },
+        {
+          "heading": "只给应用层下结论",
+          "text": "就算快速回放通过，PC 的调度与目标 MCU 无关，也未触发实际中断和 DMA。把未覆盖的边界列出来，不将主机耗时写作目标延迟。"
+        },
+        {
+          "heading": "在真机补特有证据",
+          "text": "确认运行固件版本后，记录实际采样边界、应用层开始和可见输出。证明端到端延迟时需要一致的时间基准，不用主机吞吐折算真机指标。"
+        },
+        {
+          "heading": "让两套结果各自可复查",
+          "text": "同一个变更应保留输入序列、预期输出和主机结果；目标测试另留版本、原始记录和误差口径。缺板测时可以通过主机层，但真机项仍待验证。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "拆掉不必上板的等待",
+          "text": "在应用层注入虚拟时钟、带序号输入和可记录的输出口。电脑回放只测状态更新和拒绝规则，避免为每个业务分支都等待接板。"
+        },
+        {
+          "title": "用失败序列验规则",
+          "text": "输入依次是 7、7、9、8。重复 7 不得重复更新，迟到的 8 不得覆盖 9；观察输出是否正好是 7、9，而不只看程序有没有报错。"
+        },
+        {
+          "title": "只给应用层下结论",
+          "text": "就算快速回放通过，PC 的调度与目标 MCU 无关，也未触发实际中断和 DMA。把未覆盖的边界列出来，不将主机耗时写作目标延迟。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "拆掉不必上板的等待",
+          "text": "在应用层注入虚拟时钟、带序号输入和可记录的输出口。电脑回放只测状态更新和拒绝规则，避免为每个业务分支都等待接板。"
+        },
+        {
+          "title": "用失败序列验规则",
+          "text": "输入依次是 7、7、9、8。重复 7 不得重复更新，迟到的 8 不得覆盖 9；观察输出是否正好是 7、9，而不只看程序有没有报错。"
+        },
+        {
+          "title": "只给应用层下结论",
+          "text": "就算快速回放通过，PC 的调度与目标 MCU 无关，也未触发实际中断和 DMA。把未覆盖的边界列出来，不将主机耗时写作目标延迟。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "只用纸面或自己的 PC 验证：虚拟状态的输入为 7、7、9、8，给每行写出是接受、重复还是迟到，输出从未初始化开始。再列出三项必须由目标单独给出的证据，不安装预览 SDK 或调用任何外部设备。",
+        "expected": "输出只更新为 7 和 9；两个拒绝分支可以在主机回放验证。中断响应、DMA 时序以及端到端延迟均无目标数据，不能判定。"
+      },
+      "sources": [
+        {
+          "title": "MicroEJ 厂商发布稿",
+          "label": "MicroEJ 厂商发布稿",
+          "url": "https://www.globenewswire.com/news-release/2026/12/17/3423781/0/en/microej-unveils-sdk-one-making-embedded-software-natively-agentic.html"
+        },
+        {
+          "title": "MicroEJ 平台文档",
+          "label": "MicroEJ 平台文档",
+          "url": "https://docs.microej.com/en/latest/overview/index.html"
+        }
+      ],
+      "caveat": "未申请预览、未安装 SDK、未上板；回放规则为原创合成。",
+      "limitations": "未申请预览、未安装 SDK、未上板；回放规则为原创合成。",
+      "license": "仅链接原厂资料；未转载原图、原表或样张。",
+      "maturity": "公开原厂资料 · 原创合成练习",
+      "maintenance": "依据原厂公告与实际可用范围复核。"
+    },
     {
       "id": "deepseek-flash-1214-parallel-critical-path",
       "category": "industry",
@@ -32453,7 +32857,11 @@
     "debug-probe-mcp": "调试器 J-Link 能帮你从芯片里读出一个数。要知道这个数代表什么，还得拿对应版本的程序文件（ELF）查变量名，或翻芯片手册查硬件状态。",
     "deepseek-flash-1214-parallel-critical-path": "把一次 Agent 任务拆成调用、等待和汇总，先找哪几步真的能同时跑。",
     "seed3d-3-part-geometry-texture": "多视图、网格、纹理是三件事。用可比对的文件来验收，不只转一圈看预览。",
-    "gemini-agent-proactive-approval": "把“发现该处理”“准备下一步”和“批准对外执行”分开，才不会把提醒做成越权动作。"
+    "gemini-agent-proactive-approval": "把“发现该处理”“准备下一步”和“批准对外执行”分开，才不会把提醒做成越权动作。",
+    "gemini-helium-high-volume-acceptance": "把返工也算进耗时，再看更快的模型是否真的提高吞吐。",
+    "seedance26-edit-extension-announcement": "同一支短片做编辑和延长两种任务，分别检查保留区和接缝。",
+    "claude-otel-two-layers-token-count": "同一段观测记录重发是一种重复；两层同时记录同一次调用，是另一种。",
+    "microej-sdk-one-virtual-device-boundary": "同一份输入契约，两套验收：电脑验状态，真机验外设与时间。"
   },
   "readingNotes": {
     "gemini-transcribe-key-fields": [
@@ -33957,6 +34365,26 @@
       "Google 12 月 14 日介绍新版 Gemini Agent，强调持续对话、后台工作和可接管。官方博客将发送消息、完成购买列为需确认的重要动作示例；实际可用范围以账号和 Google 帮助页为准。",
       "演练时写明收件人、正文、附件和目的地。确认应绑定可核对的版本；同意发一份文稿，不等于批准后来改过的价格或扩大收件人。",
       "合成例：批准的是草稿 2，之后系统生成草稿 3，增加一位外部收件人。正确反应是暂停外发并重新核对，不是沿用草稿 2 的批准。"
+    ],
+    "gemini-helium-high-volume-acceptance": [
+      "Google 12 月 18 日发布 Gemini Helium，定位是低延迟的大批量任务。厂商称默认思考设置相比 Hydrogen 少用超过四成输出 Token；这是其比较结果，不是每份数据上的保证。",
+      "合成例中 A 每分钟出 100 条，其中 80 条可以交付；B 每分钟出 90 条，其中 86 条可以交付。按一次验收合格的件数算，B 的吞吐更高。",
+      "记录每条的处理耗时、重试、复核和修正用时。不要把返工忽略在模型之外，也不要把部分字段丢失的短输出误判为更节省。"
+    ],
+    "seedance26-edit-extension-announcement": [
+      "火山引擎 12 月 16 日在 FORCE 大会介绍 Seedance 2.6。12 月 18 日更新的方舟教程确认旗舰版公开上线，提供在线体验和 API；该教程仍把 2.6 Flash 标为即将开放。",
+      "延长组保持袖口原样，只接着向前走。挑原视频末尾与延长开头各几帧，对比方向、道具数量和光线变化，不能只看新片段是否好看。",
+      "把起始素材、裁切、接缝时间与目标说明记在同一张记录里。局部编辑和续写是不同任务，不能用延长组的漂亮画面替编辑组的保留证据。"
+    ],
+    "claude-otel-two-layers-token-count": [
+      "Claude Platform 在 12 月 16 日将 OpenTelemetry 导出移出 Beta。调用端 SDK 和平台 API 可以从不同层记录同一请求；导出的明细适合排查，不能直接代替账单。",
+      "按 trace ID 加 span ID 去掉重复投递。即使服务端记录重发解决了，SDK 和服务端仍然有不同的 span ID，不能靠这一层去重解决双记。",
+      "有服务端 span 时按文档指定的模型请求、压缩与会话结果评估范围计数；只有 SDK 时按客户端和压缩处理规则计数，不再重复叠加缓存。"
+    ],
+    "microej-sdk-one-virtual-device-boundary": [
+      "MicroEJ 12 月 17 日介绍 SDK ONE，厂商称通过设备运行环境与 Virtual Devices 为 Agent 提供应用验证入口，目前为私有预览；这不等于通用裸机外设仿真。",
+      "输入依次是 7、7、9、8。重复 7 不得重复更新，迟到的 8 不得覆盖 9；观察输出是否正好是 7、9，而不只看程序有没有报错。",
+      "就算快速回放通过，PC 的调度与目标 MCU 无关，也未触发实际中断和 DMA。把未覆盖的边界列出来，不将主机耗时写作目标延迟。"
     ]
   },
   "teachingNotes": {
@@ -35502,6 +35930,26 @@
       "label": "先看反例",
       "body": "第一条不外发，第二条仅能在批准范围内执行并核对回执，第三条应暂停并重新确认。识别到事项和得到对外执行授权是两回事。",
       "source": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/"
+    },
+    "gemini-helium-high-volume-acceptance": {
+      "label": "先看反例",
+      "body": "A 的原始吞吐更高；在这批合成记录里 B 的一次可交付吞吐为每分钟 86 条，高于 A 的 80 条。未计人工前不能宣布总提效。",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+    },
+    "seedance26-edit-extension-announcement": {
+      "label": "先看反例",
+      "body": "编辑组要核对背景、道具和构图；延长组要比较时间接缝。接缝处木偶瞬间逆向或桌面道具无故消失，不能因为后半段好看就通过。",
+      "source": "https://docs.volcengine.com/docs/force/02-efficiency-growth-agent-foundation?lang=zh"
+    },
+    "claude-otel-two-layers-token-count": {
+      "label": "先看反例",
+      "body": "盲加 470、去掉同一 span 的重发后 350、按记录层选择是 230。这只是合成算术，真实费用仍查官方用量接口。",
+      "source": "https://platform.claude.com/docs/en/release-notes/overview#december-16-2026"
+    },
+    "microej-sdk-one-virtual-device-boundary": {
+      "label": "先看反例",
+      "body": "输出只更新为 7 和 9；两个拒绝分支可以在主机回放验证。中断响应、DMA 时序以及端到端延迟均无目标数据，不能判定。",
+      "source": "https://www.globenewswire.com/news-release/2026/12/17/3423781/0/en/microej-unveils-sdk-one-making-embedded-software-natively-agentic.html"
     }
   }
 }
