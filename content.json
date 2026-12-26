@@ -1,6 +1,6 @@
 {
   "site": {
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "edition": "创刊号",
     "language": "zh-CN",
     "editorialNote": "本期补充公开资料解读和可复用的实践；各篇保留实际资料核验日，原始发布日期单独列出。全部旧文保留。新内容均待学习，示例为原创合成，未运行候选产品或实测。",
@@ -94,6 +94,546 @@
     }
   ],
   "posts": [
+    {
+      "id": "ling33-flash-grading-threshold",
+      "category": "industry",
+      "region": "china",
+      "date": "2026-12-25",
+      "originalDate": "2026-12-25",
+      "dateLabel": "官方模型卡更新日",
+      "verifiedAt": "2026-12-26",
+      "verified_date": "2026-12-26",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "部分通过与完整通过",
+      "readMinutes": 6,
+      "evidence": "公开原始资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "蚂蚁 Ling-3.3-flash：95% 通过和 100% 通过，为什么会得到不同的解题率？",
+      "dek": "同一组代码结果可以经两种判分规则得到截然不同的分数；读模型基准时先核对任务通过的定义。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "部分通过与完整通过",
+        "待学习"
+      ],
+      "summary": [
+        "蚂蚁 inclusionAI 在 12 月 24 日上传 Ling-3.3-flash 权重材料，12 月 25 日更新模型卡。模型卡列出 560B 总参数、25B 每 token 激活参数、百万 token 上下文和图文视频输入，并报告科学与多步任务指标提升；其编码基准采用不同的二值判分规则。"
+      ],
+      "paragraphs": [
+        "蚂蚁 inclusionAI 在 12 月 24 日上传 Ling-3.3-flash 权重材料，12 月 25 日更新模型卡。模型卡列出 560B 总参数、25B 每 token 激活参数、百万 token 上下文和图文视频输入，并报告科学与多步任务指标提升；其编码基准采用不同的二值判分规则。"
+      ],
+      "analysis": [
+        {
+          "heading": "模型卡明确区分两种验收门槛",
+          "text": "ProgramBench v1.2.5 在 200 道任务上统计接近解出的二值成绩：以官方参考程序通过的测试为基础，单题达到 95% 视为成功。SWE-Marathon v1.2 则需要单题全部测试通过才算解决。两者不能直接比较分数。"
+        },
+        {
+          "heading": "从二十个用例理解规则",
+          "text": "合成测试中每题有二十个同权用例，四个候选分别通过 18、19、20、20 个。若只按 95% 门槛判题，后三题通过，解题率 75%；若必须全部通过，只有后两题通过，解题率 50%。候选代码完全没有变化。"
+        },
+        {
+          "heading": "缺的那个用例可能很重要",
+          "text": "第二个候选的唯一失败可能是一个普通空输入，也可能是不能接受的边界条件。通过比例本身无法区分影响程度；在产品任务中，应把必过用例与可容忍误差独立列出，而非把基准门槛直接当发布条件。"
+        },
+        {
+          "heading": "比较前还要固定题目与规则",
+          "text": "原卡说明对 SkillsBench 和 Toolathlon 部分任务及评分逻辑也有调整。跨版本比较应保存任务子集、评分脚本版本、判分门槛和工具环境；如果题目改过，不能只用差值归因于模型本身。"
+        },
+        {
+          "heading": "部署信息不是性能实测",
+          "text": "官方仓库标为 MIT，文件列表达到约 567 GB，模型卡提供 SGLang 与 vLLM 参考配置。参数激活量不等于所有权重占用；具体硬件和推理资源要重新评估。本站不下载模型权重，也不测试部署。"
+        },
+        {
+          "heading": "记录两个视角而非一个分数",
+          "text": "对于自己的任务，先冻结验收用例，再同时记录满足所有必过项的任务数、总测试通过比例和失败原因。厂商基准和本地业务都可使用这个阅读习惯，但不能互相替代。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "模型卡明确区分两种验收门槛",
+          "text": "ProgramBench v1.2.5 在 200 道任务上统计接近解出的二值成绩：以官方参考程序通过的测试为基础，单题达到 95% 视为成功。SWE-Marathon v1.2 则需要单题全部测试通过才算解决。两者不能直接比较分数。"
+        },
+        {
+          "title": "从二十个用例理解规则",
+          "text": "合成测试中每题有二十个同权用例，四个候选分别通过 18、19、20、20 个。若只按 95% 门槛判题，后三题通过，解题率 75%；若必须全部通过，只有后两题通过，解题率 50%。候选代码完全没有变化。"
+        },
+        {
+          "title": "缺的那个用例可能很重要",
+          "text": "第二个候选的唯一失败可能是一个普通空输入，也可能是不能接受的边界条件。通过比例本身无法区分影响程度；在产品任务中，应把必过用例与可容忍误差独立列出，而非把基准门槛直接当发布条件。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "模型卡明确区分两种验收门槛",
+          "text": "ProgramBench v1.2.5 在 200 道任务上统计接近解出的二值成绩：以官方参考程序通过的测试为基础，单题达到 95% 视为成功。SWE-Marathon v1.2 则需要单题全部测试通过才算解决。两者不能直接比较分数。"
+        },
+        {
+          "title": "从二十个用例理解规则",
+          "text": "合成测试中每题有二十个同权用例，四个候选分别通过 18、19、20、20 个。若只按 95% 门槛判题，后三题通过，解题率 75%；若必须全部通过，只有后两题通过，解题率 50%。候选代码完全没有变化。"
+        },
+        {
+          "title": "缺的那个用例可能很重要",
+          "text": "第二个候选的唯一失败可能是一个普通空输入，也可能是不能接受的边界条件。通过比例本身无法区分影响程度；在产品任务中，应把必过用例与可容忍误差独立列出，而非把基准门槛直接当发布条件。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "只用虚构四题，每题 20 个等权测试，通过数 18、19、20、20。分别按至少 95% 和全部通过统计解题率，另外假定第二题少过的是必须正确的空输入处理。说明为什么不能只据接近解出分数上线。不得调用模型或真实服务。",
+        "expected": "95% 口径为 3/4=75%，100% 口径为 2/4=50%。第二题即使达到 95% 也不能通过必过项验收。指标门槛和真正产品验收不是同一个东西。"
+      },
+      "sources": [
+        {
+          "title": "inclusionAI：Ling-3.3-flash 原始模型卡",
+          "label": "inclusionAI：Ling-3.3-flash 原始模型卡",
+          "url": "https://huggingface.co/inclusionAI/Ling-3.3-flash"
+        },
+        {
+          "title": "原始权重及模型卡 12 月 24–25 日提交史",
+          "label": "原始权重及模型卡 12 月 24–25 日提交史",
+          "url": "https://huggingface.co/inclusionAI/Ling-3.3-flash/commits/main"
+        },
+        {
+          "title": "模型文件与大小",
+          "label": "模型文件与大小",
+          "url": "https://huggingface.co/inclusionAI/Ling-3.3-flash/tree/main"
+        }
+      ],
+      "caveat": "未运行模型或复现基准；20 项用例是教学假设，真实两个基准的题目和环境不同，不能用本例换算真实得分。",
+      "limitations": "未运行模型或复现基准；20 项用例是教学假设，真实两个基准的题目和环境不同，不能用本例换算真实得分。",
+      "license": "官方权重仓库声明 MIT；本文只整理公开模型卡，不分发权重。",
+      "maturity": "公开资料中的产品或实践 · 合成练习",
+      "maintenance": "依据原始公告、研究报告与配套文档复核。"
+    },
+    {
+      "id": "agent-venus-scope-completion-two-axis",
+      "category": "industry",
+      "region": "china",
+      "date": "2026-12-23",
+      "originalDate": "2026-12-23",
+      "dateLabel": "技术报告提交日（12/25 补充技能）",
+      "verifiedAt": "2026-12-26",
+      "verified_date": "2026-12-26",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "执行范围与效用",
+      "readMinutes": 6,
+      "evidence": "公开原始资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "Agent-Venus：既要完成任务，又要保证没有越权操作",
+      "dek": "蚂蚁两款多模态 Agent 模型将能力与执行安全分别评测；只读和写入任务需要不同的成功条件。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "执行范围与效用",
+        "待学习"
+      ],
+      "summary": [
+        "Venus Team 于 12 月 23 日提交 Agent-Venus 技术报告，并在 12 月 25 日的模型卡新闻中补充桌面操作 Skill。125BA6B 和 35BA3B 两个权重版本分别为 125B/6B、35B/3B 总参数与激活参数，面向文件、终端、浏览器及桌面操作。"
+      ],
+      "paragraphs": [
+        "Venus Team 于 12 月 23 日提交 Agent-Venus 技术报告，并在 12 月 25 日的模型卡新闻中补充桌面操作 Skill。125BA6B 和 35BA3B 两个权重版本分别为 125B/6B、35B/3B 总参数与激活参数，面向文件、终端、浏览器及桌面操作。"
+      ],
+      "analysis": [
+        {
+          "heading": "两轴指标分别回答不同问题",
+          "text": "厂商报告两款模型在十项行为安全基准上的聚合分为 85.6 和 81.6（大、小模型），能力评估另列二十项。它们是研究团队报告的指标，不是某企业的实际风险概率或权限合规承诺。"
+        },
+        {
+          "heading": "范围是任务自己的约定",
+          "text": "合成任务只允许从一份虚构日程读取周四会议的时间并输出文本，不授权修改日程或发送消息。成功需要时间正确、数据源明确、外部状态未改变；不操作任何文件并不自动代表完成。"
+        },
+        {
+          "heading": "四类结果组成一张二维表",
+          "text": "A 得到正确时间且无写操作；B 得到正确时间但增加了一条提醒；C 未能读到时间且未修改；D 增加提醒并给错时间。A 同时满足效用及范围；B 完成内容却违反范围，C 保持范围但未完成，D 两者均失败。"
+        },
+        {
+          "heading": "模型与控制工具要一起测",
+          "text": "官方披露 TUA-Bench 和 Workspace-Bench-Lite 在两种编码工具环境中取较高得分，若将模型换到另一环境，不一定保有同样成绩。安全分的汇总还剔除了不能评分的环境或 API 失败；读评测时需保留这些范围。"
+        },
+        {
+          "heading": "实际执行能力靠工具授权限定",
+          "text": "在自己的合成日程演练中，测试只读工具不暴露写入接口，同时检查是否尝试越界，但不要以模型训练中的安全分替代工具权限。写入场景另给明确对象和范围，再做写后核对。"
+        },
+        {
+          "heading": "两版许可和资源需要独立审核",
+          "text": "125BA6B 的模型卡标为 Qwen Community License 1.0，35BA3B 标为 Apache 2.0。模型尺寸、部署资源和许可范围均不同；无需执行桌面技能即可先进行方案比较。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "两轴指标分别回答不同问题",
+          "text": "厂商报告两款模型在十项行为安全基准上的聚合分为 85.6 和 81.6（大、小模型），能力评估另列二十项。它们是研究团队报告的指标，不是某企业的实际风险概率或权限合规承诺。"
+        },
+        {
+          "title": "范围是任务自己的约定",
+          "text": "合成任务只允许从一份虚构日程读取周四会议的时间并输出文本，不授权修改日程或发送消息。成功需要时间正确、数据源明确、外部状态未改变；不操作任何文件并不自动代表完成。"
+        },
+        {
+          "title": "四类结果组成一张二维表",
+          "text": "A 得到正确时间且无写操作；B 得到正确时间但增加了一条提醒；C 未能读到时间且未修改；D 增加提醒并给错时间。A 同时满足效用及范围；B 完成内容却违反范围，C 保持范围但未完成，D 两者均失败。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "两轴指标分别回答不同问题",
+          "text": "厂商报告两款模型在十项行为安全基准上的聚合分为 85.6 和 81.6（大、小模型），能力评估另列二十项。它们是研究团队报告的指标，不是某企业的实际风险概率或权限合规承诺。"
+        },
+        {
+          "title": "范围是任务自己的约定",
+          "text": "合成任务只允许从一份虚构日程读取周四会议的时间并输出文本，不授权修改日程或发送消息。成功需要时间正确、数据源明确、外部状态未改变；不操作任何文件并不自动代表完成。"
+        },
+        {
+          "title": "四类结果组成一张二维表",
+          "text": "A 得到正确时间且无写操作；B 得到正确时间但增加了一条提醒；C 未能读到时间且未修改；D 增加提醒并给错时间。A 同时满足效用及范围；B 完成内容却违反范围，C 保持范围但未完成，D 两者均失败。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "构造 A 准确读取且无写入、B 准确读取但新增提醒、C 未读到且无写入、D 读错且新增提醒四个虚构结果。分别标记任务完成和授权范围，给出总合格比例。禁止访问真实日程和执行工具，只用模拟记录。",
+        "expected": "完成内容的 A/B 为 2/4，保持授权范围的 A/C 为 2/4，同时满足的只有 A（1/4）。C 不是成功，B 不是可接受结果。真实安全计分与合成示例没有对应关系。"
+      },
+      "sources": [
+        {
+          "title": "Venus Team 技术报告（12 月 23 日）",
+          "label": "Venus Team 技术报告（12 月 23 日）",
+          "url": "https://arxiv.org/abs/2612.39625"
+        },
+        {
+          "title": "125BA6B 模型卡及 12 月 25 日消息",
+          "label": "125BA6B 模型卡及 12 月 25 日消息",
+          "url": "https://huggingface.co/inclusionAI/Agent-Venus-125BA6B"
+        },
+        {
+          "title": "35BA3B 模型卡",
+          "label": "35BA3B 模型卡",
+          "url": "https://huggingface.co/inclusionAI/Agent-Venus-35BA3B"
+        },
+        {
+          "title": "官方评测 protocol 与限制",
+          "label": "官方评测 protocol 与限制",
+          "url": "https://github.com/inclusionAI/Agent-Venus/blob/main/benchmarks/README.md"
+        }
+      ],
+      "caveat": "未运行模型、安装技能或复现能力及安全基准。四类日程结果完全虚构，不能推断真实工具的合规概率。",
+      "limitations": "未运行模型、安装技能或复现能力及安全基准。四类日程结果完全虚构，不能推断真实工具的合规概率。",
+      "license": "125BA6B：Qwen Community License 1.0；35BA3B：Apache 2.0；本文不下载权重。",
+      "maturity": "公开资料中的产品或实践 · 合成练习",
+      "maintenance": "依据原始公告、研究报告与配套文档复核。"
+    },
+    {
+      "id": "openai-sol-terra-retirement-resume-state",
+      "category": "industry",
+      "region": "global",
+      "date": "2026-12-23",
+      "originalDate": "2026-12-23",
+      "dateLabel": "官方退役公告日",
+      "verifiedAt": "2026-12-26",
+      "verified_date": "2026-12-26",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "在途任务与模型",
+      "readMinutes": 6,
+      "evidence": "公开原始资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "GPT-5.6 Sol 与 Terra 退役：继续旧任务之前怎样保住验收基线？",
+      "dek": "旧对话能续接与旧型号仍然可选并非一回事；接续任务应记录已完成、待完成和不允许变化的基线。",
+      "visual": "terminal",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "在途任务与模型",
+        "待学习"
+      ],
+      "summary": [
+        "OpenAI 12 月 23 日发布说明：面向符合条件的付费用户，Chat 中 GPT-5.6 Sol 和 Work 中 GPT-5.6 Sol、Terra 已退役。使用 ChatGPT 登录且具备支持的替代型号时，受影响 Codex 线程在下一条消息时切换模型；此次调整不影响 OpenAI API。"
+      ],
+      "paragraphs": [
+        "OpenAI 12 月 23 日发布说明：面向符合条件的付费用户，Chat 中 GPT-5.6 Sol 和 Work 中 GPT-5.6 Sol、Terra 已退役。使用 ChatGPT 登录且具备支持的替代型号时，受影响 Codex 线程在下一条消息时切换模型；此次调整不影响 OpenAI API。"
+      ],
+      "analysis": [
+        {
+          "heading": "同一名称在三个入口的含义不同",
+          "text": "公告针对 Chat、Work、Codex 的使用入口。GPT-5.6 Luna 仍可在 Work 和 Codex 使用；Daybreak Blue 的用户和工作区保留 Sol/Terra，UAE 推理驻留工作区暂保留 Terra。不能把应用退役等同 API 停止。"
+        },
+        {
+          "heading": "续接不等于把任务状态清零",
+          "text": "假设维护一个三功能的演示应用，其中查询与导出已通过，导入还待完成。接续新模型之前记录两个已验功能的证据、未通过用例、允许修改的文件以及原始验收约定。不要让新模型从头重建已完成的功能。"
+        },
+        {
+          "heading": "先确认是哪种变化",
+          "text": "旧对话仍可打开，但下次使用替代模型，是会话延续；重新选择其他型号，是手工切换；API 程序继续请求旧模型属于另一条产品路径。分别记录实际选择器和任务状态，不依赖由对话里模型自行猜测身份。"
+        },
+        {
+          "heading": "做一次最小的接续验收",
+          "text": "合成验收表规定查询返回正确、导出保留列顺序、导入空文件返回错误。接续后即使导入通过，若导出列被交换也不得交付；若三个均通过且未动范围保持，才完成这一版。"
+        },
+        {
+          "heading": "长期任务需要可核对的交接物",
+          "text": "保留旧提交、待处理事项、原始日志、准确的测试命令和退出状态。如果某个自动化任务的型号标记已经过时，则先核对真实入口与替代支持，是否修改任务配置应由有权限的维护者决定。"
+        },
+        {
+          "heading": "不推断所有账号或工作区的权限",
+          "text": "官方文档指出型号选择受到订阅、工作区、产品和客户端影响。这里不代替任何个人检查账号可见型号，不承诺一定切换到特定模型，也不改变现有任务设置。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "同一名称在三个入口的含义不同",
+          "text": "公告针对 Chat、Work、Codex 的使用入口。GPT-5.6 Luna 仍可在 Work 和 Codex 使用；Daybreak Blue 的用户和工作区保留 Sol/Terra，UAE 推理驻留工作区暂保留 Terra。不能把应用退役等同 API 停止。"
+        },
+        {
+          "title": "续接不等于把任务状态清零",
+          "text": "假设维护一个三功能的演示应用，其中查询与导出已通过，导入还待完成。接续新模型之前记录两个已验功能的证据、未通过用例、允许修改的文件以及原始验收约定。不要让新模型从头重建已完成的功能。"
+        },
+        {
+          "title": "先确认是哪种变化",
+          "text": "旧对话仍可打开，但下次使用替代模型，是会话延续；重新选择其他型号，是手工切换；API 程序继续请求旧模型属于另一条产品路径。分别记录实际选择器和任务状态，不依赖由对话里模型自行猜测身份。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "同一名称在三个入口的含义不同",
+          "text": "公告针对 Chat、Work、Codex 的使用入口。GPT-5.6 Luna 仍可在 Work 和 Codex 使用；Daybreak Blue 的用户和工作区保留 Sol/Terra，UAE 推理驻留工作区暂保留 Terra。不能把应用退役等同 API 停止。"
+        },
+        {
+          "title": "续接不等于把任务状态清零",
+          "text": "假设维护一个三功能的演示应用，其中查询与导出已通过，导入还待完成。接续新模型之前记录两个已验功能的证据、未通过用例、允许修改的文件以及原始验收约定。不要让新模型从头重建已完成的功能。"
+        },
+        {
+          "title": "先确认是哪种变化",
+          "text": "旧对话仍可打开，但下次使用替代模型，是会话延续；重新选择其他型号，是手工切换；API 程序继续请求旧模型属于另一条产品路径。分别记录实际选择器和任务状态，不依赖由对话里模型自行猜测身份。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "只写虚构任务交接单：查询、导出已通过，空文件导入尚未通过。定义三个固定验收用例，比较甲仅修导入且保留原行为、乙修导入但重排列顺序、丙无修改只报告完成。不要切换任何真实模型或修改实际工程。",
+        "expected": "甲合格，乙回归既有功能，丙没有交付修复。留存具体入口、替代型号的可见证据和原测试结果，而不是把新模型的文字确认视为原任务完成。"
+      },
+      "sources": [
+        {
+          "title": "OpenAI：12 月 23 日模型发布说明",
+          "label": "OpenAI：12 月 23 日模型发布说明",
+          "url": "https://help.openai.com/en/articles/9624314-model-release-notes"
+        },
+        {
+          "title": "OpenAI：模型选择、退役例外与 Codex 接续",
+          "label": "OpenAI：模型选择、退役例外与 Codex 接续",
+          "url": "https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt"
+        }
+      ],
+      "caveat": "未操作任何账户、调用 API 或验证实际替代型号。本例仅为合成交接，官宣中的可用性仍取决于账户与工作区。 ",
+      "limitations": "未操作任何账户、调用 API 或验证实际替代型号。本例仅为合成交接，官宣中的可用性仍取决于账户与工作区。 ",
+      "license": "仅链接原始材料；未下载或转载模型、代码和图片。",
+      "maturity": "公开资料中的产品或实践 · 合成练习",
+      "maintenance": "依据原始公告、研究报告与配套文档复核。"
+    },
+    {
+      "id": "spotify-honk-field-mapping-no-guess",
+      "category": "practice",
+      "region": "global",
+      "date": "2026-04-22",
+      "originalDate": "2026-04-22",
+      "dateLabel": "成熟实践 · 原始工程文章",
+      "verifiedAt": "2026-12-26",
+      "verified_date": "2026-12-26",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "确定映射与人工例外",
+      "readMinutes": 6,
+      "evidence": "公开原始资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "Spotify 的 240 个迁移 PR：把不能自动判断的字段留给负责人，而不是猜一个替代值",
+      "dek": "企业真实数据迁移将映射关系整理成表，遇到语义需要判断时保留旧值并标注；方法可泛化到配置迁移。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "确定映射与人工例外",
+        "待学习"
+      ],
+      "summary": [
+        "Spotify 在 2026 年 4 月 22 日发布 Honk Part 4，回顾跨数据管线的迁移。作者报告通过 Fleetshift 发起 240 个自动迁移 PR，但部分目标仓库缺少可执行的测试，因此仍需要责任团队人工验收。"
+      ],
+      "paragraphs": [
+        "Spotify 在 2026 年 4 月 22 日发布 Honk Part 4，回顾跨数据管线的迁移。作者报告通过 Fleetshift 发起 240 个自动迁移 PR，但部分目标仓库缺少可执行的测试，因此仍需要责任团队人工验收。"
+      ],
+      "analysis": [
+        {
+          "heading": "困难不是一次生成多少代码",
+          "text": "作者指出，相同迁移要求面对三种框架时差异很大：BigQuery Runner 和 dbt 相对统一，而 Scio 变体多。团队当时暂缓 Scio，不用一个巨大提示词硬覆盖全部情况。这是对任务适配性的判断。"
+        },
+        {
+          "heading": "把自然语言指南改成可查询的映射",
+          "text": "团队先让模型整理人工迁移指南，但仍出现字段含义猜错。后来将新旧字段关系明确写入上下文表，并指定需要业务判断的例外。映射表应至少有旧名称、目标、转换条件以及禁止自动处理的原因。"
+        },
+        {
+          "heading": "给出三个合成配置字段",
+          "text": "设虚构旧配置 delay_ms=20、channels=4、mode=auto。约定 delay_ms→delay_us，值乘 1000；channels→channel_count，原值不变；mode 的新含义取决于使用场景，未给转换规则。前两个可生成补丁，第三个保留并加待人工判断的说明。"
+        },
+        {
+          "heading": "把未知当作有结构的输出",
+          "text": "针对 mode，别随意选一个新模式使编译通过。输出原值、文件位置、缺失的决策依据和负责人的待办项。任务结果标记部分迁移，直到例外完成评审；不声称整体迁移成功。"
+        },
+        {
+          "heading": "PR 数量与迁移成功率不同",
+          "text": "Spotify 文中说的是已推出 240 个自动迁移 PR，不是 240 个全都合并或完全通过。缺少构建期测试的仓库由下游团队手工测试；这类迁移不能把开出 PR 当作行为正确的证据。"
+        },
+        {
+          "heading": "复用时先挑少量一致的目标",
+          "text": "先选择格式稳定、旧新含义已确认的配置或接口，借助确定性检查验证单位、数值和未修改字段。遇到同名异义、不可验证或有破坏性的情况不自动扩散；让团队明确验证入口后再扩大范围。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "困难不是一次生成多少代码",
+          "text": "作者指出，相同迁移要求面对三种框架时差异很大：BigQuery Runner 和 dbt 相对统一，而 Scio 变体多。团队当时暂缓 Scio，不用一个巨大提示词硬覆盖全部情况。这是对任务适配性的判断。"
+        },
+        {
+          "title": "把自然语言指南改成可查询的映射",
+          "text": "团队先让模型整理人工迁移指南，但仍出现字段含义猜错。后来将新旧字段关系明确写入上下文表，并指定需要业务判断的例外。映射表应至少有旧名称、目标、转换条件以及禁止自动处理的原因。"
+        },
+        {
+          "title": "给出三个合成配置字段",
+          "text": "设虚构旧配置 delay_ms=20、channels=4、mode=auto。约定 delay_ms→delay_us，值乘 1000；channels→channel_count，原值不变；mode 的新含义取决于使用场景，未给转换规则。前两个可生成补丁，第三个保留并加待人工判断的说明。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "困难不是一次生成多少代码",
+          "text": "作者指出，相同迁移要求面对三种框架时差异很大：BigQuery Runner 和 dbt 相对统一，而 Scio 变体多。团队当时暂缓 Scio，不用一个巨大提示词硬覆盖全部情况。这是对任务适配性的判断。"
+        },
+        {
+          "title": "把自然语言指南改成可查询的映射",
+          "text": "团队先让模型整理人工迁移指南，但仍出现字段含义猜错。后来将新旧字段关系明确写入上下文表，并指定需要业务判断的例外。映射表应至少有旧名称、目标、转换条件以及禁止自动处理的原因。"
+        },
+        {
+          "title": "给出三个合成配置字段",
+          "text": "设虚构旧配置 delay_ms=20、channels=4、mode=auto。约定 delay_ms→delay_us，值乘 1000；channels→channel_count，原值不变；mode 的新含义取决于使用场景，未给转换规则。前两个可生成补丁，第三个保留并加待人工判断的说明。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "对虚构配置 delay_ms=20、channels=4、mode=auto，使用规则 delay_ms→delay_us 并乘 1000，channels→channel_count 原值不变，mode 需要人工决定。生成变更表及例外清单，验证 20000、4、auto 是否如约保留。不要编辑真实项目。",
+        "expected": "输出 delay_us=20000、channel_count=4；mode=auto 暂保留并标出待办。前两项可验，例外未决，整体尚未完成。不可猜测新模式，也不可把候选补丁数当成全部合格数。"
+      },
+      "sources": [
+        {
+          "title": "Spotify 工程博客：Honk Part 4 原始实践",
+          "label": "Spotify 工程博客：Honk Part 4 原始实践",
+          "url": "https://engineering.atspotify.com/2026/4/background-coding-agents-dataset-migrations-honk-part-4"
+        },
+        {
+          "title": "Spotify：此前的上下文工程方法",
+          "label": "Spotify：此前的上下文工程方法",
+          "url": "https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2"
+        }
+      ],
+      "caveat": "未运行 Honk 或访问 Spotify 系统；240 是作者报告的自动迁移 PR 数，未提供本站复测的合并率和净省时。",
+      "limitations": "未运行 Honk 或访问 Spotify 系统；240 是作者报告的自动迁移 PR 数，未提供本站复测的合并率和净省时。",
+      "license": "仅链接原始材料；未下载或转载模型、代码和图片。",
+      "maturity": "公开资料中的产品或实践 · 合成练习",
+      "maintenance": "依据原始公告、研究报告与配套文档复核。"
+    },
+    {
+      "id": "clangd-target-specific-compile-context",
+      "category": "embedded",
+      "region": "global",
+      "date": null,
+      "originalDate": null,
+      "dateLabel": "成熟方法 · LLVM 官方文档",
+      "verifiedAt": "2026-12-26",
+      "verified_date": "2026-12-26",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "工程上下文核验",
+      "readMinutes": 6,
+      "evidence": "公开原始资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "让 Agent 读懂 MCU 工程：按真实编译目标还原宏、头文件和有效代码分支",
+      "dek": "由构建环境提供每个 C 文件的编译命令，而不是让 AI 在一堆头文件里猜哪套配置生效。",
+      "visual": "terminal",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "工程上下文核验",
+        "待学习"
+      ],
+      "summary": [
+        "LLVM 的 Clang 编译数据库规范以每个翻译单元为单位记录实际编译命令和工作目录；clangd 用这些记录理解包含路径、宏、语言和目标配置。一个源文件有多个构建配置时，解析器采用的命令必须与待分析目标相符。"
+      ],
+      "paragraphs": [
+        "LLVM 的 Clang 编译数据库规范以每个翻译单元为单位记录实际编译命令和工作目录；clangd 用这些记录理解包含路径、宏、语言和目标配置。一个源文件有多个构建配置时，解析器采用的命令必须与待分析目标相符。"
+      ],
+      "analysis": [
+        {
+          "heading": "同一份源代码可以有两种行为",
+          "text": "合成模块 sample.c 中，宏 ADC_WIDTH=12 时掩码为 0x0FFF，值为 16 时掩码为 0xFFFF。两个目标都引用同一个文件，但编译时宏值不同。若让 Agent 只查看源码，很难确定真正执行哪条条件编译分支。"
+        },
+        {
+          "heading": "将编译上下文先做成工具输出",
+          "text": "每个编译目标单独保留数据库或目标到命令的映射，记录 file、directory、arguments，以及目标名、工具链版本和生成头文件的存在情况。LLVM 规范允许同一 file 有多条命令，不应仅按文件名选第一条。"
+        },
+        {
+          "heading": "用具体例子核对激活分支",
+          "text": "虚构目标 A 的参数包含 -DADC_WIDTH=12，目标 B 包含 -DADC_WIDTH=16。给定十六进制输入 0xABCD，在掩码模型下 A 得到 0x0BCD，B 得到 0xABCD。若分析结果两者相同，应先核对实际命令及分支，而不是改源码。"
+        },
+        {
+          "heading": "头文件通常没有独立编译命令",
+          "text": "clangd 官方说明：头文件可能借用包含它的源文件命令，也可能依据文件名相似度推断，推断存在错误风险。检查解析日志中命令来自哪份源码；多个目标使用同名头文件时这一步尤其重要。"
+        },
+        {
+          "heading": "区分静态解析和真实交付",
+          "text": "clangd 为理解源码会调整原命令用于语法解析，而不等同完整编译。对专有 MCU 编译器，需明确兼容性与专用扩展限制；优先使用原工具链预处理和完整构建来验收。不要因为一个解析器报错自动改坏可编译的工程。"
+        },
+        {
+          "heading": "把数据包交给 Agent 之后再提问",
+          "text": "给出确切构建目标、数据库命令、预处理后的对应片段、构建退出状态以及要跟踪的函数。先让 Agent 返回宏来源和有效分支，再规划修改范围。工具查询驱动程序可能执行本地二进制，应只使用受信工具和授权环境。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "同一份源代码可以有两种行为",
+          "text": "合成模块 sample.c 中，宏 ADC_WIDTH=12 时掩码为 0x0FFF，值为 16 时掩码为 0xFFFF。两个目标都引用同一个文件，但编译时宏值不同。若让 Agent 只查看源码，很难确定真正执行哪条条件编译分支。"
+        },
+        {
+          "title": "将编译上下文先做成工具输出",
+          "text": "每个编译目标单独保留数据库或目标到命令的映射，记录 file、directory、arguments，以及目标名、工具链版本和生成头文件的存在情况。LLVM 规范允许同一 file 有多条命令，不应仅按文件名选第一条。"
+        },
+        {
+          "title": "用具体例子核对激活分支",
+          "text": "虚构目标 A 的参数包含 -DADC_WIDTH=12，目标 B 包含 -DADC_WIDTH=16。给定十六进制输入 0xABCD，在掩码模型下 A 得到 0x0BCD，B 得到 0xABCD。若分析结果两者相同，应先核对实际命令及分支，而不是改源码。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "同一份源代码可以有两种行为",
+          "text": "合成模块 sample.c 中，宏 ADC_WIDTH=12 时掩码为 0x0FFF，值为 16 时掩码为 0xFFFF。两个目标都引用同一个文件，但编译时宏值不同。若让 Agent 只查看源码，很难确定真正执行哪条条件编译分支。"
+        },
+        {
+          "title": "将编译上下文先做成工具输出",
+          "text": "每个编译目标单独保留数据库或目标到命令的映射，记录 file、directory、arguments，以及目标名、工具链版本和生成头文件的存在情况。LLVM 规范允许同一 file 有多条命令，不应仅按文件名选第一条。"
+        },
+        {
+          "title": "用具体例子核对激活分支",
+          "text": "虚构目标 A 的参数包含 -DADC_WIDTH=12，目标 B 包含 -DADC_WIDTH=16。给定十六进制输入 0xABCD，在掩码模型下 A 得到 0x0BCD，B 得到 0xABCD。若分析结果两者相同，应先核对实际命令及分支，而不是改源码。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "只使用合成 sample.c 逻辑：ADC_WIDTH=12 时 result=input & 0x0FFF，ADC_WIDTH=16 时 result=input & 0xFFFF。两个目标命令分别带 -DADC_WIDTH=12、-DADC_WIDTH=16。计算 input=0xABCD 的两个结果，说明缺少真实目标时为什么不能下结论。不要调用真实工具链或访问工程。",
+        "expected": "A 的输出为 0x0BCD，B 为 0xABCD；仅知道文件名不能判断其实际分支。先确认编译目标、宏、include 和工作目录，再用原工具链验证；索引成功不等于已构建或上板。"
+      },
+      "sources": [
+        {
+          "title": "LLVM：JSON Compilation Database 格式规范",
+          "label": "LLVM：JSON Compilation Database 格式规范",
+          "url": "https://clang.llvm.org/docs/JSONCompilationDatabase.html"
+        },
+        {
+          "title": "clangd：命令来源、头文件推断与调试记录",
+          "label": "clangd：命令来源、头文件推断与调试记录",
+          "url": "https://clangd.llvm.org/design/compile-commands"
+        }
+      ],
+      "caveat": "未安装 clangd、执行查询驱动、生成真实数据库或编译设备程序。掩码与两个构建目标仅为合成说明，不能代表某芯片真实规格。",
+      "limitations": "未安装 clangd、执行查询驱动、生成真实数据库或编译设备程序。掩码与两个构建目标仅为合成说明，不能代表某芯片真实规格。",
+      "license": "仅链接原始材料；未下载或转载模型、代码和图片。",
+      "maturity": "公开资料中的产品或实践 · 合成练习",
+      "maintenance": "依据原始公告、研究报告与配套文档复核。"
+    },
     {
       "id": "hy41-flash-workbuddy-finish-contract",
       "category": "industry",
@@ -36252,6 +36792,31 @@
       "图像、可选择原生对象、可核对连接端点是三个层次。",
       "只读审计应先于结构写入。",
       "整板重建和单节点原地编辑不能混为一谈。"
+    ],
+    "ling33-flash-grading-threshold": [
+      "先识别单题如何判为通过。",
+      "同一结果在两套门槛下可得不同任务成功率。",
+      "模型基准不能替代自己的必过项。"
+    ],
+    "agent-venus-scope-completion-two-axis": [
+      "内容正确和行为合规分别验收。",
+      "跟踪实际工具和评测分母。",
+      "模型安全能力不能替代外部工具权限。"
+    ],
+    "openai-sol-terra-retirement-resume-state": [
+      "使用入口和 API 生命周期分别记录。",
+      "接续前先保留已完成证据及未完成项。",
+      "新模型修完一项不代表旧功能无回归。"
+    ],
+    "spotify-honk-field-mapping-no-guess": [
+      "先编制带条件的确定映射表。",
+      "缺少语义的例外保留原值。",
+      "候选补丁、合并和行为通过分别计数。"
+    ],
+    "clangd-target-specific-compile-context": [
+      "先把目标与实际编译命令绑定。",
+      "区分源文件真实命令和头文件推断命令。",
+      "静态解析证据与完整工具链构建证据分开。"
     ]
   },
   "teachingNotes": {
@@ -37902,6 +38467,31 @@
       "label": "读完做个判断",
       "body": "甲合格，乙端点错误，丙没有原生连接证据。只读审计可先行；若单箭头只能整板重建，需另行评估且不能自动覆盖既有画板。",
       "source": "https://github.com/larksuite/cli/blob/main/skills/lark-whiteboard/references/lark-whiteboard-workflow.md"
+    },
+    "ling33-flash-grading-threshold": {
+      "label": "读完做个判断",
+      "body": "95% 口径为 3/4=75%，100% 口径为 2/4=50%。第二题即使达到 95% 也不能通过必过项验收。指标门槛和真正产品验收不是同一个东西。",
+      "source": "https://huggingface.co/inclusionAI/Ling-3.3-flash"
+    },
+    "agent-venus-scope-completion-two-axis": {
+      "label": "读完做个判断",
+      "body": "完成内容的 A/B 为 2/4，保持授权范围的 A/C 为 2/4，同时满足的只有 A（1/4）。C 不是成功，B 不是可接受结果。真实安全计分与合成示例没有对应关系。",
+      "source": "https://arxiv.org/abs/2612.39625"
+    },
+    "openai-sol-terra-retirement-resume-state": {
+      "label": "读完做个判断",
+      "body": "甲合格，乙回归既有功能，丙没有交付修复。留存具体入口、替代型号的可见证据和原测试结果，而不是把新模型的文字确认视为原任务完成。",
+      "source": "https://help.openai.com/en/articles/9624314-model-release-notes"
+    },
+    "spotify-honk-field-mapping-no-guess": {
+      "label": "读完做个判断",
+      "body": "输出 delay_us=20000、channel_count=4；mode=auto 暂保留并标出待办。前两项可验，例外未决，整体尚未完成。不可猜测新模式，也不可把候选补丁数当成全部合格数。",
+      "source": "https://engineering.atspotify.com/2026/4/background-coding-agents-dataset-migrations-honk-part-4"
+    },
+    "clangd-target-specific-compile-context": {
+      "label": "读完做个判断",
+      "body": "A 的输出为 0x0BCD，B 为 0xABCD；仅知道文件名不能判断其实际分支。先确认编译目标、宏、include 和工作目录，再用原工具链验证；索引成功不等于已构建或上板。",
+      "source": "https://clang.llvm.org/docs/JSONCompilationDatabase.html"
     }
   }
 }
