@@ -1,6 +1,6 @@
 {
   "site": {
-    "verifiedAt": "2026-12-28",
+    "verifiedAt": "2026-12-29",
     "edition": "创刊号",
     "language": "zh-CN",
     "editorialNote": "本期补充公开资料解读和可复用的实践；各篇保留实际资料核验日，原始发布日期单独列出。全部旧文保留。新内容均待学习，示例为原创合成，未运行候选产品或实测。",
@@ -94,6 +94,332 @@
     }
   ],
   "posts": [
+    {
+      "id": "happyshrimp20-async-artifact-receipt",
+      "category": "industry",
+      "region": "china",
+      "date": "2026-12-25",
+      "originalDate": "2026-12-25",
+      "dateLabel": "12 月 25 日平台模型资料",
+      "verifiedAt": "2026-12-29",
+      "verified_date": "2026-12-29",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "音频任务与交付状态",
+      "readMinutes": 6,
+      "evidence": "公开原始资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "阿里 HappyShrimp 2.0 上架百炼：生成状态成功，不等于音频已经交付",
+      "dek": "理解新音乐模型的异步任务、两个文件格式、临时链接和计费单位，不把接口状态当成作品验收。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "音频任务与交付状态",
+        "待学习"
+      ],
+      "summary": [
+        "阿里云百炼 12 月 25 日的模型资料列出 HappyShrimp 2.0：输出音乐长度 10 秒至 10 分钟，44.1 kHz 双格式，并提供异步生成及查询接口。12 月 26 日的开发者指南进一步说明了接入条件。"
+      ],
+      "paragraphs": [
+        "阿里云百炼 12 月 25 日的模型资料列出 HappyShrimp 2.0：输出音乐长度 10 秒至 10 分钟，44.1 kHz 双格式，并提供异步生成及查询接口。12 月 26 日的开发者指南进一步说明了接入条件。"
+      ],
+      "analysis": [
+        {
+          "heading": "模型能力和交付协议分开看",
+          "text": "平台资料列出文本输入、音频参考和编辑能力，输出为同一作品的 MP3 与 WAV。这里重点是生成系统的交付语义，不是复刻既有歌曲。实际长度、时间标记、音质和使用权都需要单独核对。"
+        },
+        {
+          "heading": "提交任务不是等待作品完成",
+          "text": "接口要求采用异步调用。创建成功先保存 task_id，随后查询同一任务；PENDING、RUNNING 代表尚未生成完成。即使查询收到 HTTP 200，也要读 output.task_status，不能仅凭 HTTP 成功码报告作品完成。"
+        },
+        {
+          "heading": "短期网络问题不应自动变成第二笔订单",
+          "text": "假设任务 T1 已返回，之后一次查询超时。只要任务 ID 与原账号、工作空间一致，先继续查 T1，不以临时查询失败为由再次提交。UNKNOWN 需要核对任务是否可查询，不能直接假定没有耗费资源。"
+        },
+        {
+          "heading": "生成成功后还有可交付检查",
+          "text": "API 定义的音频链接有效期为 24 小时。成功结果中两种格式指向同一作品；交付端若已获批准存储该结果，应确认实际文件可读、时长等符合用途并记录保存状态。计费单位是作品，不是文件数量。"
+        },
+        {
+          "heading": "辨别来源权利与测试边界",
+          "text": "厂商提供接口能力说明，但并不保证生成成果可以任意商用或改编。对任何输入素材和结果应分别核验版权、许可与本人授权。本文只研究公开任务协议，不获取或生成音频，也不展示作品或第三方素材。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "模型能力和交付协议分开看",
+          "text": "平台资料列出文本输入、音频参考和编辑能力，输出为同一作品的 MP3 与 WAV。这里重点是生成系统的交付语义，不是复刻既有歌曲。实际长度、时间标记、音质和使用权都需要单独核对。"
+        },
+        {
+          "title": "提交任务不是等待作品完成",
+          "text": "接口要求采用异步调用。创建成功先保存 task_id，随后查询同一任务；PENDING、RUNNING 代表尚未生成完成。即使查询收到 HTTP 200，也要读 output.task_status，不能仅凭 HTTP 成功码报告作品完成。"
+        },
+        {
+          "title": "短期网络问题不应自动变成第二笔订单",
+          "text": "假设任务 T1 已返回，之后一次查询超时。只要任务 ID 与原账号、工作空间一致，先继续查 T1，不以临时查询失败为由再次提交。UNKNOWN 需要核对任务是否可查询，不能直接假定没有耗费资源。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "模型能力和交付协议分开看",
+          "text": "平台资料列出文本输入、音频参考和编辑能力，输出为同一作品的 MP3 与 WAV。这里重点是生成系统的交付语义，不是复刻既有歌曲。实际长度、时间标记、音质和使用权都需要单独核对。"
+        },
+        {
+          "title": "提交任务不是等待作品完成",
+          "text": "接口要求采用异步调用。创建成功先保存 task_id，随后查询同一任务；PENDING、RUNNING 代表尚未生成完成。即使查询收到 HTTP 200，也要读 output.task_status，不能仅凭 HTTP 成功码报告作品完成。"
+        },
+        {
+          "title": "短期网络问题不应自动变成第二笔订单",
+          "text": "假设任务 T1 已返回，之后一次查询超时。只要任务 ID 与原账号、工作空间一致，先继续查 T1，不以临时查询失败为由再次提交。UNKNOWN 需要核对任务是否可查询，不能直接假定没有耗费资源。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "纸面演练三个查询状态：T1 为 RUNNING；随后同一 ID 返回 SUCCEEDED 和两个短期文件链接；24 小时以后链接失效且文件未保存。记录任务状态、文件可交付状态和计费单位；再加入一次 HTTP 200 但 output.task_status=FAILED 的响应。",
+        "expected": "RUNNING 尚未生成；SUCCEEDED 说明服务已生成，仍需确认文件可访问；链接失效且未保存则交付受阻。查询 HTTP 200 不等于任务成功。MP3 和 WAV 属于同一作品，不应记成两首或两份生成费用。"
+      },
+      "sources": [
+        {
+          "title": "百炼官方模型能力与计费",
+          "label": "百炼官方模型能力与计费",
+          "url": "https://help.aliyun.com/zh/model-studio/happyshrimp-2-0"
+        },
+        {
+          "title": "百炼官方 API 状态、链接及用量",
+          "label": "百炼官方 API 状态、链接及用量",
+          "url": "https://help.aliyun.com/en/model-studio/happyshrimp-music-generation-api-reference"
+        },
+        {
+          "title": "官方使用条件说明",
+          "label": "官方使用条件说明",
+          "url": "https://help.aliyun.com/zh/model-studio/happyshrimp-guide"
+        }
+      ],
+      "caveat": "未调用音乐模型或生成、下载任何音频；状态是文档解释和合成元数据。模型在中国（北京）区域的接入条件以百炼官方资料为准；不得将模型能力误作素材权利。",
+      "limitations": "未调用音乐模型或生成、下载任何音频；状态是文档解释和合成元数据。模型在中国（北京）区域的接入条件以百炼官方资料为准；不得将模型能力误作素材权利。",
+      "license": "仅链接原始材料；未下载或转载模型、代码和图片。",
+      "maturity": "公开资料中的产品或实践 · 合成练习",
+      "maintenance": "依据原始公告、研究报告与配套文档复核。"
+    },
+    {
+      "id": "qwen-code-live-skill-path-approval",
+      "category": "practice",
+      "region": "global",
+      "date": "2026-12-26",
+      "originalDate": "2026-12-26",
+      "dateLabel": "v0.32.0 发布记录",
+      "verifiedAt": "2026-12-29",
+      "verified_date": "2026-12-29",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "Skill 运行目录与批准对象",
+      "readMinutes": 6,
+      "evidence": "公开原始资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "Qwen Code 不再逐轮复制 Skills：能读相对路径的时候，批准之后执行的是哪个版本？",
+      "dek": "把 Skill 文件布局、加载的说明和实际执行版本分别记录，防止自动化工作流只通过表面验收。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "Skill 运行目录与批准对象",
+        "待学习"
+      ],
+      "summary": [
+        "Qwen Code v0.32.0 于 12 月 26 日发布。Serve 将 Skill 从每次任务复制到临时目录的方式改为在安装路径上运行。官方 PR 解释了共享模块相对导入与旧说明、新脚本并存的行为。"
+      ],
+      "paragraphs": [
+        "Qwen Code v0.32.0 于 12 月 26 日发布。Serve 将 Skill 从每次任务复制到临时目录的方式改为在安装路径上运行。官方 PR 解释了共享模块相对导入与旧说明、新脚本并存的行为。"
+      ],
+      "analysis": [
+        {
+          "heading": "修复具体的文件布局问题",
+          "text": "如果一个扩展含 skills/review 和 common 两个共享目录，单独复制 review 后，向上两级寻找 common 的脚本可能失去原来的引用。改为从安装目录运行能保留扩展包原有目录关系；这不同于是否自动选择正确 Skill。"
+        },
+        {
+          "heading": "扩展代次不等于逐文件快照",
+          "text": "PR 说明取消逐轮 Skill 文件复制、摘要与相关准入检查，管理扩展仍保留 generation lease。平台固定扩展代次不代表普通独立脚本在执行期间不会变化；官方作者的测试有读过旧说明、审批期间改动脚本后运行新版的情境。"
+        },
+        {
+          "heading": "先设计三类不写业务目录的验收",
+          "text": "用可信的玩具扩展：review 下的脚本只读取 common 中的数值，验证相对导入是否正确；将脚本的输出标记从 V1 改为 V2，检查等待时实际加载了哪个版本；再提交一个过期代次，检查不会悄悄按新代次继续。"
+        },
+        {
+          "heading": "API 客户端迁移需要明确失败条件",
+          "text": "官方合并的 PR 说明，在支持新能力的 Serve 上，旧 pinSkills 等选项会以 invalid_turn_skill_options 拒绝；过期扩展 generation 返回 turn_extension_generation_unavailable。客户端应显示失败及需要重新确认的版本，不自动丢弃约束重试。"
+        },
+        {
+          "heading": "版本敏感的工具应有可追溯记录",
+          "text": "记录 Skill 根目录、实际读取的说明与执行文件版本、批准对象和执行回执。要求精确复现时，在独立、已批准的版本目录保存全部依赖，并在批准前后验证范围；如果工具只支持实时文件而非固定快照，不能把目录名当成文件一致性证明。"
+        },
+        {
+          "heading": "把厂商测试与本地实测分开",
+          "text": "作者报告针对相对导入、批准期间脚本变化、扩展替换推迟等有集成验证，并给出旧新接口的 A/B 结果。本篇只复核发布说明与 PR；其它 Agent 产品及本地安装版本不能由 Qwen Code Serve 的行为直接推断。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "修复具体的文件布局问题",
+          "text": "如果一个扩展含 skills/review 和 common 两个共享目录，单独复制 review 后，向上两级寻找 common 的脚本可能失去原来的引用。改为从安装目录运行能保留扩展包原有目录关系；这不同于是否自动选择正确 Skill。"
+        },
+        {
+          "title": "扩展代次不等于逐文件快照",
+          "text": "PR 说明取消逐轮 Skill 文件复制、摘要与相关准入检查，管理扩展仍保留 generation lease。平台固定扩展代次不代表普通独立脚本在执行期间不会变化；官方作者的测试有读过旧说明、审批期间改动脚本后运行新版的情境。"
+        },
+        {
+          "title": "先设计三类不写业务目录的验收",
+          "text": "用可信的玩具扩展：review 下的脚本只读取 common 中的数值，验证相对导入是否正确；将脚本的输出标记从 V1 改为 V2，检查等待时实际加载了哪个版本；再提交一个过期代次，检查不会悄悄按新代次继续。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "修复具体的文件布局问题",
+          "text": "如果一个扩展含 skills/review 和 common 两个共享目录，单独复制 review 后，向上两级寻找 common 的脚本可能失去原来的引用。改为从安装目录运行能保留扩展包原有目录关系；这不同于是否自动选择正确 Skill。"
+        },
+        {
+          "title": "扩展代次不等于逐文件快照",
+          "text": "PR 说明取消逐轮 Skill 文件复制、摘要与相关准入检查，管理扩展仍保留 generation lease。平台固定扩展代次不代表普通独立脚本在执行期间不会变化；官方作者的测试有读过旧说明、审批期间改动脚本后运行新版的情境。"
+        },
+        {
+          "title": "先设计三类不写业务目录的验收",
+          "text": "用可信的玩具扩展：review 下的脚本只读取 common 中的数值，验证相对导入是否正确；将脚本的输出标记从 V1 改为 V2，检查等待时实际加载了哪个版本；再提交一个过期代次，检查不会悄悄按新代次继续。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "只设计一个本地无副作用的模拟 Skill：入口说明 V1、脚本 V1、共享模块返回 7；等待审批期间脚本改为 V2，要求分别列出说明版本、实际脚本版本、共享模块解析和审批是否仍适用。再给出扩展代次过期时不启动任务的检查项。不安装或执行第三方代码。",
+        "expected": "相对路径可解析仅证明文件布局正常；说明 V1 加实际执行脚本 V2 是版本混合，需要重新核对批准范围。过期代次必须被拒绝，而非自动去掉约束。将安装、发现、执行、版本证据分开记录。"
+      },
+      "sources": [
+        {
+          "title": "Qwen Code v0.32.0 官方发布",
+          "label": "Qwen Code v0.32.0 官方发布",
+          "url": "https://github.com/QwenLM/qwen-code/releases/tag/v0.32.0"
+        },
+        {
+          "title": "合并 PR：相对导入、版本变化和接口迁移",
+          "label": "合并 PR：相对导入、版本变化和接口迁移",
+          "url": "https://github.com/QwenLM/qwen-code/pull/22323"
+        },
+        {
+          "title": "Qwen Code 源码与许可",
+          "label": "Qwen Code 源码与许可",
+          "url": "https://github.com/QwenLM/qwen-code"
+        }
+      ],
+      "caveat": "未安装 Qwen Code 或运行其测试。示例中的版本、目录和数值是原创合成数据；描述的是 v0.32.0 Serve，不代表所有 CLI 与平台。",
+      "limitations": "未安装 Qwen Code 或运行其测试。示例中的版本、目录和数值是原创合成数据；描述的是 v0.32.0 Serve，不代表所有 CLI 与平台。",
+      "license": "项目采用 Apache-2.0 许可；本文不复制或分发项目源码。",
+      "maturity": "公开资料中的产品或实践 · 合成练习",
+      "maintenance": "依据原始公告、研究报告与配套文档复核。"
+    },
+    {
+      "id": "google-spannercg-graph-freshness-impact",
+      "category": "embedded",
+      "region": "global",
+      "date": "2026-12-19",
+      "originalDate": "2026-12-19",
+      "dateLabel": "12 月 19 日 Google Cloud 技术文章",
+      "verifiedAt": "2026-12-29",
+      "verified_date": "2026-12-29",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "跨文件影响范围与索引版本",
+      "readMinutes": 6,
+      "evidence": "公开原始资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "Google SpannerCG 把代码变成查询图：修改 MCU 配置前，先核对调用关系来自哪次构建",
+      "dek": "通过编译索引定位修改影响，再把索引的 commit 和 Target 与当前工程匹配；未知的回调关系明确标出。",
+      "visual": "terminal",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "跨文件影响范围与索引版本",
+        "待学习"
+      ],
+      "summary": [
+        "Google Cloud 12 月 19 日介绍开源 SpannerCG：将定义、调用、依赖等关系索引为可查询的 Spanner 图，并通过 MCP 供编程 Agent 使用。官方报告不同仓库的内部对照中最高减少 50% token 与 65% 工具调用。"
+      ],
+      "paragraphs": [
+        "Google Cloud 12 月 19 日介绍开源 SpannerCG：将定义、调用、依赖等关系索引为可查询的 Spanner 图，并通过 MCP 供编程 Agent 使用。官方报告不同仓库的内部对照中最高减少 50% token 与 65% 工具调用。"
+      ],
+      "analysis": [
+        {
+          "heading": "为什么结构关系值得索引",
+          "text": "文件搜索适合找字面命中；跨文件调用、定义和引用关联需要结合符号信息。SpannerCG 用语法抽取和跨文件解析构建图，查询调用链和反向引用使 Agent 更容易只读取相关代码。厂商节省数字是特定对照的最高值，不是每次必然省一半。"
+        },
+        {
+          "heading": "编译上下文决定代码到底走哪条路",
+          "text": "仓库文档列 C/C++ 为支持语言，并可通过相应 SCIP 编译索引补充绑定精度。SCIP 是一种符号索引交换格式；在 MCU 工程中应由真实编译宏、头文件和 Target 生成或核对索引。图中出现某函数名不代表当前二进制执行它。"
+        },
+        {
+          "heading": "把影响分析做成快照证据",
+          "text": "假设合成工程图 A 来自提交 a、Target Debug：app_tick 调用 sample_poll。提交 b、Target Release 改成 sample_dma 配置及回调。若 Agent 用图 A 修改 Release 的采样周期，可能漏掉 DMA 回调。要求先对照 commit、Target 和索引更新状态，再查询调用者与消费者。"
+        },
+        {
+          "heading": "静态图仍不能冒充运行时追踪",
+          "text": "要求分别报告直接调用、间接调用、未解析的函数指针、外设 DMA 及中断入口的证据。静态绑定与真实硬件触发不是一回事；把无法判断的边标明并通过真实编译、向量表、配置或授权台架证据继续验收。"
+        },
+        {
+          "heading": "选择数据库位置时考虑私密源码",
+          "text": "官方方案既有客户管理的 Spanner，也有本地 Omni 示例。文档的 --store-source 选项会保存源文本，不能因为索引叫元数据就认为一定没有源码外流；本地开发版和生产许可不同。隔离、网络、权限与存储策略应先满足组织规定。"
+        },
+        {
+          "heading": "独立复算收益并限制结论",
+          "text": "同一脱敏任务在相同模型和版本下，分别记录无图和有图的 token、工具调用与正确定位数量。合成示例若由 20 次调用减至 8 次，即少 60%，但若漏了一个真正的调用点，应判影响分析未通过。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "为什么结构关系值得索引",
+          "text": "文件搜索适合找字面命中；跨文件调用、定义和引用关联需要结合符号信息。SpannerCG 用语法抽取和跨文件解析构建图，查询调用链和反向引用使 Agent 更容易只读取相关代码。厂商节省数字是特定对照的最高值，不是每次必然省一半。"
+        },
+        {
+          "title": "编译上下文决定代码到底走哪条路",
+          "text": "仓库文档列 C/C++ 为支持语言，并可通过相应 SCIP 编译索引补充绑定精度。SCIP 是一种符号索引交换格式；在 MCU 工程中应由真实编译宏、头文件和 Target 生成或核对索引。图中出现某函数名不代表当前二进制执行它。"
+        },
+        {
+          "title": "把影响分析做成快照证据",
+          "text": "假设合成工程图 A 来自提交 a、Target Debug：app_tick 调用 sample_poll。提交 b、Target Release 改成 sample_dma 配置及回调。若 Agent 用图 A 修改 Release 的采样周期，可能漏掉 DMA 回调。要求先对照 commit、Target 和索引更新状态，再查询调用者与消费者。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "为什么结构关系值得索引",
+          "text": "文件搜索适合找字面命中；跨文件调用、定义和引用关联需要结合符号信息。SpannerCG 用语法抽取和跨文件解析构建图，查询调用链和反向引用使 Agent 更容易只读取相关代码。厂商节省数字是特定对照的最高值，不是每次必然省一半。"
+        },
+        {
+          "title": "编译上下文决定代码到底走哪条路",
+          "text": "仓库文档列 C/C++ 为支持语言，并可通过相应 SCIP 编译索引补充绑定精度。SCIP 是一种符号索引交换格式；在 MCU 工程中应由真实编译宏、头文件和 Target 生成或核对索引。图中出现某函数名不代表当前二进制执行它。"
+        },
+        {
+          "title": "把影响分析做成快照证据",
+          "text": "假设合成工程图 A 来自提交 a、Target Debug：app_tick 调用 sample_poll。提交 b、Target Release 改成 sample_dma 配置及回调。若 Agent 用图 A 修改 Release 的采样周期，可能漏掉 DMA 回调。要求先对照 commit、Target 和索引更新状态，再查询调用者与消费者。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "为合成 MCU 项目做只读影响分析：图记录 commit a/Debug，当前为 commit b/Release，已知直接调用 sample_poll 已改为 sample_dma，DMA 完成回调仍待确认。先输出索引与构建标识是否匹配，再列已知与未知边、应重新读取的文件及编译证据；不要修改代码或上传源码。",
+        "expected": "旧图标记过期；先按当前提交和 Target 重新生成或核对结构，再报告直接调用 sample_dma、DMA 回调待确认。减少文件读取不算通过，只有当前编译路径与实际消费者都被覆盖才算通过影响分析。"
+      },
+      "sources": [
+        {
+          "title": "Google Cloud 12 月 19 日文章与内部评测口径",
+          "label": "Google Cloud 12 月 19 日文章与内部评测口径",
+          "url": "https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner"
+        },
+        {
+          "title": "SpannerCG 官方仓库：语言、索引及本地条件",
+          "label": "SpannerCG 官方仓库：语言、索引及本地条件",
+          "url": "https://github.com/cloudspannerecosystem/spannercg"
+        },
+        {
+          "title": "Google Codelab：源码存储及人工对照",
+          "label": "Google Codelab：源码存储及人工对照",
+          "url": "https://codelabs.developers.google.com/spannercg-code-graphs-ai-agents"
+        }
+      ],
+      "caveat": "未安装 SpannerCG、调用模型、上传代码或运行 MCU 实测。训练练习是合成图，非厂商基准；具体 Keil/IAR 索引兼容性尚未验证。项目 MIT 许可，数据库产品另有使用条款。",
+      "limitations": "未安装 SpannerCG、调用模型、上传代码或运行 MCU 实测。训练练习是合成图，非厂商基准；具体 Keil/IAR 索引兼容性尚未验证。项目 MIT 许可，数据库产品另有使用条款。",
+      "license": "SpannerCG 源码 MIT；商业数据库服务或本地生产使用条款另行核对。",
+      "maturity": "公开资料中的产品或实践 · 合成练习",
+      "maintenance": "依据原始公告、研究报告与配套文档复核。"
+    },
     {
       "id": "claude-constitution-v2-spec-training-eval",
       "category": "industry",
@@ -37584,6 +37910,21 @@
       "先看哪些文件被选中，再看每个文件用了什么规则。",
       "自定义规则默认替换，不是附加。",
       "用反例验证模型是否真正执行规则。"
+    ],
+    "happyshrimp20-async-artifact-receipt": [
+      "服务端的生成成功与本地拿到文件是两回事。",
+      "两个格式不等于两次生成。",
+      "临时链接和素材权利需要独立验收。"
+    ],
+    "qwen-code-live-skill-path-approval": [
+      "复制一份目录可能破坏跨目录依赖。",
+      "加载说明、授权和执行版本需独立记录。",
+      "过期约束应明确拒绝，不能悄悄改为无约束。"
+    ],
+    "google-spannercg-graph-freshness-impact": [
+      "先核对图来自哪个提交和编译目标。",
+      "静态绑定、实际回调和硬件触发三类证据不能混用。",
+      "节省 token 不能取代影响范围覆盖。"
     ]
   },
   "teachingNotes": {
@@ -39294,6 +39635,21 @@
       "label": "读完做个判断",
       "body": "已选中的 .c 在 false 下只有项目规则，true 下保留内置 C 规则并加入项目规则；.h 不匹配该项目规则，回到其它适用层。测试文件是否被筛出是独立问题。",
       "source": "https://github.com/alibaba/open-code-review/blob/main/pages/src/content/docs/en/review-rules.md"
+    },
+    "happyshrimp20-async-artifact-receipt": {
+      "label": "读完做个判断",
+      "body": "RUNNING 尚未生成；SUCCEEDED 说明服务已生成，仍需确认文件可访问；链接失效且未保存则交付受阻。查询 HTTP 200 不等于任务成功。MP3 和 WAV 属于同一作品，不应记成两首或两份生成费用。",
+      "source": "https://help.aliyun.com/zh/model-studio/happyshrimp-2-0"
+    },
+    "qwen-code-live-skill-path-approval": {
+      "label": "读完做个判断",
+      "body": "相对路径可解析仅证明文件布局正常；说明 V1 加实际执行脚本 V2 是版本混合，需要重新核对批准范围。过期代次必须被拒绝，而非自动去掉约束。将安装、发现、执行、版本证据分开记录。",
+      "source": "https://github.com/QwenLM/qwen-code/releases/tag/v0.32.0"
+    },
+    "google-spannercg-graph-freshness-impact": {
+      "label": "读完做个判断",
+      "body": "旧图标记过期；先按当前提交和 Target 重新生成或核对结构，再报告直接调用 sample_dma、DMA 回调待确认。减少文件读取不算通过，只有当前编译路径与实际消费者都被覆盖才算通过影响分析。",
+      "source": "https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner"
     }
   }
 }
