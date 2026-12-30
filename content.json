@@ -1,6 +1,6 @@
 {
   "site": {
-    "verifiedAt": "2026-12-29",
+    "verifiedAt": "2026-12-30",
     "edition": "创刊号",
     "language": "zh-CN",
     "editorialNote": "本期补充公开资料解读和可复用的实践；各篇保留实际资料核验日，原始发布日期单独列出。全部旧文保留。新内容均待学习，示例为原创合成，未运行候选产品或实测。",
@@ -94,6 +94,354 @@
     }
   ],
   "posts": [
+    {
+      "id": "minicpmo55-duplex-provider-capabilities",
+      "category": "industry",
+      "region": "china",
+      "date": "2026-12-29",
+      "originalDate": "2026-12-29",
+      "dateLabel": "12 月 29 日权重公开（API 12 月 23 日）",
+      "verifiedAt": "2026-12-30",
+      "verified_date": "2026-12-30",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "实时多模态与前后台能力矩阵",
+      "readMinutes": 8,
+      "evidence": "公开原始资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "MiniCPM-o 5.5 开放权重：换一个实时语音模型，后台 Agent 还能做同样的事吗？",
+      "dek": "同一个语音界面可以接不同模型，但视频观察、前台工具调用和后台任务不能只看连接状态；先明确各层能力再验收。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "MiniCPM-o 5.5",
+        "CPM-o Desktop",
+        "全双工",
+        "多模态",
+        "AgentBus",
+        "模型路由"
+      ],
+      "summary": [
+        "OpenBMB 官方仓库将 2026 年 12 月 23 日标为 MiniCPM-o 5.5 API 发布，12 月 29 日明确开放权重及部署指南，模型为 35B-A3B MoE，代码和权重标注 Apache-2.0。CPM-o Desktop 是另一个可接不同实时模型与后台 Agent 的前端运行框架。"
+      ],
+      "paragraphs": [
+        "OpenBMB 官方仓库将 2026 年 12 月 23 日标为 MiniCPM-o 5.5 API 发布，12 月 29 日明确开放权重及部署指南，模型为 35B-A3B MoE，代码和权重标注 Apache-2.0。CPM-o Desktop 是另一个可接不同实时模型与后台 Agent 的前端运行框架。"
+      ],
+      "analysis": [
+        {
+          "heading": "全双工不仅是语音回复速度",
+          "text": "单工问答必须等上一轮结束；全双工实时模型能够在持续观察输入的同时生成输出。MiniCPM-o 5.5 的 OmniAgent-Flow 使用时分复用组织音视频、推理、语音和工具调用。厂商把交互描述为连续，不表示每项工具执行拥有零等待或外部操作可撤销。"
+        },
+        {
+          "heading": "前台感知与后台执行分开",
+          "text": "CPM-o Desktop 的异步任务总线将实时会话和较长任务分离。前台使用 delegate_task 发起工作，后台可问问题并报告进展。前台改变意图可把补充指令或取消传向任务，但成功送达通知不能替代后台状态检查，已经完成的外部动作也不能假定撤回。"
+        },
+        {
+          "heading": "同一界面不等于每种模型支持同一能力",
+          "text": "官方 Desktop README 的能力矩阵中，MiniCPM-o 适配支持视频和前台工具及委托；OpenAI GPT-Live 适配列为仅委托、无视频；Gemini Live 列为前台工具和委托、支持视频。这是该框架当前适配器的表述，不是这些厂商所有 API 的能力总表。"
+        },
+        {
+          "heading": "用请求所需能力选择路由",
+          "text": "原创例：任务 A 需要看到当前示意图并语音解释后委托生成摘要；任务 B 只需要把已输入的文字交给后台。若换到仅委托且无视频的适配器，B 可以在确认后台可用后继续，A 则需显式提示视频不可用或选择具备该能力的适配器。不可假装已看到当前画面。"
+        },
+        {
+          "heading": "当地部署报告不是普适运行预算",
+          "text": "厂商称其 M4 iPad 优化路径把内存从 42.4 降至 7.58 GiB、P95 帧级决策延迟从 2.28 降至 0.88 秒。这是指定设备及优化方案的自报数据，不是任意电脑的真实表现。35B 总参数中的约 3B 激活不能简单当成完整权重内存；量化格式、额外组件、上下文、模型加载及实际时延都要按部署另测。"
+        },
+        {
+          "heading": "先验证交互所需的最小能力",
+          "text": "做一份三列清单：能接收当前画面、能在前台调用所需工具、能将任务委托给后台。分别用无私人数据、无写操作的任务测试，记录所用适配器、会话、工具和变化。若视频缺失或工具权限不足，降级必须显式，不能以语音对话正常推断整个工作流正常。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "全双工不仅是语音回复速度",
+          "text": "单工问答必须等上一轮结束；全双工实时模型能够在持续观察输入的同时生成输出。MiniCPM-o 5.5 的 OmniAgent-Flow 使用时分复用组织音视频、推理、语音和工具调用。厂商把交互描述为连续，不表示每项工具执行拥有零等待或外部操作可撤销。"
+        },
+        {
+          "title": "前台感知与后台执行分开",
+          "text": "CPM-o Desktop 的异步任务总线将实时会话和较长任务分离。前台使用 delegate_task 发起工作，后台可问问题并报告进展。前台改变意图可把补充指令或取消传向任务，但成功送达通知不能替代后台状态检查，已经完成的外部动作也不能假定撤回。"
+        },
+        {
+          "title": "同一界面不等于每种模型支持同一能力",
+          "text": "官方 Desktop README 的能力矩阵中，MiniCPM-o 适配支持视频和前台工具及委托；OpenAI GPT-Live 适配列为仅委托、无视频；Gemini Live 列为前台工具和委托、支持视频。这是该框架当前适配器的表述，不是这些厂商所有 API 的能力总表。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "全双工不仅是语音回复速度",
+          "text": "单工问答必须等上一轮结束；全双工实时模型能够在持续观察输入的同时生成输出。MiniCPM-o 5.5 的 OmniAgent-Flow 使用时分复用组织音视频、推理、语音和工具调用。厂商把交互描述为连续，不表示每项工具执行拥有零等待或外部操作可撤销。"
+        },
+        {
+          "title": "前台感知与后台执行分开",
+          "text": "CPM-o Desktop 的异步任务总线将实时会话和较长任务分离。前台使用 delegate_task 发起工作，后台可问问题并报告进展。前台改变意图可把补充指令或取消传向任务，但成功送达通知不能替代后台状态检查，已经完成的外部动作也不能假定撤回。"
+        },
+        {
+          "title": "同一界面不等于每种模型支持同一能力",
+          "text": "官方 Desktop README 的能力矩阵中，MiniCPM-o 适配支持视频和前台工具及委托；OpenAI GPT-Live 适配列为仅委托、无视频；Gemini Live 列为前台工具和委托、支持视频。这是该框架当前适配器的表述，不是这些厂商所有 API 的能力总表。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "用纸面模型列 A=视频+前台工具+委托、B=仅委托、C=视频+前台工具+委托。任务 X 要观察当前视频并调用前台工具，任务 Y 只委托摘要。分别判断 X/Y 在三个适配器上是否具备所需能力，补一条被取消的后台任务回执规则。不要连接模型、执行工具或上传私有画面。",
+        "expected": "X 在 A/C 具备所需能力，在 B 应明确阻塞或降级；Y 三者都具备委托能力，但还要核对权限和后台实际结果。取消时必须记录对应任务的确认状态，已执行动作不能假定撤销。不把该矩阵当成全部厂商产品能力。"
+      },
+      "sources": [
+        {
+          "title": "OpenBMB 官方 README：12 月 23 日和 29 日发布记录",
+          "label": "OpenBMB 官方 README：12 月 23 日和 29 日发布记录",
+          "url": "https://github.com/OpenBMB/MiniCPM-o"
+        },
+        {
+          "title": "MiniCPM-o 5.5 官方模型指南：架构与许可",
+          "label": "MiniCPM-o 5.5 官方模型指南：架构与许可",
+          "url": "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o5dot5_en.md"
+        },
+        {
+          "title": "CPM-o Desktop 官方架构与适配器能力",
+          "label": "CPM-o Desktop 官方架构与适配器能力",
+          "url": "https://github.com/OpenBMB/CPM-o-Desktop"
+        },
+        {
+          "title": "官方模型权重卡",
+          "label": "官方模型权重卡",
+          "url": "https://huggingface.co/openbmb/MiniCPM-o-5_5"
+        }
+      ],
+      "caveat": "未接入模型、未运行桌面软件或测量设备性能。适配器矩阵随版本变化；所有权限、工具副作用、本地媒体存储与后台执行结果须单独验证。",
+      "limitations": "未接入模型、未运行桌面软件或测量设备性能。适配器矩阵随版本变化；所有权限、工具副作用、本地媒体存储与后台执行结果须单独验证。",
+      "license": "OpenBMB 模型及代码 Apache-2.0；本文仅原创解释和合成示例，未复制模型样张或输出。",
+      "maturity": "公开资料中的产品或实践 · 合成练习",
+      "maintenance": "依据原始公告、研究报告与配套文档复核。"
+    },
+    {
+      "id": "deepseek-image-search-region-provenance",
+      "category": "practice",
+      "region": "global",
+      "date": "2026-12-25",
+      "originalDate": "2026-12-25",
+      "dateLabel": "12 月 25 日官方接口更新",
+      "verifiedAt": "2026-12-30",
+      "verified_date": "2026-12-30",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "以图搜图与来源核验",
+      "readMinutes": 8,
+      "evidence": "公开原始资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "DeepSeek Search API 新增以图搜图：找到相似图，怎样留下真正可追查的出处？",
+      "dek": "用局部选区减少视觉歧义，并把相似结果、原页面、原图和临时预览链接区分开，避免技术资料一周后失联。",
+      "visual": "workflow",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "DeepSeek",
+        "图片检索",
+        "区域坐标",
+        "证据来源",
+        "技术资料",
+        "图片许可"
+      ],
+      "summary": [
+        "DeepSeek 12 月 25 日更新日志明确 Search API 支持文本搜图片和以图搜图。以图搜图可提供图片 URL 或 base64、辅助文本和归一化选区。它是检索，不是图像生成。"
+      ],
+      "paragraphs": [
+        "DeepSeek 12 月 25 日更新日志明确 Search API 支持文本搜图片和以图搜图。以图搜图可提供图片 URL 或 base64、辅助文本和归一化选区。它是检索，不是图像生成。"
+      ],
+      "analysis": [
+        {
+          "heading": "局部搜图先确定目标",
+          "text": "在一张公开示意图上查找局部符号时，整张图含有大量背景和相邻结构，相关度可能被其它内容主导。官方接口支持 image.region，按图像宽高归一化到 0–1，不是屏幕像素。仅发送具备授权的公开图片，不把内部截图或带隐私的内容直接传给服务。"
+        },
+        {
+          "heading": "两种接口的输入约束",
+          "text": "type=text_to_image 是文字检索；type=image_to_image 则需要 image 对象，可附查询文字，但 URL 和 base64 必须二选一。后者的区域坐标限制为 0 到 1，最大坐标要严格大于相应最小值。base64 不加 data: 前缀；图像格式、尺寸和请求体还需按官方文档核验。"
+        },
+        {
+          "heading": "先手算归一化，再发请求",
+          "text": "原创示意：图片宽 800、高 600，横向 x=200 到 600、纵向 y=150 到 450 的区域，在左上角为源图坐标原点的假设下对应 x_min=0.25、x_max=0.75、y_min=0.25、y_max=0.75。若浏览器按 CSS 缩放图像或有留白，应先转回原图坐标，不要把截图中的显示位置直接提交。"
+        },
+        {
+          "heading": "相似图片、原页面、临时预览分开保存",
+          "text": "响应 result.url 是图片所在页面；image.originurl 是原始图片地址，可能缺失或打不开；image.url 和 thumbnail_url 是服务临时链接，规定七天后过期并返回 HTTP 410。归档时记录来源页、描述、查询条件、核验日期和许可，临时链接仅用于查看。无权保存图片时，只留允许保留的文字与原页面链接。"
+        },
+        {
+          "heading": "有结果不等于来源正确",
+          "text": "官方 rerank_score 是相关性评分，不是对图中型号、版本或版权的证明。建议先用合成或已公开图片测试，找到备选页面后核对原文作者、上下文与实际标注。检索未命中应标未知，不让 Agent 根据近似图形杜撰型号或参数。"
+        },
+        {
+          "heading": "明确计费和使用范围",
+          "text": "官方计费单位为返回非空结果且 HTTP 200 的成功请求，当前单独 Search API 为每 1000 次成功请求 0.75 美元，直接调用模型内置服务则按其文档规定计量。需要时先核对最新价目与预算。本文只做纸面演练，未实际请求 API，也没有上传、下载或复制第三方图片。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "局部搜图先确定目标",
+          "text": "在一张公开示意图上查找局部符号时，整张图含有大量背景和相邻结构，相关度可能被其它内容主导。官方接口支持 image.region，按图像宽高归一化到 0–1，不是屏幕像素。仅发送具备授权的公开图片，不把内部截图或带隐私的内容直接传给服务。"
+        },
+        {
+          "title": "两种接口的输入约束",
+          "text": "type=text_to_image 是文字检索；type=image_to_image 则需要 image 对象，可附查询文字，但 URL 和 base64 必须二选一。后者的区域坐标限制为 0 到 1，最大坐标要严格大于相应最小值。base64 不加 data: 前缀；图像格式、尺寸和请求体还需按官方文档核验。"
+        },
+        {
+          "title": "先手算归一化，再发请求",
+          "text": "原创示意：图片宽 800、高 600，横向 x=200 到 600、纵向 y=150 到 450 的区域，在左上角为源图坐标原点的假设下对应 x_min=0.25、x_max=0.75、y_min=0.25、y_max=0.75。若浏览器按 CSS 缩放图像或有留白，应先转回原图坐标，不要把截图中的显示位置直接提交。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "局部搜图先确定目标",
+          "text": "在一张公开示意图上查找局部符号时，整张图含有大量背景和相邻结构，相关度可能被其它内容主导。官方接口支持 image.region，按图像宽高归一化到 0–1，不是屏幕像素。仅发送具备授权的公开图片，不把内部截图或带隐私的内容直接传给服务。"
+        },
+        {
+          "title": "两种接口的输入约束",
+          "text": "type=text_to_image 是文字检索；type=image_to_image 则需要 image 对象，可附查询文字，但 URL 和 base64 必须二选一。后者的区域坐标限制为 0 到 1，最大坐标要严格大于相应最小值。base64 不加 data: 前缀；图像格式、尺寸和请求体还需按官方文档核验。"
+        },
+        {
+          "title": "先手算归一化，再发请求",
+          "text": "原创示意：图片宽 800、高 600，横向 x=200 到 600、纵向 y=150 到 450 的区域，在左上角为源图坐标原点的假设下对应 x_min=0.25、x_max=0.75、y_min=0.25、y_max=0.75。若浏览器按 CSS 缩放图像或有留白，应先转回原图坐标，不要把截图中的显示位置直接提交。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "给一张 800×600 的自绘矩形示意：原图选择 x=200..600、y=150..450。计算 region。模拟一个响应结果包含 result.url、image.originurl 缺失和 image.url 七天后 410；写证据台账，注明仍待查的内容，不发网络请求、不下载素材。",
+        "expected": "region 为 0.25、0.25、0.75、0.75；保留结果来源页、搜索条件和核验日期，标注原图地址缺失、临时预览失效而不是来源页必然失效。相似度高不代表型号一致，也不代表许可已获得。"
+      },
+      "sources": [
+        {
+          "title": "DeepSeek 官方 12 月 25 日更新日志",
+          "label": "DeepSeek 官方 12 月 25 日更新日志",
+          "url": "https://api-docs.deepseek.com/updates/"
+        },
+        {
+          "title": "官方接口：图像选区、返回结果、七天链接与计费",
+          "label": "官方接口：图像选区、返回结果、七天链接与计费",
+          "url": "https://api-docs.deepseek.com/guides/search/index.html"
+        },
+        {
+          "title": "官方模型与 Search API 价目",
+          "label": "官方模型与 Search API 价目",
+          "url": "https://api-docs.deepseek.com/quick_start/pricing/"
+        }
+      ],
+      "caveat": "未调用 Search API，不展示外部图片或真实搜索结果。隐私及图像授权须在检索前核实，证据与引用许可需和相关度分开判断。",
+      "limitations": "未调用 Search API，不展示外部图片或真实搜索结果。隐私及图像授权须在检索前核实，证据与引用许可需和相关度分开判断。",
+      "license": "官方接口文档归权利人；本篇公式、模拟坐标和台账为原创，未复制图像。",
+      "maturity": "公开资料中的产品或实践 · 合成练习",
+      "maintenance": "依据原始公告、研究报告与配套文档复核。"
+    },
+    {
+      "id": "debugmcp-stop-epoch-variable-evidence",
+      "category": "embedded",
+      "region": "global",
+      "date": "2026-10-25",
+      "originalDate": "2026-10-25",
+      "dateLabel": "10 月 25 日 DebugMCP 2.4.4 版本，回顾成熟方法",
+      "verifiedAt": "2026-12-30",
+      "verified_date": "2026-12-30",
+      "kind": "guide",
+      "learningStatus": "待学习",
+      "label": "调试会话与停点证据",
+      "readMinutes": 8,
+      "evidence": "公开原始资料 · 原创合成练习",
+      "evidenceBadge": "公开资料解读",
+      "title": "用 DebugMCP 调试 MCU：同一个变量引用编号，为什么在下一次暂停时可能已经变了？",
+      "dek": "让 Agent 用调试会话、停点代次和重新获取的变量记录形成证据，不能把旧快照当成本次现场。",
+      "visual": "terminal",
+      "visualBrief": "本站原创流程示意，非实测或厂商样张。",
+      "tags": [
+        "DebugMCP",
+        "DAP",
+        "Cortex-Debug",
+        "变量引用",
+        "断点",
+        "调试状态",
+        "嵌入式"
+      ],
+      "summary": [
+        "Microsoft DebugMCP 的 v2.4.1（9 月 17 日）更新核对 stopped/continued 事件并解决相同栈帧的单步等待问题；v2.4.4（10 月 25 日）改进选择栈帧的来源和新停点保护等行为。DAP 的变量引用生命周期规则适用于使用相应适配器的调试工作流。"
+      ],
+      "paragraphs": [
+        "Microsoft DebugMCP 的 v2.4.1（9 月 17 日）更新核对 stopped/continued 事件并解决相同栈帧的单步等待问题；v2.4.4（10 月 25 日）改进选择栈帧的来源和新停点保护等行为。DAP 的变量引用生命周期规则适用于使用相应适配器的调试工作流。"
+      ],
+      "analysis": [
+        {
+          "heading": "调试器返回的编号不是永久地址",
+          "text": "DAP 中一次暂停后，客户端沿 threads、stackTrace、scopes、variables 查询变量。用于展开结构的 variablesReference 是适配器给出的对象引用，不是 MCU 内存地址。与当前暂停状态绑定的引用在继续执行后无效，下一次暂停可复用相同数字代表另一对象。"
+        },
+        {
+          "heading": "同一个地址停两次，也可能是新事件",
+          "text": "循环、同一指令或单步时，代码位置和 frame ID 可能相同。DebugMCP 2.4.1 的变更说明强调等待新的 stopped 事件，而不是强制要求栈帧变更；已经暂停的 pause_execution 不应等待一个必然不会发生的新事件。暂停本身不是固件初始化完成的证据。"
+        },
+        {
+          "heading": "把一次现场观测标上代次",
+          "text": "原创例：会话 A 停点 7，frame 3，variablesReference 12 展开得到计数 39。继续运行后会话 A 停点 8 仍在相同行，适配器重新生成引用 12，此时未必是旧计数。保存 {session,stop_epoch,frame,reference}，运行后作废旧引用，再获取当前栈和变量。stop_epoch 是本站建议的调试记录字段，不是 DAP 自带字段。"
+        },
+        {
+          "heading": "动作回执与暂停事实是两个条件",
+          "text": "DebugMCP v2.4.4 对重启未获适配器确认但观察到新停点的情况明确报告确认不足。v2.4.4 也避免成功 Continue/Step 响应覆盖较新的停止事件。遇到动作未确认，不自动重复复位；先查看当前会话状态和新停止记录，再判断需要什么证据。"
+        },
+        {
+          "heading": "MCU 调试不要拿停机数据当连续实时性能",
+          "text": "实物运行期间暂停 CPU 可能改变中断、定时器、看门狗、DMA 或外围设备行为，依具体芯片和冻结寄存器设置而异。调试时读取某些寄存器还可能有副作用。先在隔离测试环境或仿真器验证调试器行为，实时指标应由非侵入式日志、追踪或仪器另测。"
+        },
+        {
+          "heading": "按型号与适配器验证，不说支持所有 MCU",
+          "text": "DebugMCP 提供 VS Code 扩展以及独立 CLI 的 DAP 工具，CLI 与扩展版本可能不同。Cortex-Debug v1.12.1 的重启确认问题出现在 v2.4.2 变更记录。应记录目标 ELF、探针、适配器与版本、会话和停点、线程与帧，不把通用 DAP 规范当成任意 Keil/IAR 或实物硬件已验证。默认调试服务器留在 loopback，不向公共网络暴露。"
+        }
+      ],
+      "steps": [
+        {
+          "title": "调试器返回的编号不是永久地址",
+          "text": "DAP 中一次暂停后，客户端沿 threads、stackTrace、scopes、variables 查询变量。用于展开结构的 variablesReference 是适配器给出的对象引用，不是 MCU 内存地址。与当前暂停状态绑定的引用在继续执行后无效，下一次暂停可复用相同数字代表另一对象。"
+        },
+        {
+          "title": "同一个地址停两次，也可能是新事件",
+          "text": "循环、同一指令或单步时，代码位置和 frame ID 可能相同。DebugMCP 2.4.1 的变更说明强调等待新的 stopped 事件，而不是强制要求栈帧变更；已经暂停的 pause_execution 不应等待一个必然不会发生的新事件。暂停本身不是固件初始化完成的证据。"
+        },
+        {
+          "title": "把一次现场观测标上代次",
+          "text": "原创例：会话 A 停点 7，frame 3，variablesReference 12 展开得到计数 39。继续运行后会话 A 停点 8 仍在相同行，适配器重新生成引用 12，此时未必是旧计数。保存 {session,stop_epoch,frame,reference}，运行后作废旧引用，再获取当前栈和变量。stop_epoch 是本站建议的调试记录字段，不是 DAP 自带字段。"
+        }
+      ],
+      "takeaways": [
+        {
+          "title": "调试器返回的编号不是永久地址",
+          "text": "DAP 中一次暂停后，客户端沿 threads、stackTrace、scopes、variables 查询变量。用于展开结构的 variablesReference 是适配器给出的对象引用，不是 MCU 内存地址。与当前暂停状态绑定的引用在继续执行后无效，下一次暂停可复用相同数字代表另一对象。"
+        },
+        {
+          "title": "同一个地址停两次，也可能是新事件",
+          "text": "循环、同一指令或单步时，代码位置和 frame ID 可能相同。DebugMCP 2.4.1 的变更说明强调等待新的 stopped 事件，而不是强制要求栈帧变更；已经暂停的 pause_execution 不应等待一个必然不会发生的新事件。暂停本身不是固件初始化完成的证据。"
+        },
+        {
+          "title": "把一次现场观测标上代次",
+          "text": "原创例：会话 A 停点 7，frame 3，variablesReference 12 展开得到计数 39。继续运行后会话 A 停点 8 仍在相同行，适配器重新生成引用 12，此时未必是旧计数。保存 {session,stop_epoch,frame,reference}，运行后作废旧引用，再获取当前栈和变量。stop_epoch 是本站建议的调试记录字段，不是 DAP 自带字段。"
+        }
+      ],
+      "tryThis": {
+        "prompt": "纸面模拟会话 A：暂停 7/frame 3/ref 12，读到 39；继续后暂停 8/frame 3/ref 12，读到 42。再模拟重启仅观察到了新 stopped，未收到成功回执。要求输出哪些值属于当前停点、哪个命令仍未确认，以及应补哪些证据。不要连接或暂停实物 MCU。",
+        "expected": "39 只能属于历史停点 7，42 必须来自停点 8 重新获取的引用；编号相同不表示对象相同。新停止事件是运行状态证据，但不能单独确认重启成功。应保存会话、停点代次、帧、适配器状态与目标 ELF 标识。"
+      },
+      "sources": [
+        {
+          "title": "Microsoft DebugMCP 版本记录（2.4.1 / 2.4.2 / 2.4.4）",
+          "label": "Microsoft DebugMCP 版本记录（2.4.1 / 2.4.2 / 2.4.4）",
+          "url": "https://github.com/microsoft/DebugMCP/blob/main/CHANGELOG.md"
+        },
+        {
+          "title": "Microsoft DAP 协议概览：暂停、变量引用生命周期",
+          "label": "Microsoft DAP 协议概览：暂停、变量引用生命周期",
+          "url": "https://microsoft.github.io/debug-adapter-protocol/overview.html"
+        },
+        {
+          "title": "DebugMCP 官方仓库：工具、适配器与权限",
+          "label": "DebugMCP 官方仓库：工具、适配器与权限",
+          "url": "https://github.com/microsoft/DebugMCP"
+        }
+      ],
+      "caveat": "未安装或运行 DebugMCP、未连接探针或板卡，示例为合成状态日志。DAP 对与当前暂停无关的部分引用和 threadId 有不同生命周期说明，不把所有引用都一概作废；硬件暂停副作用须查型号和实际环境。",
+      "limitations": "未安装或运行 DebugMCP、未连接探针或板卡，示例为合成状态日志。DAP 对与当前暂停无关的部分引用和 threadId 有不同生命周期说明，不把所有引用都一概作废；硬件暂停副作用须查型号和实际环境。",
+      "license": "Microsoft DebugMCP MIT；DAP 规范链接原文，本站只提供原创技术说明及合成练习。",
+      "maturity": "公开资料中的产品或实践 · 合成练习",
+      "maintenance": "依据原始公告、研究报告与配套文档复核。"
+    },
     {
       "id": "happyshrimp20-async-artifact-receipt",
       "category": "industry",
@@ -37925,6 +38273,21 @@
       "先核对图来自哪个提交和编译目标。",
       "静态绑定、实际回调和硬件触发三类证据不能混用。",
       "节省 token 不能取代影响范围覆盖。"
+    ],
+    "minicpmo55-duplex-provider-capabilities": [
+      "实时语音不是全部工具能力的证明。",
+      "看清模型、适配器与后台任务三层分别实现了什么。",
+      "切换模型时先重新匹配任务所需能力。"
+    ],
+    "deepseek-image-search-region-provenance": [
+      "搜图找到的是已有资料，不是生成设计。",
+      "裁剪的位置要按照原图比例换算。",
+      "原页面、原图和临时预览链接分别标记。"
+    ],
+    "debugmcp-stop-epoch-variable-evidence": [
+      "变量的名字和临时引用编号不是同一层。",
+      "程序继续运行后，旧暂停状态的变量引用失效。",
+      "同一地址新停点与调试命令确认须分别记录。"
     ]
   },
   "teachingNotes": {
@@ -39650,6 +40013,21 @@
       "label": "读完做个判断",
       "body": "旧图标记过期；先按当前提交和 Target 重新生成或核对结构，再报告直接调用 sample_dma、DMA 回调待确认。减少文件读取不算通过，只有当前编译路径与实际消费者都被覆盖才算通过影响分析。",
       "source": "https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner"
+    },
+    "minicpmo55-duplex-provider-capabilities": {
+      "label": "读完做个判断",
+      "body": "X 在 A/C 具备所需能力，在 B 应明确阻塞或降级；Y 三者都具备委托能力，但还要核对权限和后台实际结果。取消时必须记录对应任务的确认状态，已执行动作不能假定撤销。不把该矩阵当成全部厂商产品能力。",
+      "source": "https://github.com/OpenBMB/MiniCPM-o"
+    },
+    "deepseek-image-search-region-provenance": {
+      "label": "读完做个判断",
+      "body": "region 为 0.25、0.25、0.75、0.75；保留结果来源页、搜索条件和核验日期，标注原图地址缺失、临时预览失效而不是来源页必然失效。相似度高不代表型号一致，也不代表许可已获得。",
+      "source": "https://api-docs.deepseek.com/updates/"
+    },
+    "debugmcp-stop-epoch-variable-evidence": {
+      "label": "读完做个判断",
+      "body": "39 只能属于历史停点 7，42 必须来自停点 8 重新获取的引用；编号相同不表示对象相同。新停止事件是运行状态证据，但不能单独确认重启成功。应保存会话、停点代次、帧、适配器状态与目标 ELF 标识。",
+      "source": "https://github.com/microsoft/DebugMCP/blob/main/CHANGELOG.md"
     }
   }
 }
